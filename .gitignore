@@ -1,3 +1,5 @@
+.DS_STORE
+
 # Compiled class file
 *.class
 
@@ -22,3 +24,27 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Maven build directory
+backend/target/
+
+# Test reports
+backend/target/surefire-reports/
+
+# IDE files
+.idea/
+.vscode/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Node.js dependencies (if frontend uses npm/yarn)
+frontend/node_modules/
+
+# Environment files
+.env
+
+# Generated files
+backend/target/generated-sources/
+backend/target/generated-test-sources/
