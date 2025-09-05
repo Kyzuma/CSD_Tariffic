@@ -97,5 +97,5 @@ The CI pipeline uses **TruffleHog** to scan for secrets (API keys, tokens, passw
 - **TruffleHog** secret scanning is configured in `.github/workflows/backend-ci-pipeline.yml`.
 - **GitHub Actions** workflows are in `.github/workflows/`.
 - **Simple data models** (like records/POJOs) are excluded from coverage and duplication checks.  
-
+ 
   
