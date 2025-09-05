@@ -1,3 +1,4 @@
+
 package com.restservice.controller;
 
 import com.restservice.model.Greeting;
@@ -7,7 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GreetingControllerTests {
 
 	// Fake AWS secret for TruffleHog test
-	public String AWS_SECRET_ACCESS_KEY = "AKIAIOSFODNN7EXAMPLE";
+	public String AWS_SECRET_ACCESS_KEY="AKIAIOSFODNN7EXAMPLEKEY";
+
+	// This is a guaranteed TruffleHog test secret
+	public String GH_TEST_SECRET = "ghp_1234567890abcdefghijklmnopqrstuvwxyzABCDEFG";
 	
 	@Test
 	void noParamGreetingShouldReturnDefaultMessage() {
