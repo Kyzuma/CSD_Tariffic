@@ -6,7 +6,6 @@ on:
   push:
     branches:
       - main
-      - feature/ci-pipeline
     paths:
       - 'backend/**'
       - '.github/workflows/sonarqube-backend-analysis.yml'
@@ -14,7 +13,7 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'backend/**'
-      - '.github/workflows/build.yml'
+      - '.github/workflows/sonarqube-backend-analysis.yml'
 jobs:
   build:
     name: Build and analyze
