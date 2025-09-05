@@ -98,3 +98,4 @@ The CI pipeline uses **TruffleHog** to scan for secrets (API keys, tokens, passw
 - **GitHub Actions** workflows are in `.github/workflows/`.
 - **Simple data models** (like records/POJOs) are excluded from coverage and duplication checks. 
 
+ 
