@@ -1,0 +1,3 @@
+# Don't need to sign off your commits
+require:
+  member: false
