@@ -27,16 +27,18 @@ This repository contains the backend setup for CS203, including:
 - Fails the build if the **Quality Gate** is not met
 
 ### 3. GitHub Actions
-- Triggers on `push` and `pull_request` to backend code
-- Combined workflow runs:
-  - **Linting** (Checkstyle)
-  - **Unit tests**
-  - **Build**
-  - **OWASP Dependency-Check** (vulnerability scan on backend dependencies)
-  - **TruffleHog Secret Scan** (detects committed secrets and sensitive data)
-  - **SonarCloud scan**
+- Triggers on `push` to `main` and `feature/ci-pipeline` branches for backend code changes
+- Triggers on `pull_request` to `main` for backend code changes
+- Sequential workflow pipeline runs:
+  1. **TruffleHog Secret Scan** - Detects committed secrets and sensitive data (fails fast)
+  2. **Linting** (Checkstyle) - Code style enforcement
+  3. **Unit tests** - JUnit test execution
+  4. **Build** - Maven package creation
+  5. **OWASP Dependency-Check** - Vulnerability scan with CVSS 8+ threshold
+  6. **SonarQube Analysis** - Code quality and security analysis
 - Uses Maven dependency caching for faster builds
-- Waits for SonarCloud **Quality Gate result** before completing
+- TruffleHog uses direct installation method for reliable secret detection
+- Each job depends on the previous one succeeding (fail-fast pipeline)
 
 ## 🛠 Requirements
 
@@ -86,7 +88,13 @@ Now, every time you commit changes in the backend:
 
 ## 🔒 Secret Scanning in CI
 
-The CI pipeline uses **TruffleHog** to scan for secrets (API keys, tokens, passwords, etc.) in the codebase and git history. If any are found, the pipeline will fail and you should remove the secret and rotate it immediately.
+The CI pipeline uses **TruffleHog** as the first step to scan for secrets (API keys, tokens, passwords, etc.) in the codebase and git history. The pipeline:
+- Installs TruffleHog directly in the runner for reliable detection
+- Scans the entire filesystem with `--no-verification` and `--fail` flags
+- Runs before any other jobs to fail fast if secrets are detected
+- If secrets are found, the entire pipeline fails immediately
+
+**Important:** If TruffleHog detects secrets, you should immediately remove them from your code and git history, then rotate any exposed credentials.
 
 
 ## 📑 Notes
@@ -96,4 +104,4 @@ The CI pipeline uses **TruffleHog** to scan for secrets (API keys, tokens, passw
 - **Maven** plugins for Checkstyle and Dependency-Check are configured in `backend/pom.xml`.
 - **TruffleHog** secret scanning is configured in `.github/workflows/backend-ci-pipeline.yml`.
 - **GitHub Actions** workflows are in `.github/workflows/`.
-- **Simple data models** (like records/POJOs) are excluded from coverage and duplication checks.   
+- **Simple data models** (like records/POJOs) are excluded from coverage and duplication checks.    
