@@ -103,4 +103,4 @@ jobs:
         with:
           base: main
           head: HEAD
-          extra_args: --fail .
+          extra_args: --fail
