@@ -1,9 +1,21 @@
 #!/bin/sh
+
+# Running Backend Checks (Unit Test + CheckStyles)
 echo "Running mvn verify before commit..."
 cd backend
 mvn verify
 RESULT=$?
 if [ $RESULT -ne 0 ]; then
   echo "mvn verify failed. Commit aborted."
+  exit 1
+fi
+
+# Check if any env file has been committed 
+echo "Checking for committed .env files..."
+STAGED_ENV_FILES=$(git diff --cached --name-only | grep -E '\.env($|\.)')
+if [ ! -z "$STAGED_ENV_FILES" ]; then
+  echo "Error: Attempting to commit environment variable file(s):"
+  echo "$STAGED_ENV_FILES"
+  echo "Commit aborted. Please remove these files from the commit."
   exit 1
 fi

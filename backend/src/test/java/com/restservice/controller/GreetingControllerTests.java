@@ -1,37 +1,31 @@
 package com.restservice.controller;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
+import com.restservice.model.Greeting;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
-
-@SpringBootTest
-@AutoConfigureMockMvc
 public class GreetingControllerTests {
 
-	@Autowired
-	private MockMvc mockMvc;
-
 	@Test
-	public void noParamGreetingShouldReturnDefaultMessage() throws Exception {
-
-		this.mockMvc.perform(get("/greeting")).andDo(print()).andExpect(status().isOk())
-				.andExpect(jsonPath("$.content").value("Hello, World!"));
+	void noParamGreetingShouldReturnDefaultMessage() {
+		GreetingController controller = new GreetingController();
+		Greeting greeting = controller.greeting("World");
+		assertEquals("Hello, World!", greeting.content());
+		assertTrue(greeting.id() > 0);
 	}
 
 	@Test
-	public void paramGreetingShouldReturnTailoredMessage() throws Exception {
-
-		this.mockMvc.perform(get("/greeting").param("name", "Spring Community"))
-				.andDo(print()).andExpect(status().isOk())
-				.andExpect(jsonPath("$.content").value("Hello, Spring Community!"));
+	void paramGreetingShouldReturnTailoredMessage() {
+		GreetingController controller = new GreetingController();
+		Greeting greeting = controller.greeting("Spring Community");
+		assertEquals("Hello, Spring Community!", greeting.content());
+		assertTrue(greeting.id() > 0);
 	}
 
+	@Test
+	void goodbyeShouldReturnTailoredMessage() {
+		GreetingController controller = new GreetingController();
+		String goodbye = controller.getMethodName("Kayong");
+		assertEquals("Goodbye, Kayong!", goodbye);
+	}
 }

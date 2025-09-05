@@ -38,7 +38,7 @@ This repository contains the backend setup for CS203, including:
 
 ## 🛠 Requirements
 
-- Java 17
+- Java 21
 - Maven
 - GitHub repository with Actions enabled
 - [SonarCloud Account](https://sonarcloud.io) linked to your GitHub
