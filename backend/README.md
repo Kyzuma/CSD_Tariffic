@@ -104,4 +104,8 @@ The CI pipeline uses **TruffleHog** as the first step to scan for secrets (API k
 - **Maven** plugins for Checkstyle and Dependency-Check are configured in `backend/pom.xml`.
 - **TruffleHog** secret scanning is configured in `.github/workflows/backend-ci-pipeline.yml`.
 - **GitHub Actions** workflows are in `.github/workflows/`.
+<<<<<<< HEAD
 - **Simple data models** (like records/POJOs) are excluded from coverage and duplication checks.    
+=======
+- **Simple data models** (like records/POJOs) are excluded from coverage and duplication checks.
+>>>>>>> main
