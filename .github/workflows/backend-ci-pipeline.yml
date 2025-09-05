@@ -100,5 +100,3 @@ jobs:
       - uses: actions/checkout@v4
       - name: TruffleHog Secret Scan
         uses: trufflesecurity/trufflehog@v3.76.3
-        with:
-          extra_args: backend
