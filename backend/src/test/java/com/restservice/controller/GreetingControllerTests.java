@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GreetingControllerTests {
 
 	// Fake AWS secret for TruffleHog test
-	public String AWS_SECRET_ACCESS_KEY="AKIAIOSFODNN7EXAMPLEKEY";
+	public String JDBC="jdbc:mysql://localhost:3307/testdb";
 
 	// This is a guaranteed TruffleHog test secret
 	public String GH_TEST_SECRET = "ghp_1234567890abcdefghijklmnopqrstuvwxyzABCDEFG";
