@@ -9,7 +9,7 @@ on:
       - feature/ci-pipeline
     paths:
       - 'backend/**'
-      - '.github/workflows/build.yml'
+      - '.github/workflows/sonarqube-backend-analysis.yml'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
