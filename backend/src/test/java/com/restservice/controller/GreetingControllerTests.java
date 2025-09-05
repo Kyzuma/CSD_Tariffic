@@ -9,7 +9,7 @@ public class GreetingControllerTests {
 	@Test
 	void noParamGreetingShouldReturnDefaultMessage() {
 		GreetingController controller = new GreetingController();
-		Greeting greeting = controller.greeting("World");
+		Greeting greeting = controller.greeting("World"); 
 		assertEquals("Hello, World!", greeting.content());
 		assertTrue(greeting.id() > 0);
 	}
