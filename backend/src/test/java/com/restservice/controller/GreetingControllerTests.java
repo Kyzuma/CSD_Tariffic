@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class GreetingControllerTests {
 
-	public String SECRET_KEY="supersecretvalue";
-	public String DATABASE_URL="postgres://user:password@localhost:5432/db";
+	// Fake AWS secret for TruffleHog test
+	public String AWS_SECRET_ACCESS_KEY = "AKIAIOSFODNN7EXAMPLE";
 	
 	@Test
 	void noParamGreetingShouldReturnDefaultMessage() {
