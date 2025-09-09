@@ -5,7 +5,7 @@ import com.restservice.model.Greeting;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class GreetingControllerTests {
+public class GreetingControllerTest{
 	
 	@Test
 	void noParamGreetingShouldReturnDefaultMessage() {
