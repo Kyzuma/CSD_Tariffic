@@ -59,12 +59,23 @@
       <artifactId>flyway-core</artifactId>
     </dependency>
 
+<dependency>
+  <groupId>org.flywaydb</groupId>
+  <artifactId>flyway-database-postgresql</artifactId>
+</dependency>
+
     <!-- Tests -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
     </dependency>
+    <!-- For ENV -->
+    <dependency>
+  <groupId>me.paulschwarz</groupId>
+  <artifactId>spring-dotenv</artifactId>
+  <version>3.0.0</version>
+</dependency>
   </dependencies>
 
   <build>
