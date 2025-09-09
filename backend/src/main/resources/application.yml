@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/csd}
-    username: ${DB_USER:csd}
-    password: ${DB_PASS:csd}
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASS}
   jpa:
     hibernate:
       ddl-auto: validate   # use Flyway to manage schema; don't auto-create
