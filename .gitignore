@@ -73,3 +73,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+/backend/.metadata
+/backend/.settings
+backend/.classpath
+backend/.project
