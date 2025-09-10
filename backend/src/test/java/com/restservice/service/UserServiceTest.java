@@ -17,8 +17,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class UserServiceTest {
-
-	@Mock
+    
+    @Mock
 	private UserRepository userRepository;
 
 	@InjectMocks
@@ -27,7 +27,7 @@ class UserServiceTest {
 	private User user;
 	private UUID userId;
 
-	@BeforeEach
+    @BeforeEach
 	void setUp() throws Exception {
 		MockitoAnnotations.openMocks(this);
 		userId = UUID.randomUUID();

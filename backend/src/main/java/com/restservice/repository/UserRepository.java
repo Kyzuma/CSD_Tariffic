@@ -8,6 +8,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
-  List<User> findByType(String type);
-  Optional<User> findByName(String name);
+    List<User> findByType(String type);
+    Optional<User> findByName(String name);
 }
