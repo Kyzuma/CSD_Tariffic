@@ -5,13 +5,17 @@ import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.*;
 
 @Entity
 @Table(name = "\"user\"")
+@Getter
+@Setter
+@NoArgsConstructor
 public class User {
 
   @Id
-  @UuidGenerator               // Hibernate 6 UUID generator
+  @UuidGenerator // Hibernate 6 UUID generator
   @Column(columnDefinition = "uuid")
   private UUID id;
 
@@ -24,8 +28,6 @@ public class User {
   // Let the DB default (NOW()) set this. Don't send on insert.
   @Column(name = "created_date", nullable = false, updatable = false, insertable = false)
   private LocalDateTime createdDate;
-
-  protected User() {} // JPA
 
   public User(String type, String name) {
     this.type = type;
