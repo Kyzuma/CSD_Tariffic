@@ -1,20 +1,21 @@
 <script setup>
 import HelloWorld from './components/HelloWorld.vue'
+import login from './components/Login.vue'
 </script>
 
 <template>
   <div>
-    <a href="https://vite.dev" target="_blank">
+    <!-- <a href="https://vite.dev" target="_blank">
       <img src="/vite.svg" class="logo" alt="Vite logo" />
     </a>
     <a href="https://vuejs.org/" target="_blank">
       <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-    </a>
+    </a> -->
   </div>
-  <HelloWorld msg="Vite + Vue" />
-  <h1 class="text-3xl font-bold underline">
-    Hello world!
-  </h1>
+  <!-- <HelloWorld msg="Vite + Vue" />
+    -->
+  <login />
+
 </template>
 
 <style scoped>
