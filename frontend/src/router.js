@@ -1,17 +1,12 @@
 import { createRouter, createWebHistory } from "vue-router";
-// import Home from "@/views/Home.vue";
-// import Logout from "@/views/Logout.vue";
-
-// Root Admin imports
-// import ViewAllAdmins from './views/AdminR_ViewAllAdmins.vue';
-// import ViewAdminProfile from './views/AdminR_ViewAdminProfile.vue';
-
-// Common imports (header bar)
-// import Settings from './views/Settings.vue';
-// import Login from "@/views/Login.vue";
-// import ResetPassword from './views/ResetPassword.vue';
+import AuthCallback from '@/components/AuthCallback.vue'
 
 const routes = [
+  {
+    path: "/auth/callback",
+    name: "auth-callback",
+    component: AuthCallback,
+  },
   // {
   //   path: "/home",
   //   name: "home",
