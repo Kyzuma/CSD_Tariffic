@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "countries", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "name", "isocode" })
+    @UniqueConstraint(columnNames = { "name", "isocode" })
 })
 @Data
 @NoArgsConstructor
