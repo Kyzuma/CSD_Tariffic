@@ -1,7 +1,7 @@
 spring:
   profiles:
   # Toggle between profiles
-    active: local # Change to dev to connect to DB
+    active: dev # Change to dev to connect to DB
 ---
 spring:
   config:

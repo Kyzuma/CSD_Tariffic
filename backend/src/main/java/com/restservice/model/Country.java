@@ -10,7 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "countries", uniqueConstraints = {
+@Table(name = "country", uniqueConstraints = {
     @UniqueConstraint(columnNames = { "name", "isocode" })
 })
 @Data

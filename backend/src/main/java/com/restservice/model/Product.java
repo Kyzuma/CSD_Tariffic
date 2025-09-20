@@ -13,7 +13,7 @@ import jakarta.persistence.UniqueConstraint;
 
 
 @Entity
-@Table(name = "products", uniqueConstraints = {
+@Table(name = "product", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"name"})
 })
 @Data
