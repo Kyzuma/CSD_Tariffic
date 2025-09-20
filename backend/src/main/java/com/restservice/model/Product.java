@@ -7,13 +7,21 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
-@Data
+
 @Entity
+@Table(name = "products", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"name"})
+})
+@Data
+@NoArgsConstructor
 public class Product {
 
-    @Id 
-    @GeneratedValue (strategy = GenerationType.IDENTITY) 
+    @Id
+    @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String name;

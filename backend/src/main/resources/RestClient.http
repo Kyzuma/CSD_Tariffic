@@ -7,12 +7,15 @@ Content-Type: application/json
 	"name": "Singapore",
 	"isocode": "SG"
 }
+
 ###
 # Get all countries
 GET http://localhost:8080/country
+
 ###
 # Get country by ID
 GET http://localhost:8080/country/1
+
 ###
 # Update country
 PUT http://localhost:8080/country/1
@@ -22,6 +25,7 @@ Content-Type: application/json
 	"name": "Malaysia",
 	"isocode": "MY"
 }
+
 ###
 # Delete country
 DELETE http://localhost:8080/country/1
@@ -35,6 +39,7 @@ Content-Type: application/json
 	"name": "Phone",
 	"category": "ELECTRONICS"
 }
+
 ###
 # Get all products
 GET http://localhost:8080/products
@@ -44,7 +49,6 @@ GET http://localhost:8080/products
 GET http://localhost:8080/products/1
 
 ###
-
 # Update product
 PUT http://localhost:8080/products/1
 Content-Type: application/json
@@ -61,3 +65,39 @@ DELETE http://localhost:8080/products/1
 ###
 # Get products by category
 GET http://localhost:8080/products/category/ELECTRONICS
+
+### Tax Endpoints
+# Create a tax
+POST http://localhost:8080/tax
+Content-Type: application/json
+
+{
+	"rate": 0.07,
+	"taxType": "GST",
+	"country": { "id": 1 },
+	"product": { "id": 1 }
+}
+
+###
+# Get all taxes
+GET http://localhost:8080/tax
+
+###
+# Get tax by ID
+GET http://localhost:8080/tax/1
+
+###
+# Update tax
+PUT http://localhost:8080/tax/1
+Content-Type: application/json
+
+{
+	"rate": 0.08,
+	"taxType": "VAT",
+	"country": { "id": 1 },
+	"product": { "id": 1 }
+}
+
+###
+# Delete tax
+DELETE http://localhost:8080/tax/1
