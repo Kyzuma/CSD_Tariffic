@@ -34,6 +34,13 @@
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
 
+    <!-- H2 Database for local/testing -->
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
     <!-- JPA (Data access layer) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
