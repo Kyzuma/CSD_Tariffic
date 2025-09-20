@@ -6,15 +6,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import lombok.Data;
 
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.Getter;
-
+@Data
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
 public class Product {
 
     @Id 

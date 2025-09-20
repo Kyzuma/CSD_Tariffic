@@ -1,4 +1,32 @@
+### Country Endpoints
+# Create a country
+POST http://localhost:8080/country
+Content-Type: application/json
 
+{
+	"name": "Singapore",
+	"isocode": "SG"
+}
+###
+# Get all countries
+GET http://localhost:8080/country
+###
+# Get country by ID
+GET http://localhost:8080/country/1
+###
+# Update country
+PUT http://localhost:8080/country/1
+Content-Type: application/json
+
+{
+	"name": "Malaysia",
+	"isocode": "MY"
+}
+###
+# Delete country
+DELETE http://localhost:8080/country/1
+
+### Product Endpoints
 # Create a product
 POST http://localhost:8080/products
 Content-Type: application/json
@@ -7,7 +35,6 @@ Content-Type: application/json
 	"name": "Phone",
 	"category": "ELECTRONICS"
 }
-
 ###
 # Get all products
 GET http://localhost:8080/products
