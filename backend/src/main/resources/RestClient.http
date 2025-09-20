@@ -1,5 +1,12 @@
+
 # Create a product
-POST http://localhost:8080/products?name=Phone&category=ELECTRONICS
+POST http://localhost:8080/products
+Content-Type: application/json
+
+{
+	"name": "Phone",
+	"category": "ELECTRONICS"
+}
 
 ###
 # Get all products
@@ -10,8 +17,15 @@ GET http://localhost:8080/products
 GET http://localhost:8080/products/1
 
 ###
+
 # Update product
-PUT http://localhost:8080/products/1?name=Tablet&category=ELECTRONICS
+PUT http://localhost:8080/products/1
+Content-Type: application/json
+
+{
+	"name": "Tablet",
+	"category": "ELECTRONICS"
+}
 
 ###
 # Delete product
