@@ -45,6 +45,31 @@ const routes = [
     meta: { requiredRole: "admin", inmenu: false },
   },
   { path: "/:pathMatch(.*)*", redirect: "/", meta: { inmenu: false } },
+
+  {
+    path: "/hs",
+    name: "HS Codes",
+    component: () => import("@/components/HSCodes.vue"),
+    meta: { public: true }, // public
+  },
+  {
+      path: '/hs/chapter/:code',
+      name: 'hs-chapter',
+      component: () => import('@/components/HsDetail.vue'),
+      meta: { inmenu: false },
+    },
+    {
+      path: '/hs/heading/:code',
+      name: 'hs-heading',
+      component: () => import('@/components/HsDetail.vue'),
+      meta: { inmenu: false },
+    },
+    {
+      path: '/hs/subheading/:code',
+      name: 'hs-subheading',
+      component: () => import('@/components/HsDetail.vue'),
+      meta: { inmenu: false },
+    },
 ];
 
 const router = createRouter({
@@ -63,13 +88,9 @@ router.beforeEach(async (to, from, next) => {
   //   // Retrieve user role from localStorage
   //   const userRole = localStorage.getItem('user_role');
 
-  //   // Define public routes that do not require authentication or role checking.
-  //   const publicRoutes = ["/login", "/reset-password", "/home", "/","/logout"];
+    // Define public routes that do not require authentication or role checking.
+    if (to.meta.public) return next();
 
-  //   // If navigating to a public route, allow navigation.
-  //   if (publicRoutes.includes(to.path)) {
-  //     return next();
-  //   }
 
   //   // If no userRole is found, redirect to login.
   //   if (!userRole) {
@@ -89,7 +110,6 @@ router.beforeEach(async (to, from, next) => {
   //       return next(dashboardRoute);
   //     }
   //   }
-
   // If there is no role restriction, or the user has the proper role, allow navigation.
   return next();
 });
