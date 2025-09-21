@@ -1,0 +1,35 @@
+### Create a country
+
+POST http://localhost:8080/country HTTP/1.1
+Content-Type: application/json
+
+{
+  "isocode": "ZZ",
+  "name": "Wakanda"
+}
+
+
+### Get all countries
+
+GET http://localhost:8080/country HTTP/1.1
+
+
+### Get country by ID
+
+GET http://localhost:8080/country/1 HTTP/1.1
+
+
+### Update country
+
+PUT http://localhost:8080/country/1 HTTP/1.1
+Content-Type: application/json
+
+{
+  "isocode": "ZZ",
+  "name": "Forever"
+}
+
+
+### Delete country
+
+# DELETE http://localhost:8080/country/1 HTTP/1.1
