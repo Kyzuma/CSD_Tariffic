@@ -1,4 +1,38 @@
+/* src/style.css */
 @import "tailwindcss";
+
+/* Your design tokens live here */
+@theme {
+  /* Single tokens you referenced */
+  --color-primary:   #bb67ff; /* main brand color */
+  --color-secondary: #5aa9e6; /* button / accent */
+  --color-warning:   #af3800; /* warning / danger */
+  --color-background:#f9f9f9; /* table body background */
+  --color-header:    #9e9885; /* table header background */
+
+  /* keep a separate “brand” scale too */
+  --color-brand-50:  #d4c0fb;
+  --color-brand-100: #c8aefa;
+  --color-brand-200: #bb9bf9;
+  --color-brand-300: #ae89f8;
+  --color-brand-400: #a276f7;
+  --color-brand-500: #9564f6;
+  --color-brand-600: #8851f5;
+  --color-brand-700: #7c3ff4;
+  --color-brand-800: #6f2cf3;
+  --color-brand-900: #6219f2;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:disabled:hover {
+  background-color: inherit; /* or reset to default */
+  color: inherit;
+}
+
 
 html, body, #app {
   height: 100%;

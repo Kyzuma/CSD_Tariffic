@@ -1,36 +1,41 @@
-<script setup>
-import HelloWorld from './components/HelloWorld.vue'
-import login from './components/Login.vue'
-</script>
-
 <template>
-  <div>
-    <!-- <a href="https://vite.dev" target="_blank">
-      <img src="/vite.svg" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://vuejs.org/" target="_blank">
-      <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-    </a> -->
-  </div>
-  <!-- <HelloWorld msg="Vite + Vue" />
-    -->
-  <login />
+  <div class="min-h-screen bg-background flex">
+    <!-- Sidebar -->
+    <Sidebar ref="sidebarRef" />
 
+    <!-- Main area -->
+    <div class="flex-1 flex min-w-0 flex-col">
+      <TopBar
+        profile-name="Jane Doe" 
+        profile-role="Administrator"
+        @toggle-sidebar="onToggleSidebar"
+        @open-profile="onOpenProfile"
+      />
+
+      <main class="p-4">
+        <RouterView />
+      </main>
+    </div>
+  </div>
 </template>
 
-<style scoped>
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
+<script setup>
+import { ref } from 'vue'
+import Sidebar from '@/components/Sidebar.vue'
+import TopBar from '@/components/TopBar.vue'
+
+const sidebarRef = ref(null)
+
+const onToggleSidebar = () => {
+  // calls the method you exposed in Sidebar.vue
+  sidebarRef.value?.toggleSidebar()
 }
 
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
+const onOpenProfile = () => {
+  // open a menu / modal — left as an exercise
+  // e.g. show a dropdown with settings/logout
+  // console.log('open profile menu')
 }
 
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #42b883aa);
-}
-</style>
+
+</script>
