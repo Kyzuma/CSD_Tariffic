@@ -1,7 +1,7 @@
 spring:
   profiles:
-  # Toggle between profiles
-    active: dev # Change to dev to connect to DB
+    # Toggle between profiles
+    active: dev # 'dev' to connect to AWS, 'local' to connect locally
 ---
 spring:
   config:
@@ -13,7 +13,7 @@ spring:
     password: ${DB_PASS}
   jpa:
     hibernate:
-      ddl-auto: validate   # use Flyway to manage schema; don't auto-create
+      ddl-auto: validate # use Flyway to manage schema; don't auto-create
     open-in-view: false
     properties:
       hibernate:
@@ -49,5 +49,5 @@ spring:
           time_zone: "Asia/Singapore"
         format_sql: true
   flyway:
-    enabled: false   # disable flyway locally if you don’t want migrations on H2
+    enabled: false # disable flyway locally if you don’t want migrations on H2
 
