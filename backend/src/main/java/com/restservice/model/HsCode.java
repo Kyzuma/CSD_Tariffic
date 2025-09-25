@@ -1,5 +1,7 @@
 package com.restservice.model;
 
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -11,8 +13,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Entity
 @Table(name = "hs_code", uniqueConstraints = {
@@ -41,4 +41,15 @@ public class HsCode {
 
     @OneToMany(mappedBy = "hsCode")
     private List<Tariff> tariffs;
+
+    @Override
+    public String toString() {
+        // only include primitive/scalar fields, not relationships
+        return "HsCode{hsCode='" + hsCode + "'}";
+    }
+
+    public String getHsCode() {
+        return hsCode;
+    }
+
 }

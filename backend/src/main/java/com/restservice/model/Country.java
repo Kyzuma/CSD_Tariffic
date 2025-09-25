@@ -21,4 +21,8 @@ public class Country {
     private String name;
     private String isocode;
 
+    public String getIsocode() {
+        return isocode;
+    }
+
 }
