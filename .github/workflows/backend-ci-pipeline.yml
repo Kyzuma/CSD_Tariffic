@@ -49,6 +49,9 @@ jobs:
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
+      - name: Check code formatting
+        working-directory: ./backend
+        run: mvn spotless:check
       - name: Checkstyle
         working-directory: ./backend
         run: mvn checkstyle:check
