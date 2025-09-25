@@ -1,0 +1,46 @@
+package com.restservice.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.restservice.model.Tax;
+import com.restservice.repository.TaxRepository;
+
+@Service
+public class TaxService {
+
+    private TaxRepository repo;
+
+    public TaxService(TaxRepository repo){
+        this.repo = repo;
+    }
+
+    public Tax create(Tax tax){
+        return repo.save(tax);
+    }
+
+    public List<Tax> getAll(){
+        return repo.findAll();
+    }
+
+    public Tax getById(Long id){
+        return repo.findById(id).orElse(null);
+    }
+
+    public Tax update(Long id, Tax updatedTax){
+        Tax tax = repo.findById(id).orElse(null);
+        if(tax!=null){
+            tax.setCountry(updatedTax.getCountry());
+            tax.setProduct(updatedTax.getProduct());
+            tax.setRate(updatedTax.getRate());
+            tax.setTaxType(updatedTax.getTaxType());
+            return repo.save(tax);
+        }
+        return null;
+    }
+    
+    public void delete(Long id){
+        repo.deleteById(id);
+    }
+}
