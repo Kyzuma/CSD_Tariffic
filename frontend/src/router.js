@@ -23,6 +23,13 @@ const routes = [
     component: () => import("@/components/Profile.vue"),
     meta: { inmenu: false },
   },
+  {
+      path: "/AskJamie",
+      name: "Ask Jamie",
+      component: () => import("@/components/AskJamie.vue"),
+      props: true, 
+      meta: { inmenu: true },
+    },
 
   // Admin pages
   {
