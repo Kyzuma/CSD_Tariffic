@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - feat/ci-pipeline
+      - feat/ci-pipeline  # For testing
   pull_request:
     branches:
       - main
@@ -27,6 +27,12 @@ jobs:
               - 'frontend/**'
             backend:
               - 'backend/**'
+      - name: Debug changes
+        run: |
+          echo "Frontend changes: ${{ steps.changes.outputs.frontend }}"
+          echo "Backend changes: ${{ steps.changes.outputs.backend }}"
+          echo "Changed files:"
+          git diff --name-only ${{ github.event.before }} ${{ github.sha }} || echo "No diff available"
 
   # Scans Frontend package-lock.json for known security vulnerabilities
   frontend-audit:
