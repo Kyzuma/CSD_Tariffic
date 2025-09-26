@@ -12,3 +12,11 @@ GET {{baseUrl}}/hscodes HTTP/1.1
 ### Get HsCode by HS code
 
 GET {{baseUrl}}/hscodes/020110 HTTP/1.1
+
+### Get all Categories 
+
+GET {{baseUrl}}/hscategories
+
+### Get Category by cat code
+
+GET {{baseUrl}}/hscategories/05
