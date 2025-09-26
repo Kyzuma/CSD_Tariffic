@@ -253,6 +253,7 @@
 
 <script setup>
 import { reactive, computed, onMounted, onBeforeUnmount, ref, nextTick, watch } from 'vue'
+import { API_CONFIG } from '@/config/api.js'
 
 /* ---------- Props from DB / parent ---------- */
 const props = defineProps({
@@ -261,7 +262,6 @@ const props = defineProps({
   chapters: { type: Array, default: () => ['01 Live animals', '02 Meat', '03 Fish'] },
   headings: { type: Array, default: () => ['0101 Horses', '0201 Beef', '0302 Fresh fish'] },
   subheadings: { type: Array, default: () => ['0101.21 Purebred', '0201.30 Boneless', '0302.33 Tuna'] },
-  locations: { type: Array, default: () => ['CN Shanghai', 'MY Port Klang', 'SG Jurong Port'] },
 })
 const emit = defineEmits(['save'])
 
@@ -278,6 +278,10 @@ const form = reactive({
 })
 const search = reactive({ chapter: '', heading: '', subheading: '' })
 const open = reactive({ chapter: false, heading: false, subheading: false })
+
+// Locations data fetched from API
+// 
+const locations = ref([])
 
 /* ---------- Filtering ---------- */
 const filtered = {
@@ -387,4 +391,18 @@ const emitSave = () => {
     notes: form.notes,
   })
 }
+
+
+/*  fetch country data*/
+onMounted(async () => {
+  try {
+    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.COUNTRY}`);
+    const countries = await response.json();
+    const locationList = countries.map(country => `${country.isocode} ${country.name}`);
+    locations.value = locationList;
+  } catch (error) {
+    console.error('Failed to fetch countries:', error);
+  }
+});
+
 </script>
