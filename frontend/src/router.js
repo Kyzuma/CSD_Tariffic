@@ -1,107 +1,82 @@
 import { createRouter, createWebHistory } from "vue-router";
-import AuthCallback from '@/components/AuthCallback.vue'
 
 const routes = [
   {
+    path: "/",
+    name: "Dashboard",
+    component: () => import("@/components/Home.vue"),
+  },
+  {
+    path: "/TariffsCalculation",
+    name: "Tariffs Calculation",
+    component: () => import("@/components/TariffsCalculation.vue"),
+  },
+  {
     path: "/auth/callback",
     name: "auth-callback",
-    component: AuthCallback,
+    component: () => import("@/components/AuthCallback.vue"),
+    meta: { menu: "none", inmenu: false },
   },
-  // {
-  //   path: "/home",
-  //   name: "home",
-  //   component: Home,
-  // },
-  // {
-  //   path: "/logout",
-  // name: "logout",
-  // component: Logout,
-  // meta: {
-  //   layout: 'none',
-  //   public: true,
-  //   noAuth: true, // 👈 this is the flag your layout and interceptors will check
-  // }
-  // },
-  // {
-  //   path: "/",
-  //   redirect: "/home", 
-  // },
-  // { path: "/:pathMatch(.*)*", redirect: "/" },
+  {
+    path: "/Profile",
+    name: "Profile",
+    component: () => import("@/components/Profile.vue"),
+    meta: { inmenu: false },
+  },
+  {
+      path: "/AskJamie",
+      name: "Ask Jamie",
+      component: () => import("@/components/AskJamie.vue"),
+      props: true, 
+      meta: { inmenu: true },
+    },
 
-  // { path: "/:pathMatch(.*)*", redirect: "/" },
+  // Admin pages
+  {
+    path: "/admin/users",
+    name: "All Users",
+    component: () => import("@/components/Admin/AdminUsers.vue"),
+    meta: { requiredRole: "admin" },
+  },
+  {
+    path: "/admin/users/:uuid",
+    name: "User Detail",
+    component: () => import("@/components/Admin/AdminUserDetail.vue"),
+    props: true, // pass :uuid as a prop
+    meta: { requiredRole: "admin", inmenu: false },
+  },
+  {
+    path: "/admin/users/add",
+    name: "Create User",
+    component: () => import("@/components/Admin/AdminUserDetail.vue"),
+    meta: { requiredRole: "admin", inmenu: false },
+  },
+  { path: "/:pathMatch(.*)*", redirect: "/", meta: { inmenu: false } },
 
-  // // Root Admin paths
-  // { 
-  //   path: '/view-all-admins', 
-  //   component: () => import('./views/AdminR_ViewAllAdmins.vue'), 
-  //   meta: { requiredRole: 'root' } 
-  // },
-  // { 
-  //   path: '/view-admin-profile/:uuid', 
-  //   component: () => import('./views/AdminR_ViewAdminProfile.vue'), 
-  //   meta: { requiredRole: 'root' } 
-  // },
-  // {
-  //   path: '/root-login',
-  //   component: () => import('./views/AdminR_Login.vue'),
-  //   meta: {
-  //     requiredRole: 'root',
-  //     noAuth: true
-  //   }
-  // },
-
-  // // Admin paths
-  // { 
-  //   path: '/view-all-agents', 
-  //   component: () => import('./views/Admin_ViewAllAgents.vue'), 
-  //   meta: { requiredRole: ['admin', 'root'] } 
-  // },
-  // { 
-  //   path: '/view-agent-profile/:uuid', 
-  //   component: () => import('./views/Admin_ViewAgentProfile.vue'), 
-  //   meta: { requiredRole: ['admin', 'root'] } 
-  // },
-  // { 
-  //   path: '/create-admin-agent', 
-  //   component: () => import('./views/Admin_CreateAdminAgent.vue'), 
-  //   meta: { requiredRole: ['admin', 'root'] } 
-  // },
-  // { 
-  //   path: '/admin-dashboard', 
-  //   component: () => import('./views/Admin_Dashboard.vue'), 
-  //   meta: { requiredRole: ['admin', 'root'] } 
-  // },
-
-  // // Agent paths
-  // { 
-  //   path: '/agent-dashboard', 
-  //   component: () => import('./views/Agent_Dashboard.vue'), 
-  //   meta: { requiredRole: 'agent' } 
-  // },
-  // { 
-  //   path: '/create-client-profile', 
-  //   component: () => import('./views/Agent_CreateClientProfile.vue'), 
-  //   meta: { requiredRole: 'agent' } 
-  // },
-  // { 
-  //   path: '/create-client-account/:uuid?', 
-  //   component: () => import('./views/Agent_CreateClientAccount.vue'),
-  //   name: 'CreateClientAccount', 
-  //   meta: { requiredRole: 'agent' } 
-  // },
-
-  // // Common paths
-  // { path: '/view-all-clients', component: ViewAllClients },
-  // { path: '/view-client-profile/:uuid', name: 'ViewClientProfile', component: ViewClientProfile },
-  // { path: '/view-account-details/:uuid', component: ViewAccountDetails },
-  // { path: '/view-all-accounts', component: ViewAllAccounts },
-  // { path: '/view-all-transactions', component: ViewAllTransactions },
-  // { path: '/view-all-logs', component: ViewAllLogs },
-
-  // // Common paths (header bar)
-  // { path: '/settings', component: Settings },
-  // { path: "/login", component: Login },
-  // { path: '/reset-password', component: ResetPassword },
+  {
+    path: "/hs",
+    name: "HS Codes",
+    component: () => import("@/components/HSCodes.vue"),
+    meta: { public: true }, // public
+  },
+  {
+      path: '/hs/chapter/:code',
+      name: 'hs-chapter',
+      component: () => import('@/components/HsDetail.vue'),
+      meta: { inmenu: false },
+    },
+    {
+      path: '/hs/heading/:code',
+      name: 'hs-heading',
+      component: () => import('@/components/HsDetail.vue'),
+      meta: { inmenu: false },
+    },
+    {
+      path: '/hs/subheading/:code',
+      name: 'hs-subheading',
+      component: () => import('@/components/HsDetail.vue'),
+      meta: { inmenu: false },
+    },
 ];
 
 const router = createRouter({
@@ -116,39 +91,34 @@ const router = createRouter({
  * 3. If the route has a meta.requiredRole, check if the user role is allowed.
  * 4. Redirect unauthorized users to their respective dashboard.
  */
-// router.beforeEach(async (to, from, next) => {
-//   // Retrieve user role from localStorage
-//   const userRole = localStorage.getItem('user_role');
+router.beforeEach(async (to, from, next) => {
+  //   // Retrieve user role from localStorage
+  //   const userRole = localStorage.getItem('user_role');
 
-//   // Define public routes that do not require authentication or role checking.
-//   const publicRoutes = ["/login", "/reset-password", "/home", "/","/logout"];
+    // Define public routes that do not require authentication or role checking.
+    if (to.meta.public) return next();
 
-//   // If navigating to a public route, allow navigation.
-//   if (publicRoutes.includes(to.path)) {
-//     return next();
-//   }
-  
-//   // If no userRole is found, redirect to login.
-//   if (!userRole) {
-//     //return next("/login");
-//   }
 
-//   // If the route defines a requiredRole in its meta, perform the check.
-//   if (to.meta.requiredRole) {
-//     // Normalize to array for easier checking.
-//     const requiredRoles = Array.isArray(to.meta.requiredRole)
-//       ? to.meta.requiredRole
-//       : [to.meta.requiredRole];
-      
-//     if (!requiredRoles.includes(userRole)) {
-//       // Redirect unauthorized access to the appropriate dashboard.
-//       const dashboardRoute = userRole === 'agent' ? '/agent-dashboard' : '/admin-dashboard';
-//       return next(dashboardRoute);
-//     }
-//   }
-  
-//   // If there is no role restriction, or the user has the proper role, allow navigation.
-//   return next();
-// });
+  //   // If no userRole is found, redirect to login.
+  //   if (!userRole) {
+  //     //return next("/login");
+  //   }
+
+  //   // If the route defines a requiredRole in its meta, perform the check.
+  //   if (to.meta.requiredRole) {
+  //     // Normalize to array for easier checking.
+  //     const requiredRoles = Array.isArray(to.meta.requiredRole)
+  //       ? to.meta.requiredRole
+  //       : [to.meta.requiredRole];
+
+  //     if (!requiredRoles.includes(userRole)) {
+  //       // Redirect unauthorized access to the appropriate dashboard.
+  //       const dashboardRoute = userRole === 'agent' ? '/agent-dashboard' : '/admin-dashboard';
+  //       return next(dashboardRoute);
+  //     }
+  //   }
+  // If there is no role restriction, or the user has the proper role, allow navigation.
+  return next();
+});
 
 export default router;

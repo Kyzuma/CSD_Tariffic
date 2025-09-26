@@ -1,0 +1,390 @@
+<template>
+  <section class="p-6">
+    <!-- Header -->
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
+        <p class="text-slate-500">Compute payable tariff using HS code and route.</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <!-- Left: form -->
+      <div class="space-y-6 lg:col-span-2">
+        <!-- HS section -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="mb-2 grid grid-cols-4 gap-3 text-xs font-semibold text-slate-600">
+            <div>HS Chapter</div>
+            <div>HS Heading</div>
+            <div>HS Subheading</div>
+            <div>Tabulation Side</div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-3">
+            <!-- Chapter -->
+            <div class="relative" ref="chapterRef" @click.stop>
+              <input
+                v-model="search.chapter"
+                type="text"
+                :placeholder="form.chapter || 'Search chapter…'"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                @focus="open.chapter = true"
+                @keydown="onKey('chapter', $event, selectChapter)"
+                @input="open.chapter = true"
+              />
+              <ul
+                v-if="open.chapter && filtered.chapters.length"
+                class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+                @mousedown.prevent
+              >
+                <li
+                  v-for="(ch, i) in filtered.chapters"
+                  :key="ch"
+                  :ref="setItemRef('chapter', i)"
+                  class="cursor-pointer px-3 py-2 text-sm"
+                  :class="i === hi.chapter ? 'bg-slate-100' : 'hover:bg-slate-50'"
+                  @mouseenter="hi.chapter = i"
+                  @mouseleave="hi.chapter = -1"
+                  @click="selectChapter(ch)"
+                >
+                  {{ ch }}
+                </li>
+              </ul>
+              <p class="mt-2 text-xs text-slate-500" v-if="form.chapter">
+                Selected: <span class="font-medium">{{ form.chapter }}</span>
+                <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearChapter">Clear</button>
+              </p>
+            </div>
+
+            <!-- Heading -->
+            <div class="relative" ref="headingRef" @click.stop>
+              <input
+                v-model="search.heading"
+                type="text"
+                :placeholder="form.heading || 'Search heading…'"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                @focus="open.heading = true"
+                @keydown="onKey('heading', $event, selectHeading)"
+                @input="open.heading = true"
+              />
+              <ul
+                v-if="open.heading && filtered.headings.length"
+                class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+                @mousedown.prevent
+              >
+                <li
+                  v-for="(hd, i) in filtered.headings"
+                  :key="hd"
+                  :ref="setItemRef('heading', i)"
+                  class="cursor-pointer px-3 py-2 text-sm"
+                  :class="i === hi.heading ? 'bg-slate-100' : 'hover:bg-slate-50'"
+                  @mouseenter="hi.heading = i"
+                  @mouseleave="hi.heading = -1"
+                  @click="selectHeading(hd)"
+                >
+                  {{ hd }}
+                </li>
+              </ul>
+              <p class="mt-2 text-xs text-slate-500" v-if="form.heading">
+                Selected: <span class="font-medium">{{ form.heading }}</span>
+                <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearHeading">Clear</button>
+              </p>
+            </div>
+
+            <!-- Subheading -->
+            <div class="relative" ref="subheadingRef" @click.stop>
+              <input
+                v-model="search.subheading"
+                type="text"
+                :placeholder="form.subheading || 'Search subheading…'"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                @focus="open.subheading = true"
+                @keydown="onKey('subheading', $event, selectSubheading)"
+                @input="open.subheading = true"
+              />
+              <ul
+                v-if="open.subheading && filtered.subheadings.length"
+                class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+                @mousedown.prevent
+              >
+                <li
+                  v-for="(sh, i) in filtered.subheadings"
+                  :key="sh"
+                  :ref="setItemRef('subheading', i)"
+                  class="cursor-pointer px-3 py-2 text-sm"
+                  :class="i === hi.subheading ? 'bg-slate-100' : 'hover:bg-slate-50'"
+                  @mouseenter="hi.subheading = i"
+                  @mouseleave="hi.subheading = -1"
+                  @click="selectSubheading(sh)"
+                >
+                  {{ sh }}
+                </li>
+              </ul>
+              <p class="mt-2 text-xs text-slate-500" v-if="form.subheading">
+                Selected: <span class="font-medium">{{ form.subheading }}</span>
+                <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearSubheading">Clear</button>
+              </p>
+            </div>
+
+            <!-- Tabulation Side -->
+            <div>
+              <select
+                v-model="form.tabulationSide"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+              >
+                <option value="CIF">CIF</option>
+                <option value="FOB">FOB</option>
+                <option value="EXW">EXW</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Route + Before tariff -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label class="mb-2 block text-xs font-semibold text-slate-600">From location → To location</label>
+              <div class="flex gap-2">
+                <select
+                  v-model="form.from"
+                  class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                >
+                  <option v-for="loc in locations" :key="loc" :value="loc">{{ loc }}</option>
+                </select>
+                <div class="grid place-items-center text-slate-500">→</div>
+                <select
+                  v-model="form.to"
+                  class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                >
+                  <option v-for="loc in locations" :key="loc" :value="loc">{{ loc }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-2 block text-xs font-semibold text-slate-600">Before tariff</label>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                {{ currency(beforeTariff) }}
+              </div>
+              <p class="mt-1 text-xs text-slate-500">Reflects your Import Price.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prices & Rate -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="space-y-3">
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Rate</label>
+                <input
+                  :value="displayRate + ' %'"
+                  disabled
+                  class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Displayed Product Price</label>
+                <input
+                  :value="currency(displayedProductPrice)"
+                  disabled
+                  class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                />
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Your Import Price</label>
+                <input
+                  v-model.number="form.userPrice"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="Enter import price…"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Notes</label>
+                <textarea
+                  v-model="form.notes"
+                  rows="2"
+                  placeholder="Optional notes…"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: totals -->
+      <aside class="lg:col-span-1">
+        <div class="sticky top-6 space-y-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-600">Before tariff</span>
+              <span class="font-semibold">{{ currency(beforeTariff) }}</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}%</span>
+              <span class="font-semibold">{{ currency(tariffAmount) }}</span>
+            </div>
+            <div class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-800">Total</span>
+              <span class="text-lg font-bold text-slate-900">{{ currency(total) }}</span>
+            </div>
+          </div>
+
+          <button
+            class="w-full rounded-xl bg-brand-900 px-4 py-2 font-medium text-white transition hover:bg-brand-700"
+            @click="emitSave"
+          >
+            Save Calculation
+          </button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</template>
+
+<script setup>
+import { reactive, computed, onMounted, onBeforeUnmount, ref, nextTick, watch } from 'vue'
+
+/* ---------- Props from DB / parent ---------- */
+const props = defineProps({
+  rate: { type: Number, default: 5 }, // %
+  displayedProductPrice: { type: Number, default: 1200.0 },
+  chapters: { type: Array, default: () => ['01 Live animals', '02 Meat', '03 Fish'] },
+  headings: { type: Array, default: () => ['0101 Horses', '0201 Beef', '0302 Fresh fish'] },
+  subheadings: { type: Array, default: () => ['0101.21 Purebred', '0201.30 Boneless', '0302.33 Tuna'] },
+  locations: { type: Array, default: () => ['CN Shanghai', 'MY Port Klang', 'SG Jurong Port'] },
+})
+const emit = defineEmits(['save'])
+
+/* ---------- State ---------- */
+const form = reactive({
+  chapter: '',
+  heading: '',
+  subheading: '',
+  tabulationSide: 'CIF',
+  from: 'CN Shanghai',
+  to: 'SG Jurong Port',
+  userPrice: null,
+  notes: '',
+})
+const search = reactive({ chapter: '', heading: '', subheading: '' })
+const open = reactive({ chapter: false, heading: false, subheading: false })
+
+/* ---------- Filtering ---------- */
+const filtered = {
+  get chapters() {
+    const q = search.chapter.trim().toLowerCase()
+    return q ? props.chapters.filter(x => x.toLowerCase().includes(q)) : props.chapters
+  },
+  get headings() {
+    const q = search.heading.trim().toLowerCase()
+    return q ? props.headings.filter(x => x.toLowerCase().includes(q)) : props.headings
+  },
+  get subheadings() {
+    const q = search.subheading.trim().toLowerCase()
+    return q ? props.subheadings.filter(x => x.toLowerCase().includes(q)) : props.subheadings
+  },
+}
+
+/* ---------- Keyboard navigation for dropdowns ---------- */
+const hi = reactive({ chapter: -1, heading: -1, subheading: -1 }) // highlighted index
+const itemRefs = { chapter: [], heading: [], subheading: [] } // <li> refs
+const setItemRef = (key, i) => (el) => { itemRefs[key][i] = el }
+
+const listFor = {
+  chapter: () => filtered.chapters,
+  heading: () => filtered.headings,
+  subheading: () => filtered.subheadings,
+}
+
+const moveHighlight = async (key, delta) => {
+  const list = listFor[key]()
+  if (!list.length) { hi[key] = -1; return }
+  const len = list.length
+  const next = (((hi[key] ?? -1) + delta) % len + len) % len
+  hi[key] = next
+  await nextTick()
+  itemRefs[key][next]?.scrollIntoView({ block: 'nearest' })
+}
+
+const selectHighlighted = (key, selectFn) => {
+  const list = listFor[key]()
+  if (!list.length) return
+  const idx = hi[key] >= 0 ? hi[key] : 0
+  selectFn(list[idx])
+  open[key] = false
+  hi[key] = -1
+}
+
+const onKey = (key, e, selectFn) => {
+  switch (e.key) {
+    case 'ArrowDown': e.preventDefault(); open[key] = true; moveHighlight(key, +1); break
+    case 'ArrowUp':   e.preventDefault(); open[key] = true; moveHighlight(key, -1); break
+    case 'Home':      e.preventDefault(); if (listFor[key]().length) { hi[key] = 0; nextTick(() => itemRefs[key][0]?.scrollIntoView({block:'nearest'})) } break
+    case 'End':       e.preventDefault(); if (listFor[key]().length) { const last = listFor[key]().length - 1; hi[key] = last; nextTick(() => itemRefs[key][last]?.scrollIntoView({block:'nearest'})) } break
+    case 'Enter':     e.preventDefault(); if (open[key]) selectHighlighted(key, selectFn); break
+    case 'Escape':    e.preventDefault(); open[key] = false; hi[key] = -1; break
+  }
+}
+
+// reset highlight when typing
+watch(() => search.chapter, () => { hi.chapter = -1 })
+watch(() => search.heading, () => { hi.heading = -1 })
+watch(() => search.subheading, () => { hi.subheading = -1 })
+
+/* ---------- Select helpers ---------- */
+const selectChapter = (v) => { form.chapter = v; search.chapter = ''; open.chapter = false }
+const selectHeading = (v) => { form.heading = v; search.heading = ''; open.heading = false }
+const selectSubheading = (v) => { form.subheading = v; search.subheading = ''; open.subheading = false }
+const clearChapter = () => { form.chapter = ''; search.chapter = '' }
+const clearHeading = () => { form.heading = ''; search.heading = '' }
+const clearSubheading = () => { form.subheading = ''; search.subheading = '' }
+
+/* ---------- Close only on outside click ---------- */
+const chapterRef = ref(null)
+const headingRef = ref(null)
+const subheadingRef = ref(null)
+const onDocClick = (e) => {
+  const t = e.target
+  if (!chapterRef.value?.contains(t)) open.chapter = false
+  if (!headingRef.value?.contains(t)) open.heading = false
+  if (!subheadingRef.value?.contains(t)) open.subheading = false
+}
+onMounted(() => document.addEventListener('click', onDocClick))
+onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
+
+/* ---------- Derived values ---------- */
+const displayRate = computed(() => Number(props.rate || 0))
+const beforeTariff = computed(() => Number(form.userPrice || 0))
+const tariffAmount = computed(() => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2))
+const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(2))
+
+/* ---------- Utils ---------- */
+const currency = (n) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency: 'SGD', maximumFractionDigits: 2 })
+    .format(Number(n || 0))
+
+/* ---------- Emit save ---------- */
+const emitSave = () => {
+  emit('save', {
+    hs: { chapter: form.chapter, heading: form.heading, subheading: form.subheading },
+    tabulationSide: form.tabulationSide,
+    route: { from: form.from, to: form.to },
+    rate: displayRate.value,
+    displayedProductPrice: props.displayedProductPrice,
+    userPrice: beforeTariff.value,
+    tariffAmount: tariffAmount.value,
+    total: total.value,
+    notes: form.notes,
+  })
+}
+</script>
