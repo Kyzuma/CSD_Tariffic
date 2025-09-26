@@ -24,9 +24,6 @@
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
   </properties>
 
-  <!-- Let Spring Boot manage dependency versions. Removed custom dependencyManagement overrides
-       (spring-core / tomcat) to avoid conflicts and security drift. -->
-
   <dependencies>
     <!-- Web -->
     <dependency>
@@ -94,6 +91,7 @@
   </dependencies>
 
   <build>
+
     <plugins>
       <!-- Spring Boot plugin (version managed by parent) -->
       <plugin>
@@ -181,7 +179,9 @@
           </execution>
         </executions>
       </plugin>
-      
+
     </plugins>
   </build>
 </project>
+
+<!-- Testing CI -->
