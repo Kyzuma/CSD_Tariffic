@@ -21,8 +21,6 @@ jobs:
       - uses: dorny/paths-filter@v2
         id: changes
         with:
-          base: ${{ github.event.before }}
-          ref: ${{ github.sha }}
           filters: |
             frontend:
               - 'frontend/**'
