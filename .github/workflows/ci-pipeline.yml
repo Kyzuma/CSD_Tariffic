@@ -9,6 +9,11 @@ on:
     branches:
       - main
 
+# Add permissions for the workflow to access repository contents and pull requests
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   # This job determines which parts of the codebase have changed
   changes:
