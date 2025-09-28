@@ -12,21 +12,22 @@ import org.springframework.web.bind.annotation.RestController;
 import com.restservice.model.HsCode;
 import com.restservice.service.HsCodeService;
 
-record HSCodeDTO(
-    String hscode,
-    String description,
-    String heading,
-    String category
-) {};
 
 @RestController
 @RequestMapping("/hscodes")
 public class HsCodeController {
 
-  private static HSCodeDTO toDTO(HsCode x) {
-    return new HSCodeDTO(x.getHsCode(), x.getDescription(),
-      x.getHsHeading().getDescription(), x.getHsHeading().getHsCategory().getDescription());
-  }
+  public record HSCodeDTO(
+      String hscode,
+      String description,
+      String heading,
+      String category
+  ) {
+    public static HSCodeDTO toDTO(HsCode x) {
+      return new HSCodeDTO(x.getHsCode(), x.getDescription(),
+        x.getHsHeading().getDescription(), x.getHsHeading().getHsCategory().getDescription());
+    }
+  };
 
   private HsCodeService hsCodeService;
 
@@ -37,7 +38,7 @@ public class HsCodeController {
   @GetMapping
   public ResponseEntity<List<HSCodeDTO>> getAllHSCodes() {
     return ResponseEntity.ok(hsCodeService.getAll().stream()
-        .map(HsCodeController::toDTO)
+        .map(HSCodeDTO::toDTO)
         .collect(Collectors.toList()));
   }
 
@@ -47,6 +48,6 @@ public class HsCodeController {
     if (hsCodeEntity == null) {
       return ResponseEntity.notFound().build();
     }
-    return ResponseEntity.ok(toDTO(hsCodeEntity));
+    return ResponseEntity.ok(HSCodeDTO.toDTO(hsCodeEntity));
   }
 }
