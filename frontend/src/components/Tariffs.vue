@@ -26,7 +26,7 @@
 					<input
 						v-model="searchInput"
 						type="text"
-						placeholder="HS code or description…"
+						placeholder="HS code, country or description…"
 						class="w-full rounded-xl border border-slate-300 px-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
 					/>
 					<svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -41,18 +41,26 @@
 			<!-- Origin ISO -->
 			<div>
 				<label class="mb-1 block text-xs font-semibold text-slate-600">Origin (ISO)</label>
-				<input v-model="filters.origin" type="text" placeholder="e.g. CN"
-					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
+				<input
+					v-model="filters.originIso"
+					type="text"
+					placeholder="e.g. CN"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+				/>
 			</div>
 
 			<!-- Destination ISO -->
 			<div>
 				<label class="mb-1 block text-xs font-semibold text-slate-600">Destination (ISO)</label>
-				<input v-model="filters.destination" type="text" placeholder="e.g. SG"
-					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
+				<input
+					v-model="filters.destIso"
+					type="text"
+					placeholder="e.g. HU"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+				/>
 			</div>
 
-			<!-- Date range -->
+			<!-- Date range (startDate) -->
 			<div class="grid grid-cols-2 gap-2">
 				<div>
 					<label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
@@ -78,9 +86,9 @@
 				<label class="text-xs text-slate-600">Sort by</label>
 				<select v-model="sort.key"
 					class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400">
-					<option value="hsCode">HS Code</option>
-					<option value="originCountry">Origin</option>
-					<option value="destinationCountry">Destination</option>
+					<option value="hs">HS Code</option>
+					<option value="origin">Origin (ISO)</option>
+					<option value="destination">Destination (ISO)</option>
 					<option value="rate">Rate</option>
 					<option value="startDate">Start Date</option>
 					<option value="endDate">End Date</option>
@@ -129,17 +137,35 @@
 					>
 						<td class="px-4 py-3">
 							<RouterLink :to="`/Tariffs/${t._id}`" class="text-brand-800 hover:underline">
-								{{ t.hsCode ?? '—' }}
+								{{ hs(t) || '—' }}
 							</RouterLink>
+							<div v-if="t.hsCode?.description" class="text-xs text-slate-500">
+								{{ t.hsCode.description }}
+							</div>
 						</td>
-						<td class="px-4 py-3 text-slate-700">{{ t.originCountry ?? '—' }}</td>
-						<td class="px-4 py-3 text-slate-700">{{ t.destinationCountry ?? '—' }}</td>
+
+						<td class="px-4 py-3 text-slate-700">
+							{{ originIso(t) || '—' }}
+							<div v-if="t.originCountry?.name" class="text-xs text-slate-500">
+								{{ t.originCountry.name }} 
+							</div>
+						</td>
+
+						<td class="px-4 py-3 text-slate-700">
+							{{ destIso(t) || '—' }}
+							<div v-if="t.destinationCountry?.name" class="text-xs text-slate-500">
+								{{ t.destinationCountry.name }} 
+							</div>
+						</td>
+
 						<td class="px-4 py-3 text-slate-700">{{ formatRate(t.rate) }}</td>
 						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.startDate) }}</td>
 						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.endDate) || '—' }}</td>
+
 						<td class="px-4 py-3 text-slate-700">
 							<span :title="t.description">{{ truncate(t.description, 64) }}</span>
 						</td>
+
 						<td class="px-4 py-3 text-right">
 							<RouterLink
 								:to="`/Tariffs/${t._id}`"
@@ -184,6 +210,7 @@
 
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from 'vue'
+import { http, parseHttpError } from '@/lib/http'
 
 const showMessage = inject('showMessage')
 
@@ -195,27 +222,32 @@ async function loadAll() {
 	loading.value = true
 	loadError.value = ''
 	try {
-		const res = await fetch('/tariffs')
-		if (!res.ok) throw new Error(`Failed to load (HTTP ${res.status})`)
-		const data = await res.json()
-		rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 })) // replace with real id when available
-	} catch (e) {
-		loadError.value = e.message || 'Unable to load tariffs'
-		showMessage && showMessage('danger', loadError.value)
+		const { data } = await http.get('/tariffs', { signal: AbortSignal.timeout?.(8000) })
+		// If backend doesn't include a top-level id yet, synthesize one for routing.
+		rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 }))
+	} catch (err) {
+		const e = parseHttpError(err)
+		loadError.value = e.message
+		showMessage && showMessage('danger', e.message)
 	} finally {
 		loading.value = false
 	}
 }
+
+/** Quick getters for nested props */
+const hs = (r) => r?.hsCode?.hscode ?? ''
+const originIso = (r) => r?.originCountry?.isocode ?? ''
+const destIso = (r) => r?.destinationCountry?.isocode ?? ''
 
 /** Search (debounced) */
 const searchInput = ref(''); const search = ref(''); let t
 watch(searchInput, (v) => { clearTimeout(t); t = setTimeout(() => { search.value = v.trim().toLowerCase() }, 250) })
 
 /** Filters */
-const filters = reactive({ origin: '', destination: '', from: '', to: '' })
+const filters = reactive({ originIso: '', destIso: '', from: '', to: '' })
 
 /** Sorting */
-const sort = reactive({ key: 'startDate', dir: 'desc' })
+const sort = reactive({ key: 'startDate', dir: 'desc' }) // keys: 'hs' | 'origin' | 'destination' | 'rate' | 'startDate' | 'endDate'
 
 /** Pagination */
 const page = reactive({ index: 0, size: 10 })
@@ -223,22 +255,59 @@ const page = reactive({ index: 0, size: 10 })
 /** Derived */
 const filteredAndSorted = computed(() => {
 	let list = rows.value.slice()
-	if (search.value) list = list.filter(r => (`${r.hsCode ?? ''} ${r.description ?? ''}`).toLowerCase().includes(search.value))
-	if (filters.origin) list = list.filter(r => (r.originCountry || '').toLowerCase() === filters.origin.toLowerCase())
-	if (filters.destination) list = list.filter(r => (r.destinationCountry || '').toLowerCase() === filters.destination.toLowerCase())
-	if (filters.from) list = list.filter(r => r.startDate && new Date(r.startDate) >= new Date(filters.from))
-	if (filters.to) { const end = new Date(filters.to); end.setHours(23,59,59,999); list = list.filter(r => r.startDate && new Date(r.startDate) <= end) }
+
+	// search across hs code, desc, country names & ISO
+	if (search.value) {
+		list = list.filter(r => {
+			const hay = [
+				hs(r),
+				r?.hsCode?.description ?? '',
+				r?.description ?? '',
+				r?.originCountry?.name ?? '',
+				originIso(r),
+				r?.destinationCountry?.name ?? '',
+				destIso(r),
+			].join(' ').toLowerCase()
+			return hay.includes(search.value)
+		})
+	}
+
+	// filters (compare ISO codes)
+	if (filters.originIso) {
+		list = list.filter(r => originIso(r).toLowerCase() === filters.originIso.toLowerCase())
+	}
+	if (filters.destIso) {
+		list = list.filter(r => destIso(r).toLowerCase() === filters.destIso.toLowerCase())
+	}
+
+	// date range on startDate
+	if (filters.from) {
+		list = list.filter(r => r.startDate && new Date(r.startDate) >= new Date(filters.from))
+	}
+	if (filters.to) {
+		const end = new Date(filters.to); end.setHours(23,59,59,999)
+		list = list.filter(r => r.startDate && new Date(r.startDate) <= end)
+	}
+
+	// sort
 	list.sort((a, b) => {
-		const A = a[sort.key], B = b[sort.key]
+		let A, B
+		switch (sort.key) {
+			case 'hs':         A = hs(a); B = hs(b); break
+			case 'origin':     A = originIso(a); B = originIso(b); break
+			case 'destination':A = destIso(a); B = destIso(b); break
+			case 'rate':       A = Number(a.rate); B = Number(b.rate); break
+			case 'startDate':  A = new Date(a.startDate); B = new Date(b.startDate); break
+			case 'endDate':    A = a.endDate ? new Date(a.endDate) : 0; B = b.endDate ? new Date(b.endDate) : 0; break
+			default:           A = ''; B = ''
+		}
 		if (A == null && B == null) return 0
 		if (A == null) return 1
 		if (B == null) return -1
-		let cmp = 0
-		if (['startDate','endDate'].includes(sort.key)) cmp = new Date(A) - new Date(B)
-		else if (sort.key === 'rate') cmp = Number(A) - Number(B)
-		else cmp = String(A).localeCompare(String(B))
+		const cmp = A instanceof Date ? (A - B) : (typeof A === 'number' ? A - B : String(A).localeCompare(String(B)))
 		return sort.dir === 'asc' ? cmp : -cmp
 	})
+
 	return list
 })
 
@@ -249,10 +318,13 @@ const paged = computed(() => {
 	return { items: filteredAndSorted.value.slice(start, end), totalPages: Math.max(1, Math.ceil(total / page.size)) }
 })
 
-watch([() => filters.origin, () => filters.destination, () => filters.from, () => filters.to, search, () => sort.key, () => sort.dir, () => page.size], () => { page.index = 0 })
+watch(
+	[() => filters.originIso, () => filters.destIso, () => filters.from, () => filters.to, search, () => sort.key, () => sort.dir, () => page.size],
+	() => { page.index = 0 }
+)
 
 /** Helpers */
-const rowKey = (r) => `${r.hsCode ?? 'NA'}-${r.originCountry ?? 'NA'}-${r.destinationCountry ?? 'NA'}-${r.startDate ?? 'NA'}`
+const rowKey = (r) => `${hs(r) || 'NA'}-${originIso(r) || 'NA'}-${destIso(r) || 'NA'}-${r.startDate || 'NA'}`
 const truncate = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s || '')
 const formatDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : ''
 const formatRate = (val) => (val == null ? '—' : `${(Number(val) <= 1 ? Number(val)*100 : Number(val)).toFixed(2)}%`)
