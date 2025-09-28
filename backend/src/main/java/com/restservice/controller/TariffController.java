@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.restservice.controller.HsCodeController.HSCodeDTO;
 import com.restservice.model.Country;
 import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
@@ -40,19 +41,20 @@ public class TariffController {
 
 
     // DTOs as inner records
-    public record TariffDTO(Double rate,String description,LocalDateTime startDate,LocalDateTime endDate,String hsCode,String originCountry,String destinationCountry) {
+    public record TariffDTO(Double rate,String description,LocalDateTime startDate,LocalDateTime endDate,HSCodeDTO hsCode,Country originCountry,Country destinationCountry) {
         public static TariffDTO from(Tariff t) {
             return new TariffDTO(
                 t.getRate() != null ? t.getRate().doubleValue() : null,
                 t.getDescription(),
                 t.getStartDate(),
                 t.getEndDate(),
-                t.getHsCode() != null ? t.getHsCode().getHsCode() : null,
-                t.getOriginCountry() != null ? t.getOriginCountry().getIsocode() : null,
-                t.getDestinationCountry() != null ? t.getDestinationCountry().getIsocode() : null
+                t.getHsCode() != null ? HSCodeDTO.toDTO( t.getHsCode()) : null,
+                t.getOriginCountry() != null ? t.getOriginCountry() : null,
+                t.getDestinationCountry() != null ? t.getDestinationCountry() : null
             );
         }
     }
+
     
     // Helper method to convert TariffDTO to Tariff entity
     private Tariff fromDTO(TariffDTO dto) {
@@ -63,19 +65,19 @@ public class TariffController {
         tariff.setEndDate(dto.endDate());
 
         if (dto.hsCode() != null) {
-            HsCode hs = hsCodeRepository.findByHsCode(dto.hsCode())
+            HsCode hs = hsCodeRepository.findByHsCode(dto.hsCode().hscode())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + dto.hsCode()));
             tariff.setHsCode(hs);
         }
 
         if (dto.originCountry() != null) {
-            Country origin = countryRepository.findByIsocode(dto.originCountry())
+            Country origin = countryRepository.findByIsocode(dto.originCountry().getIsocode())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid origin country: " + dto.originCountry()));
             tariff.setOriginCountry(origin);
         }
 
         if (dto.destinationCountry() != null) {
-            Country dest = countryRepository.findByIsocode(dto.destinationCountry())
+            Country dest = countryRepository.findByIsocode(dto.destinationCountry().getIsocode())
                 .orElseThrow(() -> new IllegalArgumentException("Invalid destination country: " + dto.destinationCountry()));
             tariff.setDestinationCountry(dest);
         }
