@@ -1,0 +1,30 @@
+package com.restservice.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.restservice.model.HsCode;
+import com.restservice.repository.HsCodeRepository;
+
+@Service
+public class HsCodeService {
+
+    private HsCodeRepository repo;
+
+    public HsCodeService(HsCodeRepository repo) {
+        this.repo = repo;
+    }
+
+    public HsCode create(HsCode hsCode) {
+        return repo.save(hsCode);
+    }
+
+    public List<HsCode> getAll() {
+        return repo.findAll();
+    }
+
+    public HsCode getById(String hscode) {
+        return repo.findById(hscode).orElse(null);
+    }
+}

@@ -1,5 +1,7 @@
 package com.restservice.model;
 
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -24,4 +26,10 @@ public class HsCategory {
 
     @OneToMany(mappedBy = "hsCategory")
     private List<HsHeading> hsHeadings;
+
+    @Override
+    public String toString() {
+        // only include primitive/scalar fields, not relationships
+        return "HsCategory{hsCatCode='" + hsCatCode + "'}";
+    }
 }
