@@ -16,42 +16,39 @@ import com.restservice.service.HsHeadingService;
 @RequestMapping("/hsheadings")
 public class HsHeadingController {
 
-  public record HsHeadingDTO(String hsCatCode, String hsHeadCode, String description) {
-    public static HsHeadingDTO toDTO(HsHeading x) {
-      return new HsHeadingDTO(x.getHsCatCode(), x.getHsHeadCode(), x.getDescription());
+    public record HsHeadingDTO(String hsCatCode, String hsHeadCode, String description) {
+        public static HsHeadingDTO toDTO(HsHeading x) {
+            return new HsHeadingDTO(x.getHsCatCode(), x.getHsHeadCode(), x.getDescription());
+        }
+    };
+
+    private HsHeadingService hsHeadingService;
+
+    public HsHeadingController(HsHeadingService hsHeadingService) {
+        this.hsHeadingService = hsHeadingService;
     }
-  };
 
-  private HsHeadingService hsHeadingService;
-
-  public HsHeadingController(HsHeadingService hsHeadingService) {
-    this.hsHeadingService = hsHeadingService;
-  }
-
-  @GetMapping
-  public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadings() {
-    return ResponseEntity.ok(hsHeadingService.getAll().stream()
-        .map(HsHeadingDTO::toDTO)
-        .collect(Collectors.toList()));
-  }
-
-  @GetMapping("/{hscat}")
-  public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadingsByHsCat(@PathVariable String hscat) {
-    List<HsHeading> hsHeadings = hsHeadingService.getByHsCatCode(hscat);
-    if (hsHeadings == null) {
-      return ResponseEntity.notFound().build();
+    @GetMapping
+    public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadings() {
+        return ResponseEntity
+                .ok(hsHeadingService.getAll().stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
     }
-    return ResponseEntity.ok(hsHeadings.stream()
-        .map(HsHeadingDTO::toDTO)
-        .collect(Collectors.toList()));
-  }
 
-  @GetMapping("/{hscat}/{hshead}")
-  public ResponseEntity<HsHeadingDTO> getHsHeadingById(@PathVariable String hscat, @PathVariable String hshead) {
-    HsHeading hsHeading = hsHeadingService.getById(hscat, hshead);
-    if (hsHeading == null) {
-      return ResponseEntity.notFound().build();
+    @GetMapping("/{hscat}")
+    public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadingsByHsCat(@PathVariable String hscat) {
+        List<HsHeading> hsHeadings = hsHeadingService.getByHsCatCode(hscat);
+        if (hsHeadings == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(hsHeadings.stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
     }
-    return ResponseEntity.ok(HsHeadingDTO.toDTO(hsHeading));
-  }
+
+    @GetMapping("/{hscat}/{hshead}")
+    public ResponseEntity<HsHeadingDTO> getHsHeadingById(@PathVariable String hscat, @PathVariable String hshead) {
+        HsHeading hsHeading = hsHeadingService.getById(hscat, hshead);
+        if (hsHeading == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(HsHeadingDTO.toDTO(hsHeading));
+    }
 }

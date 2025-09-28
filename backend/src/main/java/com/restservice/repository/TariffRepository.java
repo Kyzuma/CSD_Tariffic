@@ -22,54 +22,36 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
             Country destinationCountry);
 
     // Convenience methods for finding by string codes and IDs with JOIN FETCH
-    @Query("SELECT t FROM Tariff t " +
-           "JOIN FETCH t.hsCode h " +
-           "LEFT JOIN FETCH h.hsHeading " +
-           "JOIN FETCH t.destinationCountry " +
-           "LEFT JOIN FETCH t.originCountry " +
-           "WHERE t.hsCode.hsCode = :hsCode")
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE t.hsCode.hsCode = :hsCode")
     List<Tariff> findByHsCodeString(@Param("hsCode") String hsCode);
 
-    @Query("SELECT t FROM Tariff t " +
-           "JOIN FETCH t.hsCode h " +
-           "LEFT JOIN FETCH h.hsHeading " +
-           "JOIN FETCH t.destinationCountry " +
-           "LEFT JOIN FETCH t.originCountry " +
-           "WHERE t.destinationCountry.id = :destinationCountryId")
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE t.destinationCountry.id = :destinationCountryId")
     List<Tariff> findByDestinationCountryId(@Param("destinationCountryId") Long destinationCountryId);
 
-    @Query("SELECT t FROM Tariff t " +
-           "JOIN FETCH t.hsCode h " +
-           "LEFT JOIN FETCH h.hsHeading " +
-           "JOIN FETCH t.destinationCountry " +
-           "LEFT JOIN FETCH t.originCountry " +
-           "WHERE t.originCountry.id = :originCountryId")
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE t.originCountry.id = :originCountryId")
     List<Tariff> findByOriginCountryId(@Param("originCountryId") Long originCountryId);
 
-    @Query("SELECT t FROM Tariff t " +
-           "JOIN FETCH t.hsCode h " +
-           "LEFT JOIN FETCH h.hsHeading " +
-           "JOIN FETCH t.destinationCountry " +
-           "LEFT JOIN FETCH t.originCountry " +
-           "WHERE t.hsCode.hsCode = :hsCode AND t.destinationCountry.id = :destinationCountryId")
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE t.hsCode.hsCode = :hsCode AND t.destinationCountry.id = :destinationCountryId")
     List<Tariff> findByHsCodeStringAndDestinationCountryId(@Param("hsCode") String hsCode,
             @Param("destinationCountryId") Long destinationCountryId);
 
-    @Query("SELECT t FROM Tariff t " +
-           "JOIN FETCH t.hsCode h " +
-           "LEFT JOIN FETCH h.hsHeading " +
-           "JOIN FETCH t.destinationCountry " +
-           "LEFT JOIN FETCH t.originCountry " +
-           "WHERE t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
     List<Tariff> findActiveTariffs(@Param("currentDate") LocalDateTime currentDate);
 
-    @Query("SELECT t FROM Tariff t " +
-           "JOIN FETCH t.hsCode h " +
-           "LEFT JOIN FETCH h.hsHeading " +
-           "JOIN FETCH t.destinationCountry " +
-           "LEFT JOIN FETCH t.originCountry " +
-           "WHERE t.hsCode.hsCode = :hsCode AND t.destinationCountry.id = :destinationCountryId " +
-           "AND t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE t.hsCode.hsCode = :hsCode AND t.destinationCountry.id = :destinationCountryId "
+            + "AND t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
     List<Tariff> findActiveTariffsByHsCodeAndDestination(@Param("hsCode") String hsCode,
             @Param("destinationCountryId") Long destinationCountryId, @Param("currentDate") LocalDateTime currentDate);
 }

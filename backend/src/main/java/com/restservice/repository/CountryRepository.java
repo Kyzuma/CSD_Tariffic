@@ -7,5 +7,5 @@ import java.util.Optional;
 
 @Repository
 public interface CountryRepository extends JpaRepository<Country, Long> {
-    Optional<Country> findByIsocode (String isocode);
+    Optional<Country> findByIsocode(String isocode);
 }

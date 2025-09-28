@@ -16,29 +16,29 @@ import jakarta.transaction.Transactional;
 public class TariffService {
     private TariffRepository repo;
 
-    public TariffService(TariffRepository repo){
+    public TariffService(TariffRepository repo) {
         this.repo = repo;
     }
 
-    //create
+    // create
     @Transactional
-    public Tariff create(Tariff tariff){
+    public Tariff create(Tariff tariff) {
         return repo.save(tariff);
     }
 
-    //Get the list of all Tariffs
+    // Get the list of all Tariffs
     @Transactional
     public List<Tariff> getAll() {
         return repo.findAll();
     }
 
-    //Get by each tariff_id (according to db design)
+    // Get by each tariff_id (according to db design)
     @Transactional
     public Tariff getById(Integer tariff_id) {
         return repo.findById(tariff_id).orElse(null);
     }
 
-    public Tariff update(Integer id, Tariff updatedTariff){
+    public Tariff update(Integer id, Tariff updatedTariff) {
         Tariff existing = repo.findById(id).orElse(null);
         if (existing != null) {
             existing.setRate(updatedTariff.getRate());
@@ -53,7 +53,7 @@ public class TariffService {
         return null;
     }
 
-    //Delete selected tarrif by tarrif_id
+    // Delete selected tarrif by tarrif_id
     public void delete(Integer tarrif_id) {
         repo.deleteById(tarrif_id);
     }
@@ -73,6 +73,5 @@ public class TariffService {
     public List<Tariff> findActiveTariffsByHsCodeAndDestination(String hsCode, Long destinationCountryId) {
         return repo.findActiveTariffsByHsCodeAndDestination(hsCode, destinationCountryId, LocalDateTime.now());
     }
-
 
 }
