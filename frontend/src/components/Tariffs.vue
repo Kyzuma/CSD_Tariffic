@@ -1,0 +1,264 @@
+<template>
+	<section class="p-6">
+		<!-- Header -->
+		<div class="mb-6 flex items-end justify-between gap-4">
+			<div>
+				<h1 class="text-2xl font-bold text-slate-900">Tariffs</h1>
+				<p class="text-slate-500">Browse, filter and manage tariffs.</p>
+			</div>
+			<div class="flex items-center gap-2">
+				<RouterLink
+					to="/Tariffs/new"
+					class="rounded-xl bg-primary px-4 py-2 text-white text-sm font-medium hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+					role="button"
+				>
+					+ New Tariff
+				</RouterLink>
+			</div>
+		</div>
+
+		<!-- Filters -->
+		<div class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
+			<!-- Search -->
+			<div class="lg:col-span-2">
+				<label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
+				<div class="relative">
+					<input
+						v-model="searchInput"
+						type="text"
+						placeholder="HS code or description…"
+						class="w-full rounded-xl border border-slate-300 px-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
+					/>
+					<svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+							 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+						<path fill-rule="evenodd"
+							d="M8.5 3.5a5 5 0 013.9 8.2l3.45 3.45a.75.75 0 01-1.06 1.06L11.3 12.8A5 5 0 118.5 3.5zm0 1.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"
+							clip-rule="evenodd" />
+					</svg>
+				</div>
+			</div>
+
+			<!-- Origin ISO -->
+			<div>
+				<label class="mb-1 block text-xs font-semibold text-slate-600">Origin (ISO)</label>
+				<input v-model="filters.origin" type="text" placeholder="e.g. CN"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
+			</div>
+
+			<!-- Destination ISO -->
+			<div>
+				<label class="mb-1 block text-xs font-semibold text-slate-600">Destination (ISO)</label>
+				<input v-model="filters.destination" type="text" placeholder="e.g. SG"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
+			</div>
+
+			<!-- Date range -->
+			<div class="grid grid-cols-2 gap-2">
+				<div>
+					<label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
+					<input v-model="filters.from" type="date"
+						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
+				</div>
+				<div>
+					<label class="mb-1 block text-xs font-semibold text-slate-600">To</label>
+					<input v-model="filters.to" type="date"
+						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
+				</div>
+			</div>
+		</div>
+
+		<!-- Toolbar -->
+		<div class="mb-3 flex items-center justify-between gap-3">
+			<div class="text-xs text-slate-600">
+				Showing <span class="font-medium text-slate-800">{{ paged.items.length }}</span>
+				of <span class="font-medium text-slate-800">{{ filteredAndSorted.length }}</span> tariffs
+			</div>
+
+			<div class="flex items-center gap-2">
+				<label class="text-xs text-slate-600">Sort by</label>
+				<select v-model="sort.key"
+					class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400">
+					<option value="hsCode">HS Code</option>
+					<option value="originCountry">Origin</option>
+					<option value="destinationCountry">Destination</option>
+					<option value="rate">Rate</option>
+					<option value="startDate">Start Date</option>
+					<option value="endDate">End Date</option>
+				</select>
+				<button
+					class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
+					@click="sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'"
+					:aria-label="`Sort ${sort.dir === 'asc' ? 'descending' : 'ascending'}`"
+					type="button"
+				>
+					<span v-if="sort.dir==='asc'">▲</span><span v-else>▼</span>
+				</button>
+
+				<div class="ml-3 flex items-center gap-1">
+					<label class="text-xs text-slate-600">Per page</label>
+					<select v-model.number="page.size"
+						class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400">
+						<option :value="10">10</option>
+						<option :value="25">25</option>
+						<option :value="50">50</option>
+					</select>
+				</div>
+			</div>
+		</div>
+
+		<!-- Table -->
+		<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+			<table class="min-w-full text-sm">
+				<thead class="bg-slate-50 text-slate-600">
+					<tr>
+						<th class="px-4 py-3 text-left font-semibold">HS Code</th>
+						<th class="px-4 py-3 text-left font-semibold">Origin</th>
+						<th class="px-4 py-3 text-left font-semibold">Destination</th>
+						<th class="px-4 py-3 text-left font-semibold">Rate</th>
+						<th class="px-4 py-3 text-left font-semibold">Start</th>
+						<th class="px-4 py-3 text-left font-semibold">End</th>
+						<th class="px-4 py-3 text-left font-semibold">Description</th>
+						<th class="px-4 py-3 text-right font-semibold">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="t in paged.items"
+						:key="rowKey(t)"
+						class="border-t border-slate-100 hover:bg-brand-50/50 transition-colors"
+					>
+						<td class="px-4 py-3">
+							<RouterLink :to="`/Tariffs/${t._id}`" class="text-brand-800 hover:underline">
+								{{ t.hsCode ?? '—' }}
+							</RouterLink>
+						</td>
+						<td class="px-4 py-3 text-slate-700">{{ t.originCountry ?? '—' }}</td>
+						<td class="px-4 py-3 text-slate-700">{{ t.destinationCountry ?? '—' }}</td>
+						<td class="px-4 py-3 text-slate-700">{{ formatRate(t.rate) }}</td>
+						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.startDate) }}</td>
+						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.endDate) || '—' }}</td>
+						<td class="px-4 py-3 text-slate-700">
+							<span :title="t.description">{{ truncate(t.description, 64) }}</span>
+						</td>
+						<td class="px-4 py-3 text-right">
+							<RouterLink
+								:to="`/Tariffs/${t._id}`"
+								class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
+								role="button"
+							>
+								View / Edit
+							</RouterLink>
+						</td>
+					</tr>
+
+					<tr v-if="!paged.items.length">
+						<td colspan="8" class="px-4 py-10 text-center text-slate-500">No tariffs found.</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Pagination -->
+		<div class="mt-4 flex items-center justify-between">
+			<div class="text-xs text-slate-600">
+				Page <span class="font-medium text-slate-800">{{ page.index + 1 }}</span>
+				of <span class="font-medium text-slate-800">{{ paged.totalPages }}</span>
+			</div>
+			<div class="flex items-center gap-2">
+				<button
+					class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
+					:disabled="page.index === 0"
+					@click="prevPage"
+					type="button"
+				>Prev</button>
+				<button
+					class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
+					:disabled="page.index >= paged.totalPages - 1"
+					@click="nextPage"
+					type="button"
+				>Next</button>
+			</div>
+		</div>
+	</section>
+</template>
+
+<script setup>
+import { inject, onMounted, reactive, ref, computed, watch } from 'vue'
+
+const showMessage = inject('showMessage')
+
+const rows = ref([])
+const loading = ref(true)
+const loadError = ref('')
+
+async function loadAll() {
+	loading.value = true
+	loadError.value = ''
+	try {
+		const res = await fetch('/tariffs')
+		if (!res.ok) throw new Error(`Failed to load (HTTP ${res.status})`)
+		const data = await res.json()
+		rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 })) // replace with real id when available
+	} catch (e) {
+		loadError.value = e.message || 'Unable to load tariffs'
+		showMessage && showMessage('danger', loadError.value)
+	} finally {
+		loading.value = false
+	}
+}
+
+/** Search (debounced) */
+const searchInput = ref(''); const search = ref(''); let t
+watch(searchInput, (v) => { clearTimeout(t); t = setTimeout(() => { search.value = v.trim().toLowerCase() }, 250) })
+
+/** Filters */
+const filters = reactive({ origin: '', destination: '', from: '', to: '' })
+
+/** Sorting */
+const sort = reactive({ key: 'startDate', dir: 'desc' })
+
+/** Pagination */
+const page = reactive({ index: 0, size: 10 })
+
+/** Derived */
+const filteredAndSorted = computed(() => {
+	let list = rows.value.slice()
+	if (search.value) list = list.filter(r => (`${r.hsCode ?? ''} ${r.description ?? ''}`).toLowerCase().includes(search.value))
+	if (filters.origin) list = list.filter(r => (r.originCountry || '').toLowerCase() === filters.origin.toLowerCase())
+	if (filters.destination) list = list.filter(r => (r.destinationCountry || '').toLowerCase() === filters.destination.toLowerCase())
+	if (filters.from) list = list.filter(r => r.startDate && new Date(r.startDate) >= new Date(filters.from))
+	if (filters.to) { const end = new Date(filters.to); end.setHours(23,59,59,999); list = list.filter(r => r.startDate && new Date(r.startDate) <= end) }
+	list.sort((a, b) => {
+		const A = a[sort.key], B = b[sort.key]
+		if (A == null && B == null) return 0
+		if (A == null) return 1
+		if (B == null) return -1
+		let cmp = 0
+		if (['startDate','endDate'].includes(sort.key)) cmp = new Date(A) - new Date(B)
+		else if (sort.key === 'rate') cmp = Number(A) - Number(B)
+		else cmp = String(A).localeCompare(String(B))
+		return sort.dir === 'asc' ? cmp : -cmp
+	})
+	return list
+})
+
+const paged = computed(() => {
+	const start = page.index * page.size
+	const end = start + page.size
+	const total = filteredAndSorted.value.length
+	return { items: filteredAndSorted.value.slice(start, end), totalPages: Math.max(1, Math.ceil(total / page.size)) }
+})
+
+watch([() => filters.origin, () => filters.destination, () => filters.from, () => filters.to, search, () => sort.key, () => sort.dir, () => page.size], () => { page.index = 0 })
+
+/** Helpers */
+const rowKey = (r) => `${r.hsCode ?? 'NA'}-${r.originCountry ?? 'NA'}-${r.destinationCountry ?? 'NA'}-${r.startDate ?? 'NA'}`
+const truncate = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s || '')
+const formatDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : ''
+const formatRate = (val) => (val == null ? '—' : `${(Number(val) <= 1 ? Number(val)*100 : Number(val)).toFixed(2)}%`)
+
+const nextPage = () => { if (page.index < paged.value.totalPages - 1) page.index++ }
+const prevPage = () => { if (page.index > 0) page.index-- }
+
+onMounted(loadAll)
+</script>

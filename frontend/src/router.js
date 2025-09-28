@@ -11,6 +11,17 @@ const routes = [
     name: "Tariffs Calculation",
     component: () => import("@/components/TariffsCalculation.vue"),
   },
+   {
+    path: "/Tariffs",
+    name: "Tariffs",
+    component: () => import("@/components/Tariffs.vue"),
+  },
+     {
+    path: "/Tariffs/:id",
+    name: "Tariffs Details",
+    component: () => import("@/components/TariffsDetails.vue"),
+    meta: { inmenu: false }
+  },
   {
     path: "/auth/callback",
     name: "auth-callback",
@@ -28,7 +39,6 @@ const routes = [
       name: "Ask Jamie",
       component: () => import("@/components/AskJamie.vue"),
       props: true, 
-      meta: { inmenu: true },
     },
 
   // Admin pages
