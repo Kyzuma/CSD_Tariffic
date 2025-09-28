@@ -53,9 +53,9 @@ public class TariffService {
         return null;
     }
 
-    // Delete selected tarrif by tarrif_id
-    public void delete(Integer tarrif_id) {
-        repo.deleteById(tarrif_id);
+    // Delete selected tariff by tariff_id
+    public void delete(Integer tariff_id) {
+        repo.deleteById(tariff_id);
     }
 
     public List<Tariff> findByHsCodeString(String hsCode) {
