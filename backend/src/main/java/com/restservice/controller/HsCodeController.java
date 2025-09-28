@@ -1,0 +1,53 @@
+package com.restservice.controller;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.restservice.model.HsCode;
+import com.restservice.service.HsCodeService;
+
+
+@RestController
+@RequestMapping("/hscodes")
+public class HsCodeController {
+
+  public record HSCodeDTO(
+      String hscode,
+      String description,
+      String heading,
+      String category
+  ) {
+    public static HSCodeDTO toDTO(HsCode x) {
+      return new HSCodeDTO(x.getHsCode(), x.getDescription(),
+        x.getHsHeading().getDescription(), x.getHsHeading().getHsCategory().getDescription());
+    }
+  };
+
+  private HsCodeService hsCodeService;
+
+  public HsCodeController(HsCodeService hsCodeService) {
+    this.hsCodeService = hsCodeService;
+  }
+
+  @GetMapping
+  public ResponseEntity<List<HSCodeDTO>> getAllHSCodes() {
+    return ResponseEntity.ok(hsCodeService.getAll().stream()
+        .map(HSCodeDTO::toDTO)
+        .collect(Collectors.toList()));
+  }
+
+  @GetMapping("/{hscode}")
+  public ResponseEntity<HSCodeDTO> getCountryById(@PathVariable String hscode) {
+    HsCode hsCodeEntity = hsCodeService.getById(hscode);
+    if (hsCodeEntity == null) {
+      return ResponseEntity.notFound().build();
+    }
+    return ResponseEntity.ok(HSCodeDTO.toDTO(hsCodeEntity));
+  }
+}

@@ -36,4 +36,10 @@ public class HsHeading {
 
     @OneToMany(mappedBy = "hsHeading")
     private List<HsCode> hsCodes;
+
+    @Override
+    public String toString() {
+        // only include primitive/scalar fields, not relationships
+        return "HsHeading{hsCatCode='" + hsCatCode + "', hsHeadCode='" + hsHeadCode + "', description='" + description + "'}";
+    }
 }

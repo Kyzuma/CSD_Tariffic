@@ -1,0 +1,147 @@
+package com.restservice.controller;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.restservice.controller.HsCodeController.HSCodeDTO;
+import com.restservice.model.Country;
+import com.restservice.model.HsCode;
+import com.restservice.model.Tariff;
+import com.restservice.repository.CountryRepository;
+import com.restservice.repository.HsCodeRepository;
+import com.restservice.service.TariffService;
+
+
+@RestController
+@RequestMapping("/tariffs")
+
+public class TariffController {
+    private final TariffService tariffService;
+    private final HsCodeRepository hsCodeRepository;
+    private final CountryRepository countryRepository;
+
+    public TariffController(TariffService tariffService,HsCodeRepository hsCodeRepository,CountryRepository countryRepository) {
+        this.tariffService = tariffService;
+        this.hsCodeRepository = hsCodeRepository;
+        this.countryRepository = countryRepository;
+    }
+
+
+    // DTOs as inner records
+    public record TariffDTO(Double rate,String description,LocalDateTime startDate,LocalDateTime endDate,HSCodeDTO hsCode,Country originCountry,Country destinationCountry) {
+        public static TariffDTO from(Tariff t) {
+            return new TariffDTO(
+                t.getRate() != null ? t.getRate().doubleValue() : null,
+                t.getDescription(),
+                t.getStartDate(),
+                t.getEndDate(),
+                t.getHsCode() != null ? HSCodeDTO.toDTO( t.getHsCode()) : null,
+                t.getOriginCountry() != null ? t.getOriginCountry() : null,
+                t.getDestinationCountry() != null ? t.getDestinationCountry() : null
+            );
+        }
+    }
+
+    
+    // Helper method to convert TariffDTO to Tariff entity
+    private Tariff fromDTO(TariffDTO dto) {
+        Tariff tariff = new Tariff();
+        tariff.setRate(dto.rate() != null ? java.math.BigDecimal.valueOf(dto.rate()) : null);
+        tariff.setDescription(dto.description());
+        tariff.setStartDate(dto.startDate());
+        tariff.setEndDate(dto.endDate());
+
+        if (dto.hsCode() != null) {
+            HsCode hs = hsCodeRepository.findByHsCode(dto.hsCode().hscode())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + dto.hsCode()));
+            tariff.setHsCode(hs);
+        }
+
+        if (dto.originCountry() != null) {
+            Country origin = countryRepository.findByIsocode(dto.originCountry().getIsocode())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid origin country: " + dto.originCountry()));
+            tariff.setOriginCountry(origin);
+        }
+
+        if (dto.destinationCountry() != null) {
+            Country dest = countryRepository.findByIsocode(dto.destinationCountry().getIsocode())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid destination country: " + dto.destinationCountry()));
+            tariff.setDestinationCountry(dest);
+        }
+
+        return tariff;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<TariffDTO> createTariff(@RequestBody TariffDTO dto) {
+        Tariff created = tariffService.create(fromDTO(dto));
+        return ResponseEntity.ok(TariffDTO.from(created));
+    }
+
+    // Get all tariffs
+    @GetMapping
+    public ResponseEntity<List<TariffDTO>> getAllTariffs() {
+        List<TariffDTO> dtos = tariffService.getAll().stream().map(TariffDTO::from).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+
+    // Get tariff by ID --> DONE
+    @GetMapping("/{id}")
+    public ResponseEntity<TariffDTO> getTariffById(@PathVariable Integer id) {
+        Tariff tariff = tariffService.getById(id);
+        if (tariff == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(TariffDTO.from(tariff));
+    }
+
+    // Update tariffs
+    @PutMapping("/{id}")
+    public ResponseEntity<TariffDTO> updateTariff(@PathVariable Integer id, @RequestBody TariffDTO dto) {
+        Tariff updated = tariffService.update(id, fromDTO(dto));
+        if (updated == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(TariffDTO.from(updated));
+    }
+
+    // Delete tariff
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTariff(@PathVariable Integer id) {
+        tariffService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Get tariffs by HS code
+    @GetMapping("/hs/{hsCode}")
+    public ResponseEntity<List<TariffDTO>> getByHsCode(@PathVariable String hsCode) {
+        List<TariffDTO> dtos = tariffService.findByHsCodeString(hsCode).stream().map(TariffDTO::from).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+
+    // Get active tariffs
+    @GetMapping("/active")
+    public ResponseEntity<List<TariffDTO>> getActiveTariffs() {
+        List<TariffDTO> dtos = tariffService.findActiveTariffs().stream().map(TariffDTO::from).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+
+    //Get active tariffs by HS code and destination country
+    @GetMapping("/active/hs/{hsCode}/dest/{destinationCountryId}")
+    public ResponseEntity<List<TariffDTO>> getActiveTariffsByHsCodeAndDestination(@PathVariable String hsCode, @PathVariable Long destinationCountryId) {
+        List<TariffDTO> dtos = tariffService.findActiveTariffsByHsCodeAndDestination(hsCode, destinationCountryId)
+                .stream().map(TariffDTO::from).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+}
+
