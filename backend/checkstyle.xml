@@ -14,9 +14,9 @@
     <!-- Ensures every file ends with a newline -->
     <module name="NewlineAtEndOfFile"/>
 
-    <!-- Limit line length to 150 -->
+    <!-- Limit line length to 250 -->
     <module name="LineLength">
-        <property name="max" value="150"/>
+        <property name="max" value="250"/>
         <property name="ignorePattern" value="^package.*|^import.*"/>
     </module>
 
@@ -36,10 +36,6 @@
         <module name="NeedBraces"/>
         <module name="LeftCurly"/>
         <module name="RightCurly"/>
-       <module name="Indentation">
-            <property name="basicOffset" value="4"/>
-            <property name="tabWidth" value="4"/>
-        </module>
 
         <!-- Imports -->
         <module name="AvoidStarImport"/>

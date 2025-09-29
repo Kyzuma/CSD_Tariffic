@@ -1,0 +1,273 @@
+name: Full Stack CI & Analysis
+
+# Run on pushes and pull requests to main branch
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# Add permissions for the workflow to access repository contents and pull requests
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  # This job determines which parts of the codebase have changed
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.changes.outputs.frontend }}
+      backend: ${{ steps.changes.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v2
+        id: changes
+        with:
+          filters: |
+            frontend:
+              - 'frontend/**'
+            backend:
+              - 'backend/**'
+      - name: Debug changes
+        run: |
+          echo "Frontend changes: ${{ steps.changes.outputs.frontend }}"
+          echo "Backend changes: ${{ steps.changes.outputs.backend }}"
+          echo "Changed files:"
+          git diff --name-only ${{ github.event.before }} ${{ github.sha }} || echo "No diff available"
+
+  # Scans Frontend package-lock.json for known security vulnerabilities
+  frontend-audit:
+    needs: changes
+    if: ${{ needs.changes.outputs.frontend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: ./frontend
+        run: npm ci
+      - name: Run security audit
+        working-directory: ./frontend
+        run: npm audit --audit-level=high
+
+  # Backend Jobs
+  # Trufflehog checks for exposed env
+  trufflehog:
+    needs: changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install and run TruffleHog
+        id: trufflehog
+        continue-on-error: true
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin
+          trufflehog filesystem backend/src --no-verification --fail
+      - name: Scan Results Status
+        if: steps.trufflehog.outcome == 'failure'
+        run: exit 1
+
+  # Checks for code formatting
+  backend-lint:
+    needs: [changes, trufflehog]
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "zulu"
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: Check code formatting
+        working-directory: ./backend
+        run: mvn spotless:check
+      - name: Checkstyle
+        working-directory: ./backend
+        run: mvn checkstyle:check
+
+  # Run Java Unit Tests
+  backend-test:
+    needs: [changes, backend-lint]
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "zulu"
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: Run Tests with Coverage
+        working-directory: ./backend
+        run: mvn clean test jacoco:report
+      - name: Upload Test Coverage Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: ./backend/target/site/jacoco
+
+  backend-build:
+    needs: [changes, backend-test]
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "zulu"
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: Build with Maven
+        working-directory: ./backend
+        run: mvn clean package
+
+  # OWASP Dependency Check
+  backend-dependency-check:
+    needs: [changes, backend-build]
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "zulu"
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      - name: Run OWASP Dependency-Check
+        working-directory: ./backend
+        env:
+          dependencyCheckApiKey: ${{ secrets.DEPENDENCY_CHECK_API_KEY }}
+        run: mvn org.owasp:dependency-check-maven:check -DnvdApiKey=${dependencyCheckApiKey} -DfailBuildOnCVSS=8
+
+  # SonarQube
+  backend-sonarqube:
+    needs: [changes, backend-test, backend-dependency-check]
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "zulu"
+      - name: Cache SonarQube packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - name: Cache Maven packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-m2
+      - name: Download JaCoCo Report
+        uses: actions/download-artifact@v4
+        with:
+          name: jacoco-coverage-report
+          path: ./backend/target/site/jacoco
+      - name: Build and analyze with coverage
+        working-directory: ./backend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: mvn -B clean test jacoco:report verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=Kyzuma_CSD_Tariffic -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+
+  # This job always runs and provides a single status check for branch protection
+  ci-status:
+    runs-on: ubuntu-latest
+    needs: [changes, frontend-audit, trufflehog, backend-lint, backend-test, backend-build, backend-dependency-check, backend-sonarqube]
+    if: always()
+    steps:
+      - name: Check CI Status
+        run: |
+          echo "Frontend changes: ${{ needs.changes.outputs.frontend }}"
+          echo "Backend changes: ${{ needs.changes.outputs.backend }}"
+          
+          # Check if frontend audit passed (if it ran)
+          if [[ "${{ needs.changes.outputs.frontend }}" == "true" ]]; then
+            if [[ "${{ needs.frontend-audit.result }}" != "success" ]]; then
+              echo "Frontend audit failed or was cancelled"
+              exit 1
+            fi
+            echo "Frontend audit passed"
+          else
+            echo "No frontend changes detected, skipping frontend audit"
+          fi
+          
+          # Check if backend pipeline passed (if it ran)
+          if [[ "${{ needs.changes.outputs.backend }}" == "true" ]]; then
+            if [[ "${{ needs.trufflehog.result }}" != "success" ]]; then
+              echo "TruffleHog security scan failed or was cancelled"
+              exit 1
+            fi
+            if [[ "${{ needs.backend-lint.result }}" != "success" ]]; then
+              echo "Backend linting failed or was cancelled"
+              exit 1
+            fi
+            if [[ "${{ needs.backend-test.result }}" != "success" ]]; then
+              echo "Backend tests failed or were cancelled"
+              exit 1
+            fi
+            if [[ "${{ needs.backend-build.result }}" != "success" ]]; then
+              echo "Backend build failed or was cancelled"
+              exit 1
+            fi
+            if [[ "${{ needs.backend-dependency-check.result }}" != "success" ]]; then
+              echo "Backend dependency check failed or was cancelled"
+              exit 1
+            fi
+            if [[ "${{ needs.backend-sonarqube.result }}" != "success" ]]; then
+              echo "Backend SonarQube analysis failed or was cancelled"
+              exit 1
+            fi
+            echo "All backend checks passed"
+          else
+            echo "No backend changes detected, skipping backend pipeline"
+          fi
+          
+          echo "All applicable CI checks passed successfully! ✅"

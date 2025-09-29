@@ -83,13 +83,13 @@ backend/
 cd backend
 
 # Run application
-./mvnw spring-boot:run
+mvn spring-boot:run
 
 # Run all checks (lint, test, build, coverage, dependency-check)
-./mvnw verify
+mvn verify
 
 # Run tests only
-./mvnw test
+mvn test
 ```
 
 ## 🛡️ Backend Git Pre-commit Hook & Secret Protection
