@@ -23,11 +23,5 @@ export function useAppUtils() {
       router.push(fallback)
     }
   }
-
-  const notify = (message, type = 'info') => {
-    console.log(`[${type.toUpperCase()}] ${message}`)
-    // Later: show toast here
-  }
-
-  return { safeBack, notify }
+  return { safeBack }
 }

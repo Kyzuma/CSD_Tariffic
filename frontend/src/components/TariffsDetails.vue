@@ -1,214 +1,352 @@
 <template>
-	<section class="p-6">
-		<!-- Header -->
-		<div class="mb-6 flex items-end justify-between gap-4">
-			<div>
-				<h1 class="text-2xl font-bold text-slate-900">Tariff #{{ id }}</h1>
-				<p class="text-slate-500">View or edit tariff details.</p>
-			</div>
-			<div class="flex items-center gap-2">
-				<RouterLink
-					to="/Tariffs"
-					class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
-					role="button"
-				>← Back</RouterLink>
-			</div>
-		</div>
+  <section class="p-6">
+    <!-- Header -->
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">
+          {{ isCreate ? 'Create Tariff' : 'Tariff Details' }}
+        </h1>
+        <p class="text-slate-500">
+          {{ isCreate ? 'Add a new tariff record.' : 'View or update this tariff.' }}
+        </p>
+      </div>
 
-		<!-- Loading / Error -->
-		<div v-if="loading" class="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600">Loading…</div>
-		<div v-else-if="error" class="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700">{{ error }}</div>
+      <div class="flex items-center gap-2">
+        <button
+          class="rounded-xl border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+          type="button"
+          :disabled="saving || loading"
+          @click="goBack"
+        >
+          Back
+        </button>
+      </div>
+    </div>
 
-		<!-- Content -->
-		<div v-else class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-			<!-- Summary -->
-			<div class="grid gap-4 border-b border-slate-100 bg-slate-50 p-4 md:grid-cols-4">
-				<div>
-					<div class="text-xs font-semibold text-slate-600">Rate</div>
-					<div class="text-lg font-semibold text-slate-900">{{ formatRate(model.rate) }}</div>
-				</div>
-				<div>
-					<div class="text-xs font-semibold text-slate-600">HS Code</div>
-					<div class="text-slate-900">
-						<RouterLink
-							v-if="model.hsCode"
-							:to="`/hs/subheading/${model.hsCode}`"
-							class="font-medium text-brand-800 hover:underline"
-						>{{ model.hsCode }}</RouterLink>
-						<span v-else class="text-slate-500">—</span>
-					</div>
-				</div>
-				<div>
-					<div class="text-xs font-semibold text-slate-600">Origin</div>
-					<div class="text-slate-900">
-						<span v-if="model.originCountry">{{ model.originCountry }} <span class="text-slate-500">— {{ resolveCountry(model.originCountry) }}</span></span>
-						<span v-else class="text-slate-500">—</span>
-					</div>
-				</div>
-				<div>
-					<div class="text-xs font-semibold text-slate-600">Destination</div>
-					<div class="text-slate-900">
-						<span v-if="model.destinationCountry">{{ model.destinationCountry }} <span class="text-slate-500">— {{ resolveCountry(model.destinationCountry) }}</span></span>
-						<span v-else class="text-slate-500">—</span>
-					</div>
-				</div>
-			</div>
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <!-- Main form -->
+      <div class="space-y-6 lg:col-span-2">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <h2 class="mb-4 text-sm font-semibold text-slate-700">Tariff Information</h2>
 
-			<!-- Form -->
-			<form class="grid gap-4 p-4 md:grid-cols-2" @submit.prevent="onSave">
-				<div class="md:col-span-2">
-					<label class="mb-1 block text-xs font-semibold text-slate-600">Description</label>
-					<textarea v-model="model.description" rows="3"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-						placeholder="Describe the tariff…"></textarea>
-				</div>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <!-- Rate -->
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Rate (%)</label>
+              <input
+                v-model.number="form.rate"
+                type="number"
+                step="0.01"
+                min="0"
+                :disabled="loading"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                :class="fieldClass('rate')"
+                placeholder="e.g. 5.00"
+              />
+              <p v-if="errors.rate" class="mt-1 text-xs text-warning">{{ errors.rate }}</p>
+            </div>
 
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">Rate (%)</label>
-					<input v-model.number="model.rate" type="number" step="0.0001" min="0"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-						placeholder="e.g. 10 for 10%" />
-				</div>
+            <!-- Dates -->
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Start Date</label>
+              <input
+                v-model="form.startDate"
+                type="date"
+                :disabled="loading"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                :class="fieldClass('startDate')"
+              />
+              <p v-if="errors.startDate" class="mt-1 text-xs text-warning">{{ errors.startDate }}</p>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">End Date</label>
+              <input
+                v-model="form.endDate"
+                type="date"
+                :disabled="loading"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+              />
+            </div>
 
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">HS Code</label>
-					<input v-model="model.hsCode" type="text"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-						placeholder="e.g. 22030011" />
-				</div>
+            <!-- HS Code -->
+            <div class="md:col-span-2">
+              <label class="mb-1 block text-xs font-semibold text-slate-600">HS Code</label>
+              <select
+                v-model="form.hsCode"
+                :disabled="loading || !isCreate"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                :class="fieldClass('hsCode')"
+              >
+                <option disabled :value="null">Select HS Code</option>
+                <option v-for="h in hsCodes" :key="h.hscode" :value="h">
+                  {{ h.hscode }} — {{ h.description }}
+                </option>
+              </select>
+              <p v-if="errors.hsCode" class="mt-1 text-xs text-warning">{{ errors.hsCode }}</p>
+            </div>
 
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">Origin Country (ISO)</label>
-					<input v-model="model.originCountry" type="text"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-						placeholder="e.g. CN" />
-				</div>
+            <!-- Origin -->
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Origin Country (optional)</label>
+              <select
+                v-model="form.originCountry"
+                :disabled="loading"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+              >
+                <option :value="null">None</option>
+                <option v-for="c in countries" :key="c.isocode" :value="c">
+                  {{ c.name }} ({{ c.isocode }})
+                </option>
+              </select>
+            </div>
 
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">Destination Country (ISO)</label>
-					<input v-model="model.destinationCountry" type="text"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-						placeholder="e.g. SG" />
-				</div>
+            <!-- Destination -->
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Destination Country</label>
+              <select
+                v-model="form.destinationCountry"
+                :disabled="loading"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                :class="fieldClass('destinationCountry')"
+              >
+                <option disabled :value="null">Select Country</option>
+                <option v-for="c in countries" :key="c.isocode" :value="c">
+                  {{ c.name }} ({{ c.isocode }})
+                </option>
+              </select>
+              <p v-if="errors.destinationCountry" class="mt-1 text-xs text-warning">{{ errors.destinationCountry }}</p>
+            </div>
 
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">Start Date</label>
-					<input v-model="model.startDate" type="datetime-local"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
-				</div>
+            <!-- Description -->
+            <div class="md:col-span-2">
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Description</label>
+              <textarea
+                v-model="form.description"
+                rows="3"
+                :disabled="loading"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                :class="fieldClass('description')"
+                placeholder="Describe the tariff…"
+              />
+              <p v-if="errors.description" class="mt-1 text-xs text-warning">{{ errors.description }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">End Date</label>
-					<input v-model="model.endDate" type="datetime-local"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
-				</div>
+      <!-- Side info -->
+      <aside class="lg:col-span-1">
+        <div class="sticky top-6 space-y-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+            <div class="font-semibold text-slate-900 mb-1">
+              {{ isCreate ? 'New Tariff' : 'Tariff #' + id }}
+            </div>
+            <div class="text-xs text-slate-500">
+              {{ form.hsCode?.hscode ? `HS ${form.hsCode.hscode}` : 'No HS code selected' }}
+            </div>
+            <div class="mt-2 text-slate-600">
+              Rate: <span class="font-medium">{{ form.rate ?? '—' }}%</span>
+            </div>
+            <div class="text-slate-600">
+              Origin: <span class="font-medium">{{ form.originCountry?.name || '—' }}</span>
+            </div>
+            <div class="text-slate-600">
+              Destination: <span class="font-medium">{{ form.destinationCountry?.name || '—' }}</span>
+            </div>
+          </div>
 
-				<div class="md:col-span-2 flex items-center justify-end gap-2 pt-2">
-					<RouterLink
-						to="/Tariffs"
-						class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100"
-					>Cancel</RouterLink>
-					<button
-						type="submit"
-						class="rounded-xl bg-primary px-4 py-2 text-white text-sm font-medium hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-					>Save</button>
-				</div>
-			</form>
-
-			<!-- Footer -->
-			<div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 p-4">
-				<div class="text-xs text-slate-600">Tariff ID: {{ id }}</div>
-				<div class="text-xs text-slate-500">Last updated when you hit Save</div>
-			</div>
-		</div>
-	</section>
+          <div class="flex gap-2">
+            <button
+              class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+              type="button"
+              :disabled="saving || loading"
+              @click="goBack"
+            >
+              Cancel
+            </button>
+            <button
+              class="w-full rounded-xl bg-primary px-4 py-2 text-white text-sm font-medium hover:bg-brand-600 disabled:opacity-50"
+              type="button"
+              :disabled="saving || loading"
+              @click="save"
+            >
+              {{ isCreate ? 'Create' : 'Save' }}
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
 </template>
 
 <script setup>
-import { inject, onMounted, ref, computed } from 'vue'
-import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { reactive, ref, computed, onMounted, watch, inject } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { http, parseHttpError } from '@/lib/http'
+import { useAppUtils } from '@/composables/useAppUtils'
+
+const { safeBack } = useAppUtils()
+const showMessage = inject('showMessage')
 
 const route = useRoute()
 const router = useRouter()
-const id = computed(() => route.params.id)
 
-const showMessage = inject('showMessage')
+/** Route mode */
+const id = computed(() => route.params.id ?? null)
+const isCreate = computed(() => route.path.includes('/Tariffs/add'))
 
-const loading = ref(true)
-const error = ref('')
-const model = ref({
-	rate: null,
-	description: '',
-	startDate: '',
-	endDate: '',
-	hsCode: '',
-	originCountry: '',
-	destinationCountry: ''
+/** HS Codes */
+const hsCodes = ref([])
+
+async function loadHsCode() {
+  try {
+    const { data } = await http.get('/hscodes')
+    // handle both list or single object
+    hsCodes.value = Array.isArray(data) ? data : [data]
+  } catch (err) {
+    hsCodes.value = [
+      { hscode: '010121', description: 'Live horses, pure-bred breeding animals', heading: 'Live horses, asses, mules and hinnies', category: 'Live animals' },
+      { hscode: '010190', description: 'Other', heading: 'Live horses, asses, mules and hinnies', category: 'Live animals' },
+      { hscode: '020130', description: 'Bovine cuts, boneless, fresh/chilled', heading: 'Meat of bovine animals', category: 'Meat' },
+      { hscode: '22030011', description: 'Beer made from malt, ale', heading: 'Beer made from malt', category: 'Beverages' },
+    ]
+    showMessage('warning', 'Failed to load HS Codes, using fallback.')
+  }
+}
+
+/** Countries */
+const countries = ref([])
+
+/** Form */
+const form = reactive({
+  rate: null,
+  description: '',
+  startDate: '',
+  endDate: '',
+  hsCode: null,
+  originCountry: null,
+  destinationCountry: null,
 })
 
-const COUNTRY_MAP = { SG:'Singapore', US:'United States', CN:'China', MY:'Malaysia', ID:'Indonesia', IN:'India', JP:'Japan', KR:'South Korea' }
-const resolveCountry = (iso) => COUNTRY_MAP[iso] || 'Unknown Country'
+/** UI state */
+const loading = ref(false)
+const saving = ref(false)
 
-const formatRate = (val) => (val == null ? '—' : `${(Number(val) <= 1 ? Number(val)*100 : Number(val)).toFixed(2)}%`)
+/** Validation */
+const errors = reactive({ rate: '', description: '', startDate: '', hsCode: '', destinationCountry: '' })
+function validate() {
+  errors.rate = form.rate == null || Number.isNaN(Number(form.rate)) ? 'Rate is required.' : ''
+  errors.description = form.description?.trim() ? '' : 'Description is required.'
+  errors.startDate = form.startDate ? '' : 'Start date is required.'
+  errors.hsCode = form.hsCode?.hscode ? '' : 'HS Code is required.'
+  errors.destinationCountry = form.destinationCountry?.isocode ? '' : 'Destination country is required.'
+  return !Object.values(errors).some(Boolean)
+}
+const fieldClass = (key) => (errors[key] ? 'border-warning' : 'border-slate-300')
 
-async function fetchTariff() {
-	loading.value = true
-	error.value = ''
-	try {
-		const res = await fetch(`/tariffs/${id.value}`)
-		if (!res.ok) {
-			if (res.status === 404) throw new Error('Tariff not found')
-			throw new Error(`Failed to load (HTTP ${res.status})`)
-		}
-		const data = await res.json()
-		model.value = {
-			rate: data.rate ?? null,
-			description: data.description ?? '',
-			startDate: toLocalInputValue(data.startDate),
-			endDate: toLocalInputValue(data.endDate),
-			hsCode: data.hsCode ?? '',
-			originCountry: data.originCountry ?? '',
-			destinationCountry: data.destinationCountry ?? ''
-		}
-	} catch (e) {
-		error.value = e.message || 'Unable to load tariff'
-		showMessage && showMessage('danger', error.value)
-	} finally {
-		loading.value = false
-	}
+function toIsoOrNull(s) {
+  return s ? new Date(s).toISOString() : null
 }
 
-function toLocalInputValue(iso) {
-	if (!iso) return ''
-	const d = new Date(iso)
-	if (isNaN(d)) return ''
-	const pad = (n) => String(n).padStart(2, '0')
-	return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+/** Data loading */
+async function loadCountries() {
+  try {
+    const { data } = await http.get('/country')
+    countries.value = data || []
+  } catch (err) {
+    countries.value = [
+      { id: 13, name: 'China', isocode: 'CN' },
+      { id: 24, name: 'Hungary', isocode: 'HU' },
+      { id: 1, name: 'Singapore', isocode: 'SG' },
+    ]
+    showMessage('warning', 'Failed to load countries, using fallback.')
+  }
 }
 
-async function onSave() {
-	try {
-		const payload = {
-			rate: model.value.rate == null ? null : Number(model.value.rate),
-			description: model.value.description,
-			startDate: model.value.startDate ? new Date(model.value.startDate).toISOString() : null,
-			endDate: model.value.endDate ? new Date(model.value.endDate).toISOString() : null,
-			hsCode: model.value.hsCode || null,
-			originCountry: model.value.originCountry || null,
-			destinationCountry: model.value.destinationCountry || null
-		}
-		const res = await fetch(`/tariffs/${id.value}`, {
-			method: 'PUT',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(payload)
-		})
-		if (!res.ok) throw new Error(`Save failed (HTTP ${res.status})`)
-		showMessage && showMessage('success', 'Tariff saved')
-		await fetchTariff()
-	} catch (e) {
-		showMessage && showMessage('danger', e.message || 'Save failed')
-	}
+async function loadTariff() {
+  if (!id.value || isCreate.value) return
+  loading.value = true
+  try {
+    const { data } = await http.get(`/tariffs/${id.value}`)
+    form.rate = data.rate ?? null
+    form.description = data.description ?? ''
+    form.startDate = data.startDate?.slice(0, 10) || ''
+    form.endDate = data.endDate?.slice(0, 10) || ''
+    const foundHs = data.hsCode ? hsCodes.value.find(h => h.hscode === data.hsCode.hscode) : null
+    form.hsCode = foundHs || data.hsCode || null
+    const byIso = (iso) => countries.value.find(c => c.isocode === iso)
+    form.originCountry = data.originCountry ? (byIso(data.originCountry.isocode) || data.originCountry) : null
+    form.destinationCountry = data.destinationCountry ? (byIso(data.destinationCountry.isocode) || data.destinationCountry) : null
+  } catch (err) {
+    showMessage('danger', parseHttpError(err).message)
+  } finally {
+    loading.value = false
+  }
 }
 
-onMounted(fetchTariff)
+/** Save */
+async function save() {
+  if (!validate()) return
+  saving.value = true
+  try {
+    const payload = {
+      rate: form.rate == null ? null : Number(form.rate),
+      description: form.description || '',
+      startDate: toIsoOrNull(form.startDate),
+      endDate: toIsoOrNull(form.endDate),
+      hsCode: form.hsCode ? {
+        hscode: form.hsCode.hscode,
+        description: form.hsCode.description,
+        heading: form.hsCode.heading,
+        category: form.hsCode.category
+      } : null,
+      originCountry: form.originCountry ? {
+        id: form.originCountry.id,
+        name: form.originCountry.name,
+        isocode: form.originCountry.isocode
+      } : null,
+      destinationCountry: form.destinationCountry ? {
+        id: form.destinationCountry.id,
+        name: form.destinationCountry.name,
+        isocode: form.destinationCountry.isocode
+      } : null
+    }
+
+    if (isCreate.value) {
+      await http.post('/tariffs', payload)
+      showMessage('success', 'Tariff created')
+    } else {
+      await http.put(`/tariffs/${id.value}`, payload)
+      showMessage('success', 'Tariff updated')
+    }
+    router.replace('/Tariffs')
+  } catch (err) {
+    showMessage('danger', parseHttpError(err).message)
+  } finally {
+    saving.value = false
+  }
+}
+
+/** Nav */
+function goBack() {
+  safeBack('/Tariffs')
+}
+
+/** Load order */
+onMounted(async () => {
+  await loadCountries()
+  await loadHsCode()
+  await loadTariff()
+})
+
+watch(countries, () => {
+  if (!isCreate.value && form.destinationCountry?.isocode) {
+    const match = countries.value.find(c => c.isocode === form.destinationCountry.isocode)
+    if (match) form.destinationCountry = match
+  }
+  if (!isCreate.value && form.originCountry?.isocode) {
+    const match = countries.value.find(c => c.isocode === form.originCountry.isocode)
+    if (match) form.originCountry = match
+  }
+})
 </script>

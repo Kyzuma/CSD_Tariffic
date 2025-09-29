@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export const http = axios.create({
   baseURL: 'http://localhost:8080',      // change if you proxy (e.g. '/api')
-  timeout: 8000,     // ms
+  // timeout: 10000,     // ms
   withCredentials: false
 })
 

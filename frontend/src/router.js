@@ -11,16 +11,22 @@ const routes = [
     name: "Tariffs Calculation",
     component: () => import("@/components/TariffsCalculation.vue"),
   },
-   {
+  {
     path: "/Tariffs",
     name: "Tariffs",
     component: () => import("@/components/Tariffs.vue"),
   },
-     {
+  {
     path: "/Tariffs/:id",
     name: "Tariffs Details",
     component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false }
+    meta: { inmenu: false },
+  },
+  {
+    path: "/Tariffs/add",
+    name: "Create Tariffs",
+    component: () => import("@/components/TariffsDetails.vue"),
+    meta: { inmenu: false },
   },
   {
     path: "/auth/callback",
@@ -35,11 +41,11 @@ const routes = [
     meta: { inmenu: false },
   },
   {
-      path: "/AskJamie",
-      name: "Ask Jamie",
-      component: () => import("@/components/AskJamie.vue"),
-      props: true, 
-    },
+    path: "/AskJamie",
+    name: "Ask Jamie",
+    component: () => import("@/components/AskJamie.vue"),
+    props: true,
+  },
 
   // Admin pages
   {
@@ -70,23 +76,23 @@ const routes = [
     meta: { public: true }, // public
   },
   {
-      path: '/hs/chapter/:code',
-      name: 'hs-chapter',
-      component: () => import('@/components/HsDetail.vue'),
-      meta: { inmenu: false },
-    },
-    {
-      path: '/hs/heading/:code',
-      name: 'hs-heading',
-      component: () => import('@/components/HsDetail.vue'),
-      meta: { inmenu: false },
-    },
-    {
-      path: '/hs/subheading/:code',
-      name: 'hs-subheading',
-      component: () => import('@/components/HsDetail.vue'),
-      meta: { inmenu: false },
-    },
+    path: "/hs/chapter/:code",
+    name: "hs-chapter",
+    component: () => import("@/components/HsDetail.vue"),
+    meta: { inmenu: false },
+  },
+  {
+    path: "/hs/heading/:code",
+    name: "hs-heading",
+    component: () => import("@/components/HsDetail.vue"),
+    meta: { inmenu: false },
+  },
+  {
+    path: "/hs/subheading/:code",
+    name: "hs-subheading",
+    component: () => import("@/components/HsDetail.vue"),
+    meta: { inmenu: false },
+  },
 ];
 
 const router = createRouter({
@@ -105,9 +111,8 @@ router.beforeEach(async (to, from, next) => {
   //   // Retrieve user role from localStorage
   //   const userRole = localStorage.getItem('user_role');
 
-    // Define public routes that do not require authentication or role checking.
-    if (to.meta.public) return next();
-
+  // Define public routes that do not require authentication or role checking.
+  if (to.meta.public) return next();
 
   //   // If no userRole is found, redirect to login.
   //   if (!userRole) {

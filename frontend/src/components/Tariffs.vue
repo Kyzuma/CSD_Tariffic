@@ -8,7 +8,7 @@
 			</div>
 			<div class="flex items-center gap-2">
 				<RouterLink
-					to="/Tariffs/new"
+					to="/Tariffs/add"
 					class="rounded-xl bg-primary px-4 py-2 text-white text-sm font-medium hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
 					role="button"
 				>
@@ -222,7 +222,7 @@ async function loadAll() {
 	loading.value = true
 	loadError.value = ''
 	try {
-		const { data } = await http.get('/tariffs', { signal: AbortSignal.timeout?.(8000) })
+		const { data } = await http.get('/tariffs')
 		// If backend doesn't include a top-level id yet, synthesize one for routing.
 		rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 }))
 	} catch (err) {
