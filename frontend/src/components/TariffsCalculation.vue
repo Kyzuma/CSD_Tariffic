@@ -62,13 +62,14 @@
                 v-model="search.heading"
                 type="text"
                 :placeholder="form.heading || 'Search heading…'"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                :disabled="!form.chapter"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
                 @focus="open.heading = true"
                 @keydown="onKey('heading', $event, selectHeading)"
                 @input="open.heading = true"
               />
               <ul
-                v-if="open.heading && filtered.headings.length"
+                v-if="open.heading && filtered.headings.length && form.chapter"
                 class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
                 @mousedown.prevent
               >
@@ -97,13 +98,14 @@
                 v-model="search.subheading"
                 type="text"
                 :placeholder="form.subheading || 'Search subheading…'"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                :disabled="!form.heading"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
                 @focus="open.subheading = true"
                 @keydown="onKey('subheading', $event, selectSubheading)"
                 @input="open.subheading = true"
               />
               <ul
-                v-if="open.subheading && filtered.subheadings.length"
+                v-if="open.subheading && filtered.subheadings.length && form.heading"
                 class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
                 @mousedown.prevent
               >
@@ -259,9 +261,6 @@ import { API_CONFIG } from '@/config/api.js'
 const props = defineProps({
   rate: { type: Number, default: 5 }, // %
   displayedProductPrice: { type: Number, default: 1200.0 },
-  chapters: { type: Array, default: () => ['01 Live animals', '02 Meat', '03 Fish'] },
-  headings: { type: Array, default: () => ['0101 Horses', '0201 Beef', '0302 Fresh fish'] },
-  subheadings: { type: Array, default: () => ['0101.21 Purebred', '0201.30 Boneless', '0302.33 Tuna'] },
 })
 const emit = defineEmits(['save'])
 
@@ -271,8 +270,8 @@ const form = reactive({
   heading: '',
   subheading: '',
   tabulationSide: 'CIF',
-  from: 'CN Shanghai',
-  to: 'SG Jurong Port',
+  from: '',
+  to: '',
   userPrice: null,
   notes: '',
 })
@@ -281,21 +280,24 @@ const open = reactive({ chapter: false, heading: false, subheading: false })
 
 // Locations data fetched from API
 // 
-const locations = ref([])
+const locations = ref([]);
+const chapters = ref([]);
+const headings = ref([]);
+const subheadings = ref([]);
 
 /* ---------- Filtering ---------- */
 const filtered = {
   get chapters() {
     const q = search.chapter.trim().toLowerCase()
-    return q ? props.chapters.filter(x => x.toLowerCase().includes(q)) : props.chapters
+    return q ? chapters.value.filter(x => x.toLowerCase().includes(q)) : chapters.value
   },
   get headings() {
     const q = search.heading.trim().toLowerCase()
-    return q ? props.headings.filter(x => x.toLowerCase().includes(q)) : props.headings
+    return q ? headings.value.filter(x => x.toLowerCase().includes(q)) : headings.value
   },
   get subheadings() {
     const q = search.subheading.trim().toLowerCase()
-    return q ? props.subheadings.filter(x => x.toLowerCase().includes(q)) : props.subheadings
+    return q ? subheadings.value.filter(x => x.toLowerCase().includes(q)) : subheadings.value
   },
 }
 
@@ -346,8 +348,58 @@ watch(() => search.heading, () => { hi.heading = -1 })
 watch(() => search.subheading, () => { hi.subheading = -1 })
 
 /* ---------- Select helpers ---------- */
-const selectChapter = (v) => { form.chapter = v; search.chapter = ''; open.chapter = false }
-const selectHeading = (v) => { form.heading = v; search.heading = ''; open.heading = false }
+const selectChapter = async (v) => {
+  form.chapter = v;
+  search.chapter = '';
+  open.chapter = false;
+
+  // Clear dependent fields when chapter changes
+  form.heading = '';
+  form.subheading = '';
+  search.heading = '';
+  search.subheading = '';
+
+  // Extract first two digits from chapter (e.g., "01 Live animals" -> "01")
+  const hscat = v.match(/^(\d{2})/);
+  if (hscat) {
+    try {
+      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSHEADINGS}/${hscat[1]}`);
+      const headingsResp = await response.json();
+      const headingsList = headingsResp.map(x => `${x.hsHeadCode} ${x.description}`);
+      headings.value = headingsList;
+    } catch (error) {
+      console.error('Failed to fetch headings:', error);
+      headings.value = [];
+    }
+  }
+}
+const selectHeading = async (v) => {
+  form.heading = v;
+  search.heading = '';
+  open.heading = false;
+
+  // Clear dependent fields when heading changes
+  form.subheading = '';
+  search.subheading = '';
+
+  // Extract chapter code from form.chapter and heading code from selected heading
+  const chapterCode = form.chapter.match(/^(\d{2})/);
+  const headingCode = v.match(/^(\d{2})/);
+
+  console.log(chapterCode, headingCode);
+
+  if (chapterCode && headingCode) {
+    try {
+      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSCODES}/${chapterCode[1]}/${headingCode[1]}`);
+      const subheadingsResp = await response.json();
+      const subheadingsList = subheadingsResp.map(x => `${x.description}`);
+      subheadings.value = subheadingsList;
+    } catch (error) {
+      console.error('Failed to fetch subheadings:', error);
+      subheadings.value = [];
+    }
+  }
+}
 const selectSubheading = (v) => { form.subheading = v; search.subheading = ''; open.subheading = false }
 const clearChapter = () => { form.chapter = ''; search.chapter = '' }
 const clearHeading = () => { form.heading = ''; search.heading = '' }
@@ -402,6 +454,18 @@ onMounted(async () => {
     locations.value = locationList;
   } catch (error) {
     console.error('Failed to fetch countries:', error);
+  }
+});
+
+// Fetch hs chapter
+onMounted(async () => {
+  try {
+    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSCHAPTER}`);
+    const chaptersResp = await response.json();
+    const chaptersList = chaptersResp.map(x => `${x.catCode} ${x.description}`);
+    chapters.value = chaptersList;
+  } catch (error) {
+    console.error('Failed to fetch chapters:', error);
   }
 });
 
