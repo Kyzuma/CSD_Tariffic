@@ -6,6 +6,7 @@
         @open-profile="onOpenProfile" />
       <main class="p-4">
         <RouterView />
+        <ChatbotPopup />  <!-- ✅ always visible -->
       </main>
     </div>
   </div>
@@ -18,6 +19,7 @@ import { ref, provide } from 'vue'
 import Sidebar from '@/components/Sidebar.vue'
 import TopBar from '@/components/TopBar.vue'
 import { showMessage } from '@/lib/snackbar'
+import ChatbotPopup from './components/AskJamie.vue';
 
 const sidebarRef = ref(null)
 
