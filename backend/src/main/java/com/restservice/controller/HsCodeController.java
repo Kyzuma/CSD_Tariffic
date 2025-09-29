@@ -35,11 +35,20 @@ public class HsCodeController {
     }
 
     @GetMapping("/{hscode}")
-    public ResponseEntity<HSCodeDTO> getCountryById(@PathVariable String hscode) {
+    public ResponseEntity<HSCodeDTO> getHSCodeByHSCode(@PathVariable String hscode) {
         HsCode hsCodeEntity = hsCodeService.getById(hscode);
         if (hsCodeEntity == null) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(HSCodeDTO.toDTO(hsCodeEntity));
+    }
+
+    @GetMapping("/{hscat}/{hshead}")
+    public ResponseEntity<List<HSCodeDTO>> getHSCodesByCatHead(@PathVariable String hscat,
+            @PathVariable String hshead) {
+        List<HsCode> codes = hsCodeService.getByHsCatCodeAndHsHeadCode(hscat, hshead);
+        if (codes == null)
+            return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(codes.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
 }

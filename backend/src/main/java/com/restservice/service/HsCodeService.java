@@ -27,4 +27,8 @@ public class HsCodeService {
     public HsCode getById(String hscode) {
         return repo.findById(hscode).orElse(null);
     }
+
+    public List<HsCode> getByHsCatCodeAndHsHeadCode(String hsCatCode, String hsHeadCode) {
+        return repo.findByHsCatCodeAndHsHeadCode(hsCatCode, hsHeadCode);
+    }
 }
