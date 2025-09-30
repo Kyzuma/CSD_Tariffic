@@ -130,7 +130,7 @@ export default {
 
       try {
         // Update this URL to your actual endpoint
-        const response = await fetch('http://localhost:5000/health', {
+        const response = await fetch('http://3.0.56.129:5000/predict', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
