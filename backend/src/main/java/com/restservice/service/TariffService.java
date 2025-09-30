@@ -74,4 +74,7 @@ public class TariffService {
         return repo.findActiveTariffsByHsCodeAndDestination(hsCode, destinationCountryId, LocalDateTime.now());
     }
 
+    public List<Tariff> findActiveTariffsByHsCode(String hsCode) {
+        return repo.findActiveTariffsByHsCode(hsCode, LocalDateTime.now());
+    }
 }

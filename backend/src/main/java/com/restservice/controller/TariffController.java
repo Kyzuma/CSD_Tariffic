@@ -142,4 +142,12 @@ public class TariffController {
                 .stream().map(TariffDTO::from).collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
+
+    // Get active tariffs by HS code
+    @GetMapping("/active/hs/{hsCode}")
+    public ResponseEntity<List<TariffDTO>> getActiveTariffsByHsCodeAndDestination(@PathVariable String hsCode) {
+        List<TariffDTO> dtos = tariffService.findActiveTariffsByHsCode(hsCode).stream().map(TariffDTO::from)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
 }
