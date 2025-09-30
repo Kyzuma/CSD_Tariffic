@@ -85,5 +85,33 @@ public class TariffService {
         return repo.findActiveTariffsByHsCodeAndDestination(hsCode, destinationCountryId, LocalDateTime.now());
     }
 
+    @Transactional
+    public Tariff findActiveConflict(String hsCode, String originIso, String destIso) {
+        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(hsCode, originIso, destIso);
+
+        // return the first tariff with no endDate (active one)
+        return existing.stream()
+                .filter(t -> t.getEndDate() == null)
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Transactional
+    public Tariff createWithHistory(Tariff newTariff, boolean confirm) {
+        Tariff existingActive = findActiveConflict(
+            newTariff.getHsCode().getHsCode(),
+            newTariff.getOriginCountry().getIsocode(),
+            newTariff.getDestinationCountry().getIsocode()
+        );
+
+        if (existingActive != null && confirm) {
+            existingActive.setEndDate(newTariff.getStartDate());
+            repo.save(existingActive);
+        } else if (existingActive != null && !confirm) {
+            throw new IllegalStateException("Conflict detected but confirm flag not set");
+        }
+
+        return repo.save(newTariff);
+    }
 
 }

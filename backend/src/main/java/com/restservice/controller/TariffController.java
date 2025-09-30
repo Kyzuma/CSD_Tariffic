@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -56,7 +57,7 @@ public class TariffController {
     }
 
     public record ErrorResponse(String code, String message) {}
-
+    public record ConflictResponse(String code, String message, TariffDTO oldTariff) {}
     
     // Helper method to convert TariffDTO to Tariff entity
     private Tariff fromDTO(TariffDTO dto) {
@@ -89,13 +90,30 @@ public class TariffController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<?> createTariff(@RequestBody TariffDTO dto) {
+    public ResponseEntity<?> createTariff(@RequestBody TariffDTO dto, @RequestParam(defaultValue = "false") boolean confirm) {
         try {
-            Tariff created = tariffService.create(fromDTO(dto));
-            return ResponseEntity.status(HttpStatus.CREATED).body(TariffDTO.from(created));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(new ErrorResponse("DUPLICATE_TARIFF", e.getMessage()));
+        Tariff newTariff = fromDTO(dto);
+        Tariff existingActive = tariffService.findActiveConflict(
+            newTariff.getHsCode().getHsCode(),
+            newTariff.getOriginCountry().getIsocode(),
+            newTariff.getDestinationCountry().getIsocode()
+        );
+
+        if (existingActive != null && !confirm) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ConflictResponse(
+                    "CONFLICT_TARIFF",
+                    "An active tariff exists. It will end on " + newTariff.getStartDate(),
+                    TariffDTO.from(existingActive)
+                )
+            );
+        }
+        Tariff created = tariffService.createWithHistory(newTariff, confirm);
+        return ResponseEntity.status(HttpStatus.CREATED).body(TariffDTO.from(created));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                .body(new ErrorResponse("INVALID_DATA", e.getMessage()));
         }
     }
 
