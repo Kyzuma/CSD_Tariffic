@@ -55,6 +55,8 @@ public class TariffController {
         }
     }
 
+    public record ErrorResponse(String code, String message) {}
+
     
     // Helper method to convert TariffDTO to Tariff entity
     private Tariff fromDTO(TariffDTO dto) {
@@ -87,9 +89,14 @@ public class TariffController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<TariffDTO> createTariff(@RequestBody TariffDTO dto) {
-        Tariff created = tariffService.create(fromDTO(dto));
-        return ResponseEntity.ok(TariffDTO.from(created));
+    public ResponseEntity<?> createTariff(@RequestBody TariffDTO dto) {
+        try {
+            Tariff created = tariffService.create(fromDTO(dto));
+            return ResponseEntity.status(HttpStatus.CREATED).body(TariffDTO.from(created));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse("DUPLICATE_TARIFF", e.getMessage()));
+        }
     }
 
     // Get all tariffs
@@ -99,7 +106,7 @@ public class TariffController {
         return ResponseEntity.ok(dtos);
     }
 
-    // Get tariff by ID --> DONE
+    // Get tariff by ID
     @GetMapping("/{id}")
     public ResponseEntity<TariffDTO> getTariffById(@PathVariable Integer id) {
         Tariff tariff = tariffService.getById(id);

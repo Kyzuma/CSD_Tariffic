@@ -23,6 +23,17 @@ public class TariffService {
     //create
     @Transactional
     public Tariff create(Tariff tariff){
+        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(
+            tariff.getHsCode().getHsCode(),
+            tariff.getOriginCountry().getIsocode(),
+            tariff.getDestinationCountry().getIsocode()
+        );
+
+        if (!existing.isEmpty()) {
+            throw new IllegalStateException(
+                "Tariff already exists for this HS Code, origin, and destination"
+            );
+        }
         return repo.save(tariff);
     }
 

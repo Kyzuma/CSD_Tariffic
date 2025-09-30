@@ -1,14 +1,15 @@
 package com.restservice.repository;
 
-import com.restservice.model.Country;
-import com.restservice.model.HsCode;
-import com.restservice.model.Tariff;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import com.restservice.model.Country;
+import com.restservice.model.HsCode;
+import com.restservice.model.Tariff;
 
 public interface TariffRepository extends JpaRepository<Tariff, Integer> {
     List<Tariff> findByHsCode(HsCode hsCode);
@@ -69,4 +70,18 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
     List<Tariff> findActiveTariffsByHsCodeAndDestination(@Param("hsCode") String hsCode,
                                                         @Param("destinationCountryId") Long destinationCountryId,
                                                         @Param("currentDate") LocalDateTime currentDate);
+
+    @Query("SELECT t FROM Tariff t " +
+              "JOIN FETCH t.hsCode h " +
+              "LEFT JOIN FETCH h.hsHeading " +
+              "JOIN FETCH t.destinationCountry " +
+              "JOIN FETCH t.originCountry " +
+              "WHERE t.hsCode.hsCode = :hsCode " +
+              "AND t.originCountry.isocode = :originIso " +
+              "AND t.destinationCountry.isocode = :destinationIso")
+       List<Tariff>  findByHsCodeAndOriginIsoAndDestinationIso(@Param("hsCode") String hsCode,
+                                                 @Param("originIso") String originIso,
+                                                 @Param("destinationIso") String destinationIso);
+
+
 }
