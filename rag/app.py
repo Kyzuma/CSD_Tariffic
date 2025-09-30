@@ -34,7 +34,7 @@ def home():
         "message": "WORKING!",
     })
 
-@app.route('/health', methods=['POST'])
+@app.route('/predict', methods=['POST'])
 def health_check():
     """RAG Endpoint"""
     
@@ -72,4 +72,4 @@ def health_check():
 
 if __name__ == '__main__':
     # Run the app
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
