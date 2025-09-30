@@ -88,8 +88,6 @@ public class TariffService {
     @Transactional
     public Tariff findActiveConflict(String hsCode, String originIso, String destIso) {
         List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(hsCode, originIso, destIso);
-
-        // return the first tariff with no endDate (active one)
         return existing.stream()
                 .filter(t -> t.getEndDate() == null)
                 .findFirst()
@@ -110,7 +108,6 @@ public class TariffService {
         } else if (existingActive != null && !confirm) {
             throw new IllegalStateException("Conflict detected but confirm flag not set");
         }
-
         return repo.save(newTariff);
     }
 
