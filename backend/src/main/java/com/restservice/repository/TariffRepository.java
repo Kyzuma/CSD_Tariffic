@@ -83,5 +83,4 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
                                                  @Param("originIso") String originIso,
                                                  @Param("destinationIso") String destinationIso);
 
-
 }
