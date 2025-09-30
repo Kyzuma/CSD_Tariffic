@@ -17,7 +17,7 @@
             <div>HS Chapter</div>
             <div>HS Heading</div>
             <div>HS Subheading</div>
-            <div>Tabulation Side</div>
+            <!-- <div>Tabulation Side</div> -->
           </div>
 
           <div class="grid grid-cols-4 gap-3">
@@ -129,16 +129,16 @@
             </div>
 
             <!-- Tabulation Side -->
-            <div>
-              <select
-                v-model="form.tabulationSide"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-              >
-                <option value="CIF">CIF</option>
-                <option value="FOB">FOB</option>
-                <option value="EXW">EXW</option>
-              </select>
-            </div>
+            <!-- <div> -->
+            <!--   <select -->
+            <!--     v-model="form.tabulationSide" -->
+            <!--     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400" -->
+            <!--   > -->
+            <!--     <option value="CIF">CIF</option> -->
+            <!--     <option value="FOB">FOB</option> -->
+            <!--     <option value="EXW">EXW</option> -->
+            <!--   </select> -->
+            <!-- </div> -->
           </div>
         </div>
 
@@ -164,13 +164,13 @@
               </div>
             </div>
 
-            <div>
-              <label class="mb-2 block text-xs font-semibold text-slate-600">Before tariff</label>
-              <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
-                {{ currency(beforeTariff) }}
-              </div>
-              <p class="mt-1 text-xs text-slate-500">Reflects your Import Price.</p>
-            </div>
+            <!-- <div> -->
+            <!--   <label class="mb-2 block text-xs font-semibold text-slate-600">Before tariff</label> -->
+            <!--   <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"> -->
+            <!--     {{ currency(beforeTariff) }} -->
+            <!--   </div> -->
+            <!--   <p class="mt-1 text-xs text-slate-500">Reflects your Import Price.</p> -->
+            <!-- </div> -->
           </div>
         </div>
 
@@ -189,9 +189,12 @@
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Displayed Product Price</label>
                 <input
-                  :value="currency(displayedProductPrice)"
-                  disabled
-                  class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                  id="input-product-price"
+                  v-model="displayedProductPriceInput"
+                  type="text"
+                  placeholder="Enter displayed product price…"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  @blur="formatDisplayedProductPrice"
                 />
               </div>
             </div>
@@ -260,7 +263,6 @@ import { API_CONFIG } from '@/config/api.js'
 /* ---------- Props from DB / parent ---------- */
 const props = defineProps({
   rate: { type: Number, default: 5 }, // %
-  displayedProductPrice: { type: Number, default: 1200.0 },
 })
 const emit = defineEmits(['save'])
 
@@ -275,11 +277,14 @@ const form = reactive({
   userPrice: null,
   notes: '',
 })
+
+const internalDisplayedProductPrice = ref()
+const displayedProductPriceInput = ref()
 const search = reactive({ chapter: '', heading: '', subheading: '' })
 const open = reactive({ chapter: false, heading: false, subheading: false })
 
 // Locations data fetched from API
-// 
+//
 const locations = ref([]);
 const chapters = ref([]);
 const headings = ref([]);
@@ -348,6 +353,7 @@ watch(() => search.heading, () => { hi.heading = -1 })
 watch(() => search.subheading, () => { hi.subheading = -1 })
 
 /* ---------- Select helpers ---------- */
+// BUG: Selected heading doesn't change if chapter is changed out of order
 const selectChapter = async (v) => {
   form.chapter = v;
   search.chapter = '';
@@ -392,7 +398,7 @@ const selectHeading = async (v) => {
     try {
       const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSCODES}/${chapterCode[1]}/${headingCode[1]}`);
       const subheadingsResp = await response.json();
-      const subheadingsList = subheadingsResp.map(x => `${x.description}`);
+      const subheadingsList = subheadingsResp.map(x => `${x.hscode.substring(4)} ${x.description}`);
       subheadings.value = subheadingsList;
     } catch (error) {
       console.error('Failed to fetch subheadings:', error);
@@ -426,8 +432,15 @@ const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(
 
 /* ---------- Utils ---------- */
 const currency = (n) =>
-  new Intl.NumberFormat(undefined, { style: 'currency', currency: 'SGD', maximumFractionDigits: 2 })
+  new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
     .format(Number(n || 0))
+
+/* ---------- Displayed Product Price Formatting ---------- */
+const formatDisplayedProductPrice = () => {
+  const numericValue = parseFloat(displayedProductPriceInput.value.replace(/[^0-9.]/g, '')) || 0
+  internalDisplayedProductPrice.value = numericValue
+  displayedProductPriceInput.value = currency(numericValue)
+}
 
 /* ---------- Emit save ---------- */
 const emitSave = () => {
@@ -436,7 +449,7 @@ const emitSave = () => {
     tabulationSide: form.tabulationSide,
     route: { from: form.from, to: form.to },
     rate: displayRate.value,
-    displayedProductPrice: props.displayedProductPrice,
+    displayedProductPrice: internalDisplayedProductPrice.value,
     userPrice: beforeTariff.value,
     tariffAmount: tariffAmount.value,
     total: total.value,
