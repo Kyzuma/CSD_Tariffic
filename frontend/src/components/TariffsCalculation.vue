@@ -152,16 +152,23 @@
                   v-model="form.from"
                   class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
                 >
-                  <option v-for="loc in locations" :key="loc" :value="loc">{{ loc }}</option>
+                  <option v-for="loc in sourceLocations" :key="loc" :value="loc">{{ loc }}</option>
                 </select>
                 <div class="grid place-items-center text-slate-500">→</div>
                 <select
                   v-model="form.to"
                   class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
                 >
-                  <option v-for="loc in locations" :key="loc" :value="loc">{{ loc }}</option>
+                  <option v-for="loc in destinationLocations" :key="loc" :value="loc">{{ loc }}</option>
                 </select>
               </div>
+              <button
+                v-if="form.from || form.to"
+                class="mt-2 text-xs text-slate-400 hover:text-slate-600"
+                @click="clearCountries"
+              >
+                Clear selections
+              </button>
             </div>
 
             <!-- <div> -->
@@ -187,7 +194,7 @@
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Displayed Product Price</label>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Product Price</label>
                 <input
                   id="input-product-price"
                   v-model="displayedProductPriceInput"
@@ -201,7 +208,7 @@
 
             <div class="space-y-3">
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Your Import Price</label>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Import Price</label>
                 <input
                   v-model.number="form.userPrice"
                   type="number"
@@ -262,7 +269,7 @@ import { API_CONFIG } from '@/config/api.js'
 
 /* ---------- Props from DB / parent ---------- */
 const props = defineProps({
-  rate: { type: Number, default: 5 }, // %
+  rate: { type: Number, default: 0 }, // %
 })
 const emit = defineEmits(['save'])
 
@@ -286,6 +293,8 @@ const open = reactive({ chapter: false, heading: false, subheading: false })
 // Locations data fetched from API
 //
 const locations = ref([]);
+const sourceLocations = ref([]);
+const destinationLocations = ref([]);
 const chapters = ref([]);
 const headings = ref([]);
 const subheadings = ref([]);
@@ -353,10 +362,14 @@ watch(() => search.heading, () => { hi.heading = -1 })
 watch(() => search.subheading, () => { hi.subheading = -1 })
 
 /* ---------- HS Code Change Handler ---------- */
-//TODO: Implement seperate lists for source and destination Countries
 const allLocations = ref([]);
+const availableTariffs = ref([]);
+const selectedTariff = ref(null);
+
 const onHsCodeChange = async (chapter, heading, subheading) => {
   if (chapter==="" || heading==="" || subheading === "") {
+    availableTariffs.value = [];
+    selectedTariff.value = null;
     return;
   }
   const hscode = chapter.substring(0,2) + heading.substring(0,2) + subheading.substring(0,2);
@@ -365,37 +378,126 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
     const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.TARIFFS}/active/hs/${hscode}`);
     const tariffs = await response.json();
     console.log('Tariffs response:', tariffs);
+    availableTariffs.value = tariffs;
 
-    // Extract unique country codes from tariffs
-    const validCountryCodes = new Set();
+    // Extract unique country codes from tariffs, separating source and destination
+    const validSourceCodes = new Set();
+    const validDestinationCodes = new Set();
+
     tariffs.forEach(tariff => {
-      if (tariff.originCountry?.isocode) validCountryCodes.add(tariff.originCountry.isocode);
-      if (tariff.destinationCountry?.isocode) validCountryCodes.add(tariff.destinationCountry.isocode);
+      if (tariff.originCountry?.isocode) validSourceCodes.add(tariff.originCountry.isocode);
+      if (tariff.destinationCountry?.isocode) validDestinationCodes.add(tariff.destinationCountry.isocode);
     });
 
-    console.log('Valid country codes:', Array.from(validCountryCodes));
-    console.log('All locations:', allLocations.value);
+    console.log('Valid source country codes:', Array.from(validSourceCodes));
+    console.log('Valid destination country codes:', Array.from(validDestinationCodes));
 
-    // Filter locations based on valid country codes
-    if (validCountryCodes.size > 0) {
-      locations.value = allLocations.value.filter(location => {
+    // Filter source and destination locations separately
+    if (validSourceCodes.size > 0) {
+      sourceLocations.value = allLocations.value.filter(location => {
         const isocode = location.split(' ')[0];
-        return validCountryCodes.has(isocode);
+        return validSourceCodes.has(isocode);
       });
     } else {
-      locations.value = allLocations.value;
+      sourceLocations.value = allLocations.value;
     }
 
-    console.log('Filtered locations:', locations.value);
+    if (validDestinationCodes.size > 0) {
+      destinationLocations.value = allLocations.value.filter(location => {
+        const isocode = location.split(' ')[0];
+        return validDestinationCodes.has(isocode);
+      });
+    } else {
+      destinationLocations.value = allLocations.value;
+    }
+
+    console.log('Filtered source locations:', sourceLocations.value);
+    console.log('Filtered destination locations:', destinationLocations.value);
   } catch (error) {
     console.error('Failed to fetch tariffs:', error);
-    locations.value = allLocations.value;
+    sourceLocations.value = allLocations.value;
+    destinationLocations.value = allLocations.value;
+    availableTariffs.value = [];
   }
+}
+
+// Filter destination based on selected source
+const filterDestinationsBySource = (sourceIsocode) => {
+  if (!sourceIsocode || availableTariffs.value.length === 0) return;
+
+  const validDestinations = new Set();
+  availableTariffs.value.forEach(tariff => {
+    if (tariff.originCountry?.isocode === sourceIsocode && tariff.destinationCountry?.isocode) {
+      validDestinations.add(tariff.destinationCountry.isocode);
+    }
+  });
+
+  destinationLocations.value = allLocations.value.filter(location => {
+    const isocode = location.split(' ')[0];
+    return validDestinations.has(isocode);
+  });
+}
+
+// Filter source based on selected destination
+const filterSourcesByDestination = (destIsocode) => {
+  if (!destIsocode || availableTariffs.value.length === 0) return;
+
+  const validSources = new Set();
+  availableTariffs.value.forEach(tariff => {
+    if (tariff.destinationCountry?.isocode === destIsocode && tariff.originCountry?.isocode) {
+      validSources.add(tariff.originCountry.isocode);
+    }
+  });
+
+  sourceLocations.value = allLocations.value.filter(location => {
+    const isocode = location.split(' ')[0];
+    return validSources.has(isocode);
+  });
+}
+
+// Find and set the tariff rate based on selected countries
+const updateTariffRate = (sourceIsocode, destIsocode) => {
+  if (!sourceIsocode || !destIsocode || availableTariffs.value.length === 0) {
+    selectedTariff.value = null;
+    return;
+  }
+
+  const tariff = availableTariffs.value.find(t =>
+    t.originCountry?.isocode === sourceIsocode &&
+    t.destinationCountry?.isocode === destIsocode
+  );
+
+  selectedTariff.value = tariff || null;
+  console.log('Selected tariff:', selectedTariff.value);
 }
 
 // Watch for changes in HS code selections
 watch([() => form.chapter, () => form.heading, () => form.subheading], ([chapter, heading, subheading]) => {
   onHsCodeChange(chapter, heading, subheading);
+})
+
+// Watch for changes in source country
+watch(() => form.from, (newFrom) => {
+  if (newFrom) {
+    const sourceIsocode = newFrom.split(' ')[0];
+    filterDestinationsBySource(sourceIsocode);
+    const destIsocode = form.to ? form.to.split(' ')[0] : null;
+    if (destIsocode) {
+      updateTariffRate(sourceIsocode, destIsocode);
+    }
+  }
+})
+
+// Watch for changes in destination country
+watch(() => form.to, (newTo) => {
+  if (newTo) {
+    const destIsocode = newTo.split(' ')[0];
+    filterSourcesByDestination(destIsocode);
+    const sourceIsocode = form.from ? form.from.split(' ')[0] : null;
+    if (sourceIsocode) {
+      updateTariffRate(sourceIsocode, destIsocode);
+    }
+  }
 })
 
 /* ---------- Select helpers ---------- */
@@ -454,6 +556,28 @@ const selectSubheading = (v) => { form.subheading = v; search.subheading = ''; o
 const clearChapter = () => { form.chapter = ''; search.chapter = '' }
 const clearHeading = () => { form.heading = ''; search.heading = '' }
 const clearSubheading = () => { form.subheading = ''; search.subheading = '' }
+const clearCountries = () => {
+  form.from = '';
+  form.to = '';
+  selectedTariff.value = null;
+  // Reset location lists based on available tariffs
+  if (availableTariffs.value.length > 0) {
+    const validSourceCodes = new Set();
+    const validDestinationCodes = new Set();
+    availableTariffs.value.forEach(tariff => {
+      if (tariff.originCountry?.isocode) validSourceCodes.add(tariff.originCountry.isocode);
+      if (tariff.destinationCountry?.isocode) validDestinationCodes.add(tariff.destinationCountry.isocode);
+    });
+    sourceLocations.value = allLocations.value.filter(location => {
+      const isocode = location.split(' ')[0];
+      return validSourceCodes.has(isocode);
+    });
+    destinationLocations.value = allLocations.value.filter(location => {
+      const isocode = location.split(' ')[0];
+      return validDestinationCodes.has(isocode);
+    });
+  }
+}
 
 /* ---------- Close only on outside click ---------- */
 const chapterRef = ref(null)
@@ -469,7 +593,12 @@ onMounted(() => document.addEventListener('click', onDocClick))
 onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 /* ---------- Derived values ---------- */
-const displayRate = computed(() => Number(props.rate || 0))
+const displayRate = computed(() => {
+  if (selectedTariff.value?.rate != null) {
+    return Number(selectedTariff.value.rate);
+  }
+  return Number(props.rate || 0);
+})
 const beforeTariff = computed(() => Number(form.userPrice || 0))
 const tariffAmount = computed(() => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2))
 const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(2))
@@ -510,6 +639,8 @@ onMounted(async () => {
     const locationList = countries.map(country => `${country.isocode} ${country.name}`);
     allLocations.value = locationList;
     locations.value = locationList;
+    sourceLocations.value = locationList;
+    destinationLocations.value = locationList;
   } catch (error) {
     console.error('Failed to fetch countries:', error);
   }
