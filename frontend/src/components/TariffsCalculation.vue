@@ -353,19 +353,43 @@ watch(() => search.heading, () => { hi.heading = -1 })
 watch(() => search.subheading, () => { hi.subheading = -1 })
 
 /* ---------- HS Code Change Handler ---------- */
+//TODO: Implement seperate lists for source and destination Countries
+const allLocations = ref([]);
 const onHsCodeChange = async (chapter, heading, subheading) => {
-  if (chapter==="" || headings==="" || subheading === "") {
+  if (chapter==="" || heading==="" || subheading === "") {
     return;
   }
   const hscode = chapter.substring(0,2) + heading.substring(0,2) + subheading.substring(0,2);
-  console.log(hscode);
+  console.log('HS Code:', hscode);
   try {
     const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.TARIFFS}/active/hs/${hscode}`);
     const tariffs = await response.json();
-    console.log(tariffs);
-    //TODO: Filter country selections based on valid tariffs returned
+    console.log('Tariffs response:', tariffs);
+
+    // Extract unique country codes from tariffs
+    const validCountryCodes = new Set();
+    tariffs.forEach(tariff => {
+      if (tariff.originCountry?.isocode) validCountryCodes.add(tariff.originCountry.isocode);
+      if (tariff.destinationCountry?.isocode) validCountryCodes.add(tariff.destinationCountry.isocode);
+    });
+
+    console.log('Valid country codes:', Array.from(validCountryCodes));
+    console.log('All locations:', allLocations.value);
+
+    // Filter locations based on valid country codes
+    if (validCountryCodes.size > 0) {
+      locations.value = allLocations.value.filter(location => {
+        const isocode = location.split(' ')[0];
+        return validCountryCodes.has(isocode);
+      });
+    } else {
+      locations.value = allLocations.value;
+    }
+
+    console.log('Filtered locations:', locations.value);
   } catch (error) {
     console.error('Failed to fetch tariffs:', error);
+    locations.value = allLocations.value;
   }
 }
 
@@ -484,6 +508,7 @@ onMounted(async () => {
     const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.COUNTRY}`);
     const countries = await response.json();
     const locationList = countries.map(country => `${country.isocode} ${country.name}`);
+    allLocations.value = locationList;
     locations.value = locationList;
   } catch (error) {
     console.error('Failed to fetch countries:', error);
