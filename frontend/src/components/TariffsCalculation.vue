@@ -352,6 +352,28 @@ watch(() => search.chapter, () => { hi.chapter = -1 })
 watch(() => search.heading, () => { hi.heading = -1 })
 watch(() => search.subheading, () => { hi.subheading = -1 })
 
+/* ---------- HS Code Change Handler ---------- */
+const onHsCodeChange = async (chapter, heading, subheading) => {
+  if (chapter==="" || headings==="" || subheading === "") {
+    return;
+  }
+  const hscode = chapter.substring(0,2) + heading.substring(0,2) + subheading.substring(0,2);
+  console.log(hscode);
+  try {
+    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.TARIFFS}/active/hs/${hscode}`);
+    const tariffs = await response.json();
+    console.log(tariffs);
+    //TODO: Filter country selections based on valid tariffs returned
+  } catch (error) {
+    console.error('Failed to fetch tariffs:', error);
+  }
+}
+
+// Watch for changes in HS code selections
+watch([() => form.chapter, () => form.heading, () => form.subheading], ([chapter, heading, subheading]) => {
+  onHsCodeChange(chapter, heading, subheading);
+})
+
 /* ---------- Select helpers ---------- */
 // BUG: Selected heading doesn't change if chapter is changed out of order
 const selectChapter = async (v) => {
@@ -391,8 +413,6 @@ const selectHeading = async (v) => {
   // Extract chapter code from form.chapter and heading code from selected heading
   const chapterCode = form.chapter.match(/^(\d{2})/);
   const headingCode = v.match(/^(\d{2})/);
-
-  console.log(chapterCode, headingCode);
 
   if (chapterCode && headingCode) {
     try {
