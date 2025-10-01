@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const http = axios.create({
-  baseURL: 'http://localhost:8080',      // change if you proxy (e.g. '/api')
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
   // timeout: 10000,     // ms
   withCredentials: false
 })
