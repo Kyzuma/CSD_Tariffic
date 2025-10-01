@@ -11,6 +11,34 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <!-- Left: form -->
       <div class="space-y-6 lg:col-span-2">
+        <!-- Product & Import Prices -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Product Price</label>
+              <input
+                id="input-product-price"
+                v-model="displayedProductPriceInput"
+                type="text"
+                placeholder="Enter displayed product price…"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                @blur="formatDisplayedProductPrice"
+              />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Import Price</label>
+              <input
+                id="input-import-price"
+                v-model="importPriceInput"
+                type="text"
+                placeholder="Enter import price…"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                @blur="formatImportPrice"
+              />
+            </div>
+          </div>
+        </div>
+
         <!-- HS section -->
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
           <div class="mb-2 grid grid-cols-4 gap-3 text-xs font-semibold text-slate-600">
@@ -181,53 +209,26 @@
           </div>
         </div>
 
-        <!-- Prices & Rate -->
+        <!-- Rate & Notes -->
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div class="space-y-3">
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Rate</label>
-                <input
-                  :value="displayRate + ' %'"
-                  disabled
-                  class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
-                />
-              </div>
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Product Price</label>
-                <input
-                  id="input-product-price"
-                  v-model="displayedProductPriceInput"
-                  type="text"
-                  placeholder="Enter displayed product price…"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-                  @blur="formatDisplayedProductPrice"
-                />
-              </div>
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
+              <input
+                :value="displayRate + ' %'"
+                disabled
+                class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+              />
             </div>
-
-            <div class="space-y-3">
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Import Price</label>
-                <input
-                  v-model.number="form.userPrice"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="Enter import price…"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-                />
-              </div>
-
-              <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600">Notes</label>
-                <textarea
-                  v-model="form.notes"
-                  rows="2"
-                  placeholder="Optional notes…"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-                ></textarea>
-              </div>
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Description</label>
+              <textarea
+                :value="selectedTariff?.description"
+                rows="2"
+                placeholder="..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                disabled
+              ></textarea>
             </div>
           </div>
         </div>
@@ -238,7 +239,11 @@
         <div class="sticky top-6 space-y-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <div class="flex items-center justify-between">
-              <span class="text-sm text-slate-600">Before tariff</span>
+              <span class="text-sm text-slate-600">Product Price</span>
+              <span class="font-semibold">{{ currency(productPrice) }}</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="text-sm text-slate-600">Import Price</span>
               <span class="font-semibold">{{ currency(beforeTariff) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
@@ -251,12 +256,12 @@
             </div>
           </div>
 
-          <button
-            class="w-full rounded-xl bg-brand-900 px-4 py-2 font-medium text-white transition hover:bg-brand-700"
-            @click="emitSave"
-          >
-            Save Calculation
-          </button>
+          <!-- <button -->
+          <!--   class="w-full rounded-xl bg-brand-900 px-4 py-2 font-medium text-white transition hover:bg-brand-700" -->
+          <!--   @click="emitSave" -->
+          <!-- > -->
+          <!--   Save Calculation -->
+          <!-- </button> -->
         </div>
       </aside>
     </div>
@@ -282,22 +287,24 @@ const form = reactive({
   from: '',
   to: '',
   userPrice: null,
-  notes: '',
 })
 
 const internalDisplayedProductPrice = ref()
 const displayedProductPriceInput = ref()
+const importPriceInput = ref()
 const search = reactive({ chapter: '', heading: '', subheading: '' })
 const open = reactive({ chapter: false, heading: false, subheading: false })
 
 // Locations data fetched from API
-//
 const locations = ref([]);
 const sourceLocations = ref([]);
 const destinationLocations = ref([]);
+
+// hehe hscode data
 const chapters = ref([]);
 const headings = ref([]);
 const subheadings = ref([]);
+
 
 /* ---------- Filtering ---------- */
 const filtered = {
@@ -599,20 +606,40 @@ const displayRate = computed(() => {
   }
   return Number(props.rate || 0);
 })
-const beforeTariff = computed(() => Number(form.userPrice || 0))
+
+const productPrice = computed(() => {
+  if (displayedProductPriceInput.value) {
+    return parseFloat(displayedProductPriceInput.value.replace(/[^0-9.]/g, '')) || 0;
+  }
+  return Number(internalDisplayedProductPrice.value || 0);
+})
+
+const beforeTariff = computed(() => {
+  // If importPriceInput has a value, parse it; otherwise use form.userPrice
+  if (importPriceInput.value) {
+    return parseFloat(importPriceInput.value.replace(/[^0-9.]/g, '')) || 0;
+  }
+  return Number(form.userPrice || 0);
+})
 const tariffAmount = computed(() => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2))
-const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(2))
+const total = computed(() => +(productPrice.value + beforeTariff.value + tariffAmount.value).toFixed(2))
 
 /* ---------- Utils ---------- */
 const currency = (n) =>
   new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
     .format(Number(n || 0))
 
-/* ---------- Displayed Product Price Formatting ---------- */
+/* ---------- Price Formatting ---------- */
 const formatDisplayedProductPrice = () => {
   const numericValue = parseFloat(displayedProductPriceInput.value.replace(/[^0-9.]/g, '')) || 0
   internalDisplayedProductPrice.value = numericValue
   displayedProductPriceInput.value = currency(numericValue)
+}
+
+const formatImportPrice = () => {
+  const numericValue = parseFloat(importPriceInput.value.replace(/[^0-9.]/g, '')) || 0
+  form.userPrice = numericValue
+  importPriceInput.value = currency(numericValue)
 }
 
 /* ---------- Emit save ---------- */
@@ -626,7 +653,6 @@ const emitSave = () => {
     userPrice: beforeTariff.value,
     tariffAmount: tariffAmount.value,
     total: total.value,
-    notes: form.notes,
   })
 }
 
