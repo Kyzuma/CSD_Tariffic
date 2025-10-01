@@ -137,8 +137,9 @@ public class TariffController {
     @GetMapping("/{id}")
     public ResponseEntity<TariffDTO> getTariffById(@PathVariable Integer id) {
         Tariff tariff = tariffService.getById(id);
-        if (tariff == null)
+        if (tariff == null) {
             return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(TariffDTO.from(tariff));
     }
 
@@ -146,8 +147,9 @@ public class TariffController {
     @PutMapping("/{id}")
     public ResponseEntity<TariffDTO> updateTariff(@PathVariable Integer id, @RequestBody TariffDTO dto) {
         Tariff updated = tariffService.update(id, fromDTO(dto));
-        if (updated == null)
+        if (updated == null) {
             return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(TariffDTO.from(updated));
     }
 

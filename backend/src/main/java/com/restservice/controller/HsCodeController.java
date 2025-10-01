@@ -48,8 +48,9 @@ public class HsCodeController {
     public ResponseEntity<List<HSCodeDTO>> getHSCodesByCatHead(@PathVariable String hscat,
             @PathVariable String hshead) {
         List<HsCode> codes = hsCodeService.getByHsCatCodeAndHsHeadCode(hscat, hshead);
-        if (codes == null)
+        if (codes == null) {
             return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(codes.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
 }
