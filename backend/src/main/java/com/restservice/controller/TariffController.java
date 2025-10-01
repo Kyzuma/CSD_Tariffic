@@ -51,6 +51,12 @@ public class TariffController {
         }
     }
 
+    public record ErrorResponse(String code, String message) {
+    }
+
+    public record ConflictResponse(String code, String message, TariffDTO oldTariff) {
+    }
+
     // Helper method to convert TariffDTO to Tariff entity
     private Tariff fromDTO(TariffDTO dto) {
         Tariff tariff = new Tariff();
@@ -123,7 +129,7 @@ public class TariffController {
         return ResponseEntity.ok(dtos);
     }
 
-    // Get tariff by ID
+    // Get tariff by ID --> DONE
     @GetMapping("/{id}")
     public ResponseEntity<TariffDTO> getTariffById(@PathVariable Integer id) {
         Tariff tariff = tariffService.getById(id);
