@@ -16,23 +16,29 @@ import jakarta.transaction.Transactional;
 public class TariffService {
     private TariffRepository repo;
 
-    public TariffService(TariffRepository repo){
+    public TariffService(TariffRepository repo) {
         this.repo = repo;
     }
 
-    //Get the list of all Tariffs
+    // create
+    @Transactional
+    public Tariff create(Tariff tariff) {
+        return repo.save(tariff);
+    }
+
+    // Get the list of all Tariffs
     @Transactional
     public List<Tariff> getAll() {
         return repo.findAll();
     }
 
-    //Get by each tariff_id (according to db design)
+    // Get by each tariff_id (according to db design)
     @Transactional
     public Tariff getById(Integer tariff_id) {
         return repo.findById(tariff_id).orElse(null);
     }
 
-    public Tariff update(Integer id, Tariff updatedTariff){
+    public Tariff update(Integer id, Tariff updatedTariff) {
         Tariff existing = repo.findById(id).orElse(null);
         if (existing != null) {
             existing.setRate(updatedTariff.getRate());
@@ -47,7 +53,7 @@ public class TariffService {
         return null;
     }
 
-    //Delete selected tarrif by tarrif_id
+    // Delete selected tarrif by tarrif_id
     public void delete(Integer tarrif_id) {
         repo.deleteById(tarrif_id);
     }
@@ -68,54 +74,7 @@ public class TariffService {
         return repo.findActiveTariffsByHsCodeAndDestination(hsCode, destinationCountryId, LocalDateTime.now());
     }
 
-    @Transactional
-    public Tariff findActiveConflict(String hsCode, String originIso, String destIso) {
-        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(hsCode, originIso, destIso);
-        return existing.stream()
-                .filter(t -> t.getEndDate() == null)
-                .findFirst()
-                .orElse(null);
+    public List<Tariff> findActiveTariffsByHsCode(String hsCode) {
+        return repo.findActiveTariffsByHsCode(hsCode, LocalDateTime.now());
     }
-
-    @Transactional
-    public Tariff create(Tariff tariff) {
-        return doCreateWithRules(tariff, false);
-    }
-
-    @Transactional
-    public Tariff createWithHistory(Tariff newTariff, boolean confirm) {
-        return doCreateWithRules(newTariff, confirm);
-    }
-
-    private Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
-        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(newTariff.getHsCode().getHsCode(),newTariff.getOriginCountry().getIsocode(),newTariff.getDestinationCountry().getIsocode());
-        if (newTariff.getEndDate() != null &&
-            !newTariff.getEndDate().isAfter(newTariff.getStartDate())) {
-            throw new IllegalStateException(
-                "End date must be after start date for the new tariff."
-            );
-        }
-        
-        for (Tariff old : existing) {
-            if (old.getEndDate() == null) {
-                if (confirm) {
-                    old.setEndDate(newTariff.getStartDate());
-                    repo.save(old);
-                } else {
-                    throw new IllegalStateException(
-                        "Conflict detected: active tariff exists. Confirm to close it."
-                    );
-                }
-            } else {
-                if (!newTariff.getStartDate().isAfter(old.getEndDate())) {
-                    throw new IllegalStateException(
-                        "New start date must be after existing tariff period: " +
-                        old.getStartDate() + " - " + old.getEndDate()
-                    );
-                }
-            }
-        }
-        return repo.save(newTariff);
-    }
-
 }

@@ -12,42 +12,43 @@ import org.springframework.web.bind.annotation.RestController;
 import com.restservice.model.HsCode;
 import com.restservice.service.HsCodeService;
 
-
 @RestController
 @RequestMapping("/hscodes")
 public class HsCodeController {
 
-  public record HSCodeDTO(
-      String hscode,
-      String description,
-      String heading,
-      String category
-  ) {
-    public static HSCodeDTO toDTO(HsCode x) {
-      return new HSCodeDTO(x.getHsCode(), x.getDescription(),
-        x.getHsHeading().getDescription(), x.getHsHeading().getHsCategory().getDescription());
+    public record HSCodeDTO(String hscode, String description, String heading, String category) {
+        public static HSCodeDTO toDTO(HsCode x) {
+            return new HSCodeDTO(x.getHsCode(), x.getDescription(), x.getHsHeading().getDescription(),
+                    x.getHsHeading().getHsCategory().getDescription());
+        }
+    };
+
+    private HsCodeService hsCodeService;
+
+    public HsCodeController(HsCodeService hsCodeService) {
+        this.hsCodeService = hsCodeService;
     }
-  };
 
-  private HsCodeService hsCodeService;
-
-  public HsCodeController(HsCodeService hsCodeService) {
-    this.hsCodeService = hsCodeService;
-  }
-
-  @GetMapping
-  public ResponseEntity<List<HSCodeDTO>> getAllHSCodes() {
-    return ResponseEntity.ok(hsCodeService.getAll().stream()
-        .map(HSCodeDTO::toDTO)
-        .collect(Collectors.toList()));
-  }
-
-  @GetMapping("/{hscode}")
-  public ResponseEntity<HSCodeDTO> getCountryById(@PathVariable String hscode) {
-    HsCode hsCodeEntity = hsCodeService.getById(hscode);
-    if (hsCodeEntity == null) {
-      return ResponseEntity.notFound().build();
+    @GetMapping
+    public ResponseEntity<List<HSCodeDTO>> getAllHSCodes() {
+        return ResponseEntity.ok(hsCodeService.getAll().stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
-    return ResponseEntity.ok(HSCodeDTO.toDTO(hsCodeEntity));
-  }
+
+    @GetMapping("/{hscode}")
+    public ResponseEntity<HSCodeDTO> getHSCodeByHSCode(@PathVariable String hscode) {
+        HsCode hsCodeEntity = hsCodeService.getById(hscode);
+        if (hsCodeEntity == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(HSCodeDTO.toDTO(hsCodeEntity));
+    }
+
+    @GetMapping("/{hscat}/{hshead}")
+    public ResponseEntity<List<HSCodeDTO>> getHSCodesByCatHead(@PathVariable String hscat,
+            @PathVariable String hshead) {
+        List<HsCode> codes = hsCodeService.getByHsCatCodeAndHsHeadCode(hscat, hshead);
+        if (codes == null)
+            return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(codes.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
+    }
 }

@@ -10,21 +10,25 @@ import com.restservice.repository.HsCodeRepository;
 @Service
 public class HsCodeService {
 
-  private HsCodeRepository repo;
+    private HsCodeRepository repo;
 
-  public HsCodeService(HsCodeRepository repo) {
-    this.repo = repo;
-  }
+    public HsCodeService(HsCodeRepository repo) {
+        this.repo = repo;
+    }
 
-  public HsCode create(HsCode hsCode) {
-    return repo.save(hsCode);
-  }
+    public HsCode create(HsCode hsCode) {
+        return repo.save(hsCode);
+    }
 
-  public List<HsCode> getAll() {
-    return repo.findAll();
-  }
+    public List<HsCode> getAll() {
+        return repo.findAll();
+    }
 
-  public HsCode getById(String hscode) {
-    return repo.findById(hscode).orElse(null);
-  }
+    public HsCode getById(String hscode) {
+        return repo.findById(hscode).orElse(null);
+    }
+
+    public List<HsCode> getByHsCatCodeAndHsHeadCode(String hsCatCode, String hsHeadCode) {
+        return repo.findByHsCatCodeAndHsHeadCode(hsCatCode, hsHeadCode);
+    }
 }

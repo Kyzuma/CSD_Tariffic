@@ -11,13 +11,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "hs_code", uniqueConstraints = {
-    @UniqueConstraint(columnNames = { "hs_cat_code", "hs_head_code", "hs_sub_code" })
-})
+        @UniqueConstraint(columnNames = {"hs_cat_code", "hs_head_code", "hs_sub_code"})})
 @Data
 @NoArgsConstructor
 public class HsCode {
@@ -33,10 +33,8 @@ public class HsCode {
     private String description;
 
     @ManyToOne
-    @JoinColumns({
-        @JoinColumn(name = "hs_cat_code", referencedColumnName = "hs_cat_code"),
-        @JoinColumn(name = "hs_head_code", referencedColumnName = "hs_head_code")
-    })
+    @JoinColumns({@JoinColumn(name = "hs_cat_code", referencedColumnName = "hs_cat_code"),
+            @JoinColumn(name = "hs_head_code", referencedColumnName = "hs_head_code")})
     private HsHeading hsHeading;
 
     @OneToMany(mappedBy = "hsCode")

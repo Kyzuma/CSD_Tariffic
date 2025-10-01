@@ -12,3 +12,33 @@ GET {{baseUrl}}/hscodes HTTP/1.1
 ### Get HsCode by HS code
 
 GET {{baseUrl}}/hscodes/020110 HTTP/1.1
+
+
+### Get HsCode by Cat code and Heading code
+
+GET {{baseUrl}}/hscodes/02/01 HTTP/1.1
+
+
+### Get all Categories
+
+GET {{baseUrl}}/hscategories HTTP/1.1
+
+
+### Get Category by cat code
+
+GET {{baseUrl}}/hscategories/05 HTTP/1.1
+
+
+### Get all HsHeadings
+
+GET {{baseUrl}}/hsheadings HTTP/1.1
+
+
+### Get HsHeadings by cat code
+
+GET {{baseUrl}}/hsheadings/01 HTTP/1.1
+
+
+### Get HsHeadings by cat code and heading code
+
+GET {{baseUrl}}/hsheadings/01/03 HTTP/1.1

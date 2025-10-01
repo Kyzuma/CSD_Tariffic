@@ -48,3 +48,8 @@ GET {{baseUrl}}/tariffs/active HTTP/1.1
 ### Get active tariffs by HS code and destination country
 
 GET {{baseUrl}}/tariffs/active/hs/010190/dest/24 HTTP/1.1
+
+
+### Get active tariffs by HS code
+
+GET {{baseUrl}}/tariffs/active/hs/010190 HTTP/1.1

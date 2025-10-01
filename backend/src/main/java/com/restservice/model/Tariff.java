@@ -73,7 +73,7 @@ public class Tariff {
         return originCountry;
     }
 
-    public Country getDestinationCountry(){
+    public Country getDestinationCountry() {
         return destinationCountry;
     }
 
