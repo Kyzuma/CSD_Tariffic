@@ -57,6 +57,7 @@ public class TariffController {
     public record ConflictResponse(String code, String message, TariffDTO oldTariff) {
     }
 
+
     // Helper method to convert TariffDTO to Tariff entity
     private Tariff fromDTO(TariffDTO dto) {
         Tariff tariff = new Tariff();
@@ -120,6 +121,9 @@ public class TariffController {
         } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_DATA", e.getMessage()));
         }
+    public ResponseEntity<TariffDTO> createTariff(@RequestBody TariffDTO dto) {
+        Tariff created = tariffService.create(fromDTO(dto));
+        return ResponseEntity.ok(TariffDTO.from(created));
     }
 
     // Get all tariffs
