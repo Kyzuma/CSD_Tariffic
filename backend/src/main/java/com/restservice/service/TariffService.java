@@ -20,12 +20,6 @@ public class TariffService {
         this.repo = repo;
     }
 
-    // create
-    @Transactional
-    public Tariff create(Tariff tariff) {
-        return repo.save(tariff);
-    }
-
     // Get the list of all Tariffs
     @Transactional
     public List<Tariff> getAll() {
