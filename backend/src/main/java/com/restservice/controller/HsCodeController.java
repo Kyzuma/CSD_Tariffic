@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restservice.model.HsCode;
@@ -51,5 +52,16 @@ public class HsCodeController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(codes.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
+    }
+
+    // Autocomplete endpoint
+    @GetMapping("/search")
+    public ResponseEntity<List<HSCodeDTO>> searchHSCodes(@RequestParam String query,
+            @RequestParam(defaultValue = "10") int limit) {
+
+        // Delegate to service to fetch top matches
+        List<HsCode> matched = hsCodeService.searchTopMatches(query, limit);
+
+        return ResponseEntity.ok(matched.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
 }
