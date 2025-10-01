@@ -244,7 +244,7 @@
             </div>
             <div class="mt-2 flex items-center justify-between">
               <span class="text-sm text-slate-600">Import Price</span>
-              <span class="font-semibold">{{ currency(beforeTariff) }}</span>
+              <span class="font-semibold">{{ currency(importPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
               <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}%</span>
@@ -614,15 +614,16 @@ const productPrice = computed(() => {
   return Number(internalDisplayedProductPrice.value || 0);
 })
 
-const beforeTariff = computed(() => {
-  // If importPriceInput has a value, parse it; otherwise use form.userPrice
-  if (importPriceInput.value) {
-    return parseFloat(importPriceInput.value.replace(/[^0-9.]/g, '')) || 0;
-  }
-  return Number(form.userPrice || 0);
+const importPrice = computed(() => {
+  return parseFloat(importPriceInput?.value?.replace(/[^0-9.]/g, '')) || 0;
 })
-const tariffAmount = computed(() => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2))
-const total = computed(() => +(productPrice.value + beforeTariff.value + tariffAmount.value).toFixed(2))
+
+const beforeTariff = computed(() => {
+  // Sum of product price and import price
+  return importPrice.value + productPrice.value;
+})
+const tariffAmount = computed(() => +(beforeTariff.value * displayRate.value).toFixed(2))
+const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(2))
 
 /* ---------- Utils ---------- */
 const currency = (n) =>
