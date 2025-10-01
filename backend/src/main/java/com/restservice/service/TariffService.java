@@ -20,23 +20,6 @@ public class TariffService {
         this.repo = repo;
     }
 
-    //create
-    @Transactional
-    public Tariff create(Tariff tariff){
-        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(
-            tariff.getHsCode().getHsCode(),
-            tariff.getOriginCountry().getIsocode(),
-            tariff.getDestinationCountry().getIsocode()
-        );
-
-        if (!existing.isEmpty()) {
-            throw new IllegalStateException(
-                "Tariff already exists for this HS Code, origin, and destination"
-            );
-        }
-        return repo.save(tariff);
-    }
-
     //Get the list of all Tariffs
     @Transactional
     public List<Tariff> getAll() {
@@ -95,18 +78,42 @@ public class TariffService {
     }
 
     @Transactional
-    public Tariff createWithHistory(Tariff newTariff, boolean confirm) {
-        Tariff existingActive = findActiveConflict(
-            newTariff.getHsCode().getHsCode(),
-            newTariff.getOriginCountry().getIsocode(),
-            newTariff.getDestinationCountry().getIsocode()
-        );
+    public Tariff create(Tariff tariff) {
+        return doCreateWithRules(tariff, false);
+    }
 
-        if (existingActive != null && confirm) {
-            existingActive.setEndDate(newTariff.getStartDate());
-            repo.save(existingActive);
-        } else if (existingActive != null && !confirm) {
-            throw new IllegalStateException("Conflict detected but confirm flag not set");
+    @Transactional
+    public Tariff createWithHistory(Tariff newTariff, boolean confirm) {
+        return doCreateWithRules(newTariff, confirm);
+    }
+
+    private Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
+        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(newTariff.getHsCode().getHsCode(),newTariff.getOriginCountry().getIsocode(),newTariff.getDestinationCountry().getIsocode());
+        if (newTariff.getEndDate() != null &&
+            !newTariff.getEndDate().isAfter(newTariff.getStartDate())) {
+            throw new IllegalStateException(
+                "End date must be after start date for the new tariff."
+            );
+        }
+        
+        for (Tariff old : existing) {
+            if (old.getEndDate() == null) {
+                if (confirm) {
+                    old.setEndDate(newTariff.getStartDate());
+                    repo.save(old);
+                } else {
+                    throw new IllegalStateException(
+                        "Conflict detected: active tariff exists. Confirm to close it."
+                    );
+                }
+            } else {
+                if (!newTariff.getStartDate().isAfter(old.getEndDate())) {
+                    throw new IllegalStateException(
+                        "New start date must be after existing tariff period: " +
+                        old.getStartDate() + " - " + old.getEndDate()
+                    );
+                }
+            }
         }
         return repo.save(newTariff);
     }

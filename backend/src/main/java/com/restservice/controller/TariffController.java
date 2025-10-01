@@ -100,22 +100,34 @@ public class TariffController {
         );
 
         if (existingActive != null && !confirm) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(
-                new ConflictResponse(
-                    "CONFLICT_TARIFF",
-                    "An active tariff exists. It will end on " + newTariff.getStartDate(),
-                    TariffDTO.from(existingActive)
-                )
-            );
+            if (newTariff.getStartDate().isBefore(existingActive.getStartDate())) {
+                return ResponseEntity.badRequest().body(
+                    new ErrorResponse("INVALID_DATA",
+                        "New start date cannot be earlier than existing tariff start date: "
+                        + existingActive.getStartDate())
+                );
+            }
+
+        String message;
+        if (existingActive.getEndDate() == null) {
+            message = "An active tariff exists. Do you want to update it?";
+        } else {
+            message = "An active tariff exists. It will end on " +
+                        existingActive.getEndDate() + ". Do you want to update it?";
+        }
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+            new ConflictResponse("CONFLICT_TARIFF",message,TariffDTO.from(existingActive)));
         }
         Tariff created = tariffService.createWithHistory(newTariff, confirm);
         return ResponseEntity.status(HttpStatus.CREATED).body(TariffDTO.from(created));
 
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest()
                 .body(new ErrorResponse("INVALID_DATA", e.getMessage()));
         }
     }
+
 
     // Get all tariffs
     @GetMapping
