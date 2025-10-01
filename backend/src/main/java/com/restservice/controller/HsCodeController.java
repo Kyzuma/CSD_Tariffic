@@ -36,6 +36,7 @@ public class HsCodeController {
 
     @GetMapping("/{hscode}")
     public ResponseEntity<HSCodeDTO> getHSCodeByHSCode(@PathVariable String hscode) {
+    public ResponseEntity<HSCodeDTO> getCountryById(@PathVariable String hscode) {
         HsCode hsCodeEntity = hsCodeService.getById(hscode);
         if (hsCodeEntity == null) {
             return ResponseEntity.notFound().build();
