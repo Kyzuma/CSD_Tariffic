@@ -366,7 +366,10 @@ function validate() {
 const loading = ref(false)
 async function loadHsCode() {
   try {
-    const { data } = await http.get('/hscodes')
+    // const { data } = await http.get('/hscodes')
+    const { data } = await http.get('/hscodes/chapter/85')
+
+    // http://localhost:8080/hscodes
     hsCodes.value = Array.isArray(data) ? data : [data]
   } catch {
     // Fallback (fast)

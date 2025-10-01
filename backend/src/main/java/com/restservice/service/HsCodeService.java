@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.restservice.controller.HsCodeController.HSCodeDTO;
 import com.restservice.model.HsCode;
 import com.restservice.repository.HsCodeRepository;
 
@@ -31,4 +32,11 @@ public class HsCodeService {
     public List<HsCode> getByHsCatCodeAndHsHeadCode(String hsCatCode, String hsHeadCode) {
         return repo.findByHsCatCodeAndHsHeadCode(hsCatCode, hsHeadCode);
     }
+    public List<HSCodeDTO> getChapter85() {
+    return repo.findByHsCatCode("85")
+               .stream()
+               .map(HSCodeDTO::toDTO)
+               .toList();
+}
+
 }
