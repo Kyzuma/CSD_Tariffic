@@ -1,0 +1,7 @@
+Flask
+Flask-CORS
+python-dotenv
+langchain
+langchain-google-genai
+pinecone
+flasgger

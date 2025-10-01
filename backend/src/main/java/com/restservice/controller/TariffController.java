@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -50,6 +51,12 @@ public class TariffController {
         }
     }
 
+    public record ErrorResponse(String code, String message) {
+    }
+
+    public record ConflictResponse(String code, String message, TariffDTO oldTariff) {
+    }
+
     // Helper method to convert TariffDTO to Tariff entity
     private Tariff fromDTO(TariffDTO dto) {
         Tariff tariff = new Tariff();
@@ -81,6 +88,40 @@ public class TariffController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<?> createTariff(@RequestBody TariffDTO dto,
+            @RequestParam(defaultValue = "false") boolean confirm) {
+        try {
+            Tariff newTariff = fromDTO(dto);
+            Tariff existingActive = tariffService.findActiveConflict(newTariff.getHsCode().getHsCode(),
+                    newTariff.getOriginCountry().getIsocode(), newTariff.getDestinationCountry().getIsocode());
+
+            if (existingActive != null && !confirm) {
+                if (newTariff.getStartDate().isBefore(existingActive.getStartDate())) {
+                    return ResponseEntity.badRequest()
+                            .body(new ErrorResponse("INVALID_DATA",
+                                    "New start date cannot be earlier than existing tariff start date: "
+                                            + existingActive.getStartDate()));
+                }
+
+                String message;
+                if (existingActive.getEndDate() == null) {
+                    message = "An active tariff exists. Do you want to update it?";
+                } else {
+                    message = "An active tariff exists. It will end on " + existingActive.getEndDate()
+                            + ". Do you want to update it?";
+                }
+
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(new ConflictResponse("CONFLICT_TARIFF", message, TariffDTO.from(existingActive)));
+            }
+            Tariff created = tariffService.createWithHistory(newTariff, confirm);
+            return ResponseEntity.status(HttpStatus.CREATED).body(TariffDTO.from(created));
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_DATA", e.getMessage()));
+        }
+    }
+
     public ResponseEntity<TariffDTO> createTariff(@RequestBody TariffDTO dto) {
         Tariff created = tariffService.create(fromDTO(dto));
         return ResponseEntity.ok(TariffDTO.from(created));
@@ -97,8 +138,9 @@ public class TariffController {
     @GetMapping("/{id}")
     public ResponseEntity<TariffDTO> getTariffById(@PathVariable Integer id) {
         Tariff tariff = tariffService.getById(id);
-        if (tariff == null)
+        if (tariff == null) {
             return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(TariffDTO.from(tariff));
     }
 
@@ -106,8 +148,9 @@ public class TariffController {
     @PutMapping("/{id}")
     public ResponseEntity<TariffDTO> updateTariff(@PathVariable Integer id, @RequestBody TariffDTO dto) {
         Tariff updated = tariffService.update(id, fromDTO(dto));
-        if (updated == null)
+        if (updated == null) {
             return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(TariffDTO.from(updated));
     }
 
@@ -140,6 +183,14 @@ public class TariffController {
             @PathVariable Long destinationCountryId) {
         List<TariffDTO> dtos = tariffService.findActiveTariffsByHsCodeAndDestination(hsCode, destinationCountryId)
                 .stream().map(TariffDTO::from).collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
+    }
+
+    // Get active tariffs by HS code
+    @GetMapping("/active/hs/{hsCode}")
+    public ResponseEntity<List<TariffDTO>> getActiveTariffsByHsCodeAndDestination(@PathVariable String hsCode) {
+        List<TariffDTO> dtos = tariffService.findActiveTariffsByHsCode(hsCode).stream().map(TariffDTO::from)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
 }

@@ -9,13 +9,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.List;
-import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "hs_heading")
 @IdClass(HsHeadingId.class)
-@Data
 @NoArgsConstructor
 public class HsHeading {
 
@@ -36,6 +34,47 @@ public class HsHeading {
 
     @OneToMany(mappedBy = "hsHeading")
     private List<HsCode> hsCodes;
+
+    // Getter and Setter methods
+    public String getHsCatCode() {
+        return hsCatCode;
+    }
+
+    public void setHsCatCode(String hsCatCode) {
+        this.hsCatCode = hsCatCode;
+    }
+
+    public String getHsHeadCode() {
+        return hsHeadCode;
+    }
+
+    public void setHsHeadCode(String hsHeadCode) {
+        this.hsHeadCode = hsHeadCode;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public HsCategory getHsCategory() {
+        return hsCategory;
+    }
+
+    public void setHsCategory(HsCategory hsCategory) {
+        this.hsCategory = hsCategory;
+    }
+
+    public List<HsCode> getHsCodes() {
+        return hsCodes;
+    }
+
+    public void setHsCodes(List<HsCode> hsCodes) {
+        this.hsCodes = hsCodes;
+    }
 
     @Override
     public String toString() {

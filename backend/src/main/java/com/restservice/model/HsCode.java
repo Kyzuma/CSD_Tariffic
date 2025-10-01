@@ -11,7 +11,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -46,8 +45,44 @@ public class HsCode {
         return "HsCode{hsCode='" + hsCode + "'}";
     }
 
+    // Getter and Setter methods
     public String getHsCode() {
         return hsCode;
     }
 
+    public void setHsCode(String hsCode) {
+        this.hsCode = hsCode;
+    }
+
+    public String getHsSubCode() {
+        return hsSubCode;
+    }
+
+    public void setHsSubCode(String hsSubCode) {
+        this.hsSubCode = hsSubCode;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public HsHeading getHsHeading() {
+        return hsHeading;
+    }
+
+    public void setHsHeading(HsHeading hsHeading) {
+        this.hsHeading = hsHeading;
+    }
+
+    public List<Tariff> getTariffs() {
+        return tariffs;
+    }
+
+    public void setTariffs(List<Tariff> tariffs) {
+        this.tariffs = tariffs;
+    }
 }

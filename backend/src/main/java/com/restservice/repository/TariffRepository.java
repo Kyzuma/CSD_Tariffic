@@ -54,4 +54,17 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
             + "AND t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
     List<Tariff> findActiveTariffsByHsCodeAndDestination(@Param("hsCode") String hsCode,
             @Param("destinationCountryId") Long destinationCountryId, @Param("currentDate") LocalDateTime currentDate);
+
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE t.hsCode.hsCode = :hsCode "
+            + "AND t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
+    List<Tariff> findActiveTariffsByHsCode(@Param("hsCode") String hsCode,
+            @Param("currentDate") LocalDateTime currentDate);
+
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "JOIN FETCH t.originCountry " + "WHERE t.hsCode.hsCode = :hsCode "
+            + "AND t.originCountry.isocode = :originIso " + "AND t.destinationCountry.isocode = :destinationIso")
+    List<Tariff> findByHsCodeAndOriginIsoAndDestinationIso(@Param("hsCode") String hsCode,
+            @Param("originIso") String originIso, @Param("destinationIso") String destinationIso);
 }
