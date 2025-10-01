@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from flasgger import Swagger
 from hscodeRAG import hscodeRAG
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pinecone import Pinecone
@@ -14,6 +15,32 @@ app = Flask(__name__)
 # Enable CORS for all routes
 CORS(app)
 
+# Initialize Swagger
+swagger = Swagger(app, template={
+    "swagger": "2.0",
+    "info": {
+        "title": "HS Code RAG API",
+        "description": "API for HS Code prediction using Retrieval-Augmented Generation (RAG) with Google Gemini and Pinecone",
+        "version": "1.0.0",
+        "contact": {
+            "name": "API Support",
+            "email": "support@example.com"
+        }
+    },
+    "basePath": "/",
+    "schemes": ["http", "https"],
+    "tags": [
+        {
+            "name": "Health Check",
+            "description": "API health and status endpoints"
+        },
+        {
+            "name": "HS Code Prediction",
+            "description": "HS Code prediction using RAG"
+        }
+    ]
+})
+
 # Use Google Gemini instead of HuggingFace
 # You'll need to set GOOGLE_API_KEY in your .env file
 llm = ChatGoogleGenerativeAI(
@@ -27,16 +54,117 @@ pc = Pinecone(api_key=os.environ.get("PINECONE_API_KEY"))
 index = pc.Index("hs-code-index")
 
 # Routes
-@app.route('/')
+@app.route('/health')
 def home():
-    """Home page route"""
+    """
+    Health Check Endpoint
+    This endpoint checks if the API is running and healthy.
+    ---
+    tags:
+      - Health Check
+    responses:
+      200:
+        description: API is running successfully
+        schema:
+          type: object
+          properties:
+            message:
+              type: string
+              example: "WORKING!"
+        examples:
+          application/json:
+            message: "WORKING!"
+    """
     return jsonify({
         "message": "WORKING!",
     })
 
 @app.route('/predict', methods=['POST'])
 def health_check():
-    """RAG Endpoint"""
+    """
+    Predict HS Code using RAG
+    This endpoint uses Retrieval-Augmented Generation to predict the appropriate HS Code based on a product description.
+    ---
+    tags:
+      - HS Code Prediction
+    consumes:
+      - application/json
+    produces:
+      - application/json
+    parameters:
+      - in: body
+        name: body
+        description: Product description to predict HS Code
+        required: true
+        schema:
+          type: object
+          required:
+            - request
+          properties:
+            request:
+              type: string
+              description: Product description or query
+              example: "Laptop computers with 16GB RAM and 512GB SSD"
+    responses:
+      200:
+        description: Successful prediction
+        schema:
+          type: object
+          properties:
+            status:
+              type: string
+              description: Status of the request
+              example: "success"
+            query:
+              type: string
+              description: The original query sent by the user
+              example: "Laptop computers with 16GB RAM and 512GB SSD"
+            hscode:
+              type: string
+              description: The predicted HS Code
+              example: "8471.30"
+        examples:
+          application/json:
+            status: "success"
+            query: "Laptop computers with 16GB RAM and 512GB SSD"
+            hscode: "8471.30"
+      400:
+        description: Bad request - missing or invalid input
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              description: Error message
+              example: "Missing 'request' field in body"
+        examples:
+          application/json:
+            error: "Missing 'request' field in body"
+      500:
+        description: Internal server error
+        schema:
+          type: object
+          properties:
+            error:
+              type: string
+              description: Error type
+              example: "Internal server error"
+            query:
+              type: string
+              description: The original query
+            hscode:
+              type: string
+              description: Empty HS code (error case)
+            message:
+              type: string
+              description: Detailed error message
+        examples:
+          application/json:
+            error: "Internal server error"
+            query: "Sample query"
+            hscode: ""
+            message: "Detailed error description"
+    """
     
     try:
         # Get the body of the request
@@ -69,6 +197,7 @@ def health_check():
             "hscode": "",
             "message": str(e)
         }), 500
+    
 
 if __name__ == '__main__':
     # Run the app
