@@ -29,7 +29,7 @@
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <!-- Rate -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Rate (%)</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Rate</label>
               <input
                 v-model.number="form.rate"
                 type="number"
@@ -232,7 +232,7 @@
               {{ form.hsCode?.hscode ? `HS ${form.hsCode.hscode}` : 'No HS code selected' }}
             </div>
             <div class="mt-2 text-slate-600">
-              Rate: <span class="font-medium">{{ form.rate ?? '—' }}%</span>
+              Rate: <span class="font-medium">{{ form.rate ?? '—' }}</span>
             </div>
             <div class="text-slate-600">
               Origin: <span class="font-medium">{{ form.originCountry?.name || '—' }}</span>
@@ -272,7 +272,7 @@
 
         <div class="rounded-2xl border border-slate-200 p-4 text-sm space-y-1">
           <div><strong>HS Code:</strong> {{ conflictOldTariff.hsCode?.hscode }}</div>
-          <div><strong>Rate:</strong> {{ conflictOldTariff.rate }}%</div>
+          <div><strong>Rate:</strong> {{ conflictOldTariff.rate }}</div>
           <div><strong>Origin:</strong> {{ conflictOldTariff.originCountry?.name }} ({{ conflictOldTariff.originCountry?.isocode || '—' }})</div>
           <div><strong>Destination:</strong> {{ conflictOldTariff.destinationCountry?.name }} ({{ conflictOldTariff.destinationCountry?.isocode }})</div>
           <div><strong>Start:</strong> {{ prettyDate(conflictOldTariff.startDate) || '—' }}</div>
