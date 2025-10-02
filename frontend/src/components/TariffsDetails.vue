@@ -73,10 +73,11 @@
               <input
                 type="text"
                 v-model="hsQuery"
-                :disabled="loading || !isCreate"
+                :disabled="loading || !isCreate || searchLoading"
                 class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
                 :class="fieldClass('hsCode')"
-                placeholder="Search HS Code..."
+                placeholder="Search HS Code (type at least 2 characters)..."
+                @input="onHsQueryChange"
                 @focus="hsOpen = true"
                 @keydown.down.prevent="moveHs(1)"
                 @keydown.up.prevent="moveHs(-1)"
@@ -84,24 +85,40 @@
                 @keydown.esc="hsOpen = false"
               />
               <!-- Results -->
-              <ul
-                v-if="hsOpen && hsQuery && filteredHsCodes.length"
+              <div
+                v-if="hsOpen && hsQuery && hsQuery.trim().length >= 2"
                 class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
                 @mousedown.prevent
               >
-                <li
-                  v-for="(h, i) in filteredHsCodes"
-                  :key="h.hscode"
-                  @click="selectHs(h)"
-                  class="px-3 py-2 text-sm hover:bg-slate-100 cursor-pointer"
-                  :class="i === activeHsIndex ? 'bg-slate-50' : ''"
-                >
-                  <div class="font-medium">{{ h.hscode }}</div>
-                  <div class="text-xs text-slate-600">
-                    {{ h.description }} <span class="text-slate-400">({{ h.category }})</span>
-                  </div>
-                </li>
-              </ul>
+                <!-- Loading state -->
+                <div v-if="searchLoading" class="px-3 py-2 text-sm text-slate-500 text-center">
+                  Searching...
+                </div>
+                
+                <!-- No results -->
+                <div v-else-if="!filteredHsCodes.length" class="px-3 py-2 text-sm text-slate-500 text-center">
+                  No HS codes found for "{{ hsQuery }}"
+                </div>
+                
+                <!-- Results list -->
+                <ul v-else>
+                  <li
+                    v-for="(h, i) in filteredHsCodes"
+                    :key="h.hscode"
+                    @click="selectHs(h)"
+                    class="px-3 py-2 text-sm hover:bg-slate-100 cursor-pointer border-b border-slate-100 last:border-b-0"
+                    :class="i === activeHsIndex ? 'bg-slate-50' : ''"
+                  >
+                    <div class="font-medium text-slate-900">{{ h.hscode }}</div>
+                    <div class="text-xs text-slate-600 mt-1">
+                      {{ h.description }}
+                    </div>
+                    <div class="text-xs text-slate-400 mt-1">
+                      {{ h.heading }} • {{ h.category }}
+                    </div>
+                  </li>
+                </ul>
+              </div>
               <p v-if="errors.hsCode" class="mt-1 text-xs text-warning">{{ errors.hsCode }}</p>
               <!-- Chosen pill -->
               <div v-if="form.hsCode" class="mt-2 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-800">
@@ -334,9 +351,8 @@ const activeOriginIndex = ref(-1)
 const activeDestIndex = ref(-1)
 
 const filteredHsCodes = computed(() => {
-  const q = hsQuery.value.trim().toLowerCase()
-  if (!q) return []
-  return hsCodes.value.filter(h => (`${h.hscode} ${h.description} ${h.category}`).toLowerCase().includes(q))
+  // Return search results directly since they're already filtered by the backend
+  return hsCodes.value
 })
 const filteredOrigins = computed(() => {
   const q = originQuery.value.trim().toLowerCase()
@@ -364,23 +380,39 @@ function validate() {
 
 /** Loaders */
 const loading = ref(false)
-async function loadHsCode() {
-  try {
-    // const { data } = await http.get('/hscodes')
-    const { data } = await http.get('/hscodes/chapter/85')
+const searchLoading = ref(false)
 
-    // http://localhost:8080/hscodes
-    hsCodes.value = Array.isArray(data) ? data : [data]
-  } catch {
-    // Fallback (fast)
-    hsCodes.value = [
-      { hscode: '010121', description: 'Live horses, pure-bred breeding animals', heading: 'Live horses, asses, mules and hinnies', category: 'Live animals' },
-      { hscode: '010190', description: 'Other', heading: 'Live horses, asses, mules and hinnies', category: 'Live animals' },
-      { hscode: '020130', description: 'Bovine cuts, boneless, fresh/chilled', heading: 'Meat of bovine animals', category: 'Meat' },
-      { hscode: '22030011', description: 'Beer made from malt, ale', heading: 'Beer made from malt', category: 'Beverages' },
-    ]
-    showMessage && showMessage('warning', 'Failed to load HS Codes, using fallback.')
+async function searchHsCodes(query) {
+  if (!query || query.trim().length < 2) {
+    hsCodes.value = []
+    return
   }
+  
+  searchLoading.value = true
+  try {
+    const { data } = await http.get('/hscodes/search', {
+      params: {
+        query: query.trim(),
+        limit: 10  // Get top 10 matches for dropdown
+      }
+    })
+    hsCodes.value = Array.isArray(data) ? data : []
+  } catch (err) {
+    console.error('Search failed:', err)
+    hsCodes.value = []
+    // Don't show error message for search failures, just return empty results
+  } finally {
+    searchLoading.value = false
+  }
+}
+
+// Debounce function to avoid too many API calls
+let searchTimeout = null
+function debouncedSearch(query) {
+  if (searchTimeout) clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(() => {
+    searchHsCodes(query)
+  }, 300) // Wait 300ms after user stops typing
 }
 
 async function loadCountries() {
@@ -542,20 +574,36 @@ function prettyDate(iso) {
 function goBack() { safeBack('/Tariffs') }
 
 /** HS search handlers */
+function onHsQueryChange() {
+  if (hsQuery.value.trim().length >= 2) {
+    hsOpen.value = true
+    activeHsIndex.value = -1
+    debouncedSearch(hsQuery.value)
+  } else {
+    hsOpen.value = false
+    hsCodes.value = []
+  }
+}
+
 function selectHs(h) {
   form.hsCode = h
   hsQuery.value = `${h.hscode} — ${h.description}`
   hsOpen.value = false
+  hsCodes.value = [] // Clear search results after selection
 }
+
 function clearHs() {
   form.hsCode = null
   hsQuery.value = ''
   hsOpen.value = false
+  hsCodes.value = []
 }
+
 function moveHs(step) {
   if (!filteredHsCodes.value.length) return
   activeHsIndex.value = (activeHsIndex.value + step + filteredHsCodes.value.length) % filteredHsCodes.value.length
 }
+
 function chooseHs(i) {
   if (i < 0 || i >= filteredHsCodes.value.length) return
   selectHs(filteredHsCodes.value[i])
@@ -604,8 +652,8 @@ function chooseDest(i) {
 /** Mount */
 onMounted(async () => {
   await loadCountries()
-  await loadHsCode()
   await loadTariff()
+  // Note: HS codes are now loaded via search on user input
   // Editing: HS input remains disabled via `!isCreate`
 })
 </script>
