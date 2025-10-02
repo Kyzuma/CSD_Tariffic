@@ -215,7 +215,7 @@
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
               <input
-                :value="displayRate + ' %'"
+                :value="displayRate"
                 disabled
                 class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
               />
@@ -247,7 +247,7 @@
               <span class="font-semibold">{{ currency(importPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}%</span>
+              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}</span>
               <span class="font-semibold">{{ currency(tariffAmount) }}</span>
             </div>
             <div class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between">
