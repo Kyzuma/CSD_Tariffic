@@ -4,8 +4,27 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
-        <p class="text-slate-500 italic">Compute payable tariff using HS code and route.</p>
+        <p class="text-slate-500">Compute payable tariff using HS code and route.</p>
       </div>
+      <button
+        @click="downloadExcel"
+        class="group flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-700 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
+      >
+        <svg 
+          class="w-4 h-4 transition-transform group-hover:scale-110" 
+          fill="none" 
+          stroke="currentColor" 
+          viewBox="0 0 24 24"
+        >
+          <path 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            stroke-width="2" 
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+        <span>Download Excel</span>
+      </button>
     </div>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-[0.7fr_1.6fr_0.7fr]">
@@ -740,15 +759,12 @@ onMounted(async () => {
 });
 
 // Globe rendering function
-// Globe rendering function
-// Globe rendering function
-// Globe rendering function
 const renderGlobe = () => {
   if (!globeSvg.value || !worldData.value) return;
 
   const width = 400;
   const height = 400;
-  const sensitivity = 10;
+  const sensitivity = 5;
 
   const svg = d3.select(globeSvg.value);
   svg.selectAll('*').remove();
@@ -963,5 +979,134 @@ const renderGlobe = () => {
 watch([() => form.from, () => form.to], () => {
   renderGlobe();
 });
+
+/* ---------- Download Excel Function ---------- */
+
+const XLSX = window.XLSX;
+const downloadExcel = () => {
+  // Create workbook
+  const wb = XLSX.utils.book_new();
+  
+  // Prepare data as array of arrays for better control
+  const data = [
+    ['TARIFF CALCULATION REPORT'],
+    ['Generated:', new Date().toLocaleString()],
+    [],
+    ['HS CODE INFORMATION'],
+    ['Chapter:', form.chapter],
+    ['Heading:', form.heading],
+    ['Subheading:', form.subheading],
+    [],
+    ['TRADE ROUTE'],
+    ['Origin:', form.from],
+    ['Destination:', form.to],
+    [],
+    ['PRICING DETAILS'],
+    ['Product Price:', productPrice.value],
+    ['Import Price:', importPrice.value],
+    ['Subtotal (Before Tariff):', beforeTariff.value],
+    [],
+    ['TARIFF CALCULATION'],
+    ['Tariff Rate:', `${displayRate.value}%`],
+  ];
+
+  // Add tariff description if available
+  if (selectedTariff.value?.description) {
+    data.push(['Tariff Description:', selectedTariff.value.description]);
+  }
+
+  data.push(
+    ['Tariff Amount:', tariffAmount.value],
+    [],
+    ['FINAL TOTAL:', total.value]
+  );
+
+  // Create worksheet
+  const ws = XLSX.utils.aoa_to_sheet(data);
+
+  // Set column widths
+  ws['!cols'] = [
+    { wch: 30 },
+    { wch: 50 }
+  ];
+
+  // Apply styling to cells
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  
+  for (let R = range.s.r; R <= range.e.r; ++R) {
+    for (let C = range.s.c; C <= range.e.c; ++C) {
+      const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+      if (!ws[cellAddress]) continue;
+
+      // Initialize cell style
+      if (!ws[cellAddress].s) ws[cellAddress].s = {};
+
+      // Style for main title (row 0)
+      if (R === 0 && C === 0) {
+        ws[cellAddress].s = {
+          font: { bold: true, sz: 16, color: { rgb: "1E293B" } },
+          fill: { fgColor: { rgb: "E2E8F0" } },
+          alignment: { horizontal: "center", vertical: "center" }
+        };
+      }
+
+      // Style for section headers (all caps text in column A)
+      if (C === 0 && ws[cellAddress].v && typeof ws[cellAddress].v === 'string') {
+        const text = ws[cellAddress].v;
+        if (text === text.toUpperCase() && text.length > 5 && R !== 0) {
+          ws[cellAddress].s = {
+            font: { bold: true, sz: 12, color: { rgb: "1E293B" } },
+            fill: { fgColor: { rgb: "F1F5F9" } },
+            alignment: { horizontal: "left", vertical: "center" }
+          };
+        }
+      }
+
+      // Style for labels (column A, not headers)
+      if (C === 0 && ws[cellAddress].v && R > 0) {
+        if (!ws[cellAddress].s.font) {
+          ws[cellAddress].s.font = { bold: true, sz: 11 };
+        }
+      }
+
+      // Style for FINAL TOTAL row
+      if (ws[cellAddress].v === 'FINAL TOTAL:') {
+        ws[cellAddress].s = {
+          font: { bold: true, sz: 14, color: { rgb: "FFFFFF" } },
+          fill: { fgColor: { rgb: "0F172A" } },
+          alignment: { horizontal: "left", vertical: "center" }
+        };
+      }
+      
+      // Style for final total value
+      if (R === range.e.r && C === 1) {
+        ws[cellAddress].s = {
+          font: { bold: true, sz: 14, color: { rgb: "FFFFFF" } },
+          fill: { fgColor: { rgb: "0F172A" } },
+          alignment: { horizontal: "right", vertical: "center" },
+          numFmt: '$#,##0.00'
+        };
+      }
+
+      // Format currency values
+      if (C === 1 && typeof ws[cellAddress].v === 'number') {
+        ws[cellAddress].s.numFmt = '$#,##0.00';
+      }
+    }
+  }
+
+  // Merge cells for title
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
+
+  // Add worksheet to workbook
+  XLSX.utils.book_append_sheet(wb, ws, 'Tariff Calculation');
+
+  // Generate filename with timestamp
+  const timestamp = new Date().toISOString().split('T')[0];
+  const filename = `Tariff_Calculation_${timestamp}.xlsx`;
+
+  // Download file
+  XLSX.writeFile(wb, filename, { cellStyles: true });
+};
 
 </script>
