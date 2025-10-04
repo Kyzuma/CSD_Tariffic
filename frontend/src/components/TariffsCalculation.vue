@@ -186,38 +186,34 @@
           </div>
         </div>
 
-        <!-- Route + Before tariff -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <div>
-            <label class="mb-2 block text-xs font-semibold text-slate-600">From location → To location</label>
-            <div class="flex gap-2">
-              <select
-                v-model="form.from"
-                class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-              >
-                <option v-for="loc in sourceLocations" :key="loc" :value="loc">{{ loc }}</option>
-              </select>
-              <div class="grid place-items-center text-slate-500">→</div>
-              <select
-                v-model="form.to"
-                class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-              >
-                <option v-for="loc in destinationLocations" :key="loc" :value="loc">{{ loc }}</option>
-              </select>
-            </div>
-            <button
-              v-if="form.from || form.to"
-              class="mt-2 text-xs text-slate-400 hover:text-slate-600"
-              @click="clearCountries"
-            >
-              Clear selections
-            </button>
-          </div>
-        </div>
-
-        <!-- Rate & Notes -->
+        <!-- Route + Rate & Notes -->
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
           <div class="space-y-4">
+            <div>
+              <label class="mb-2 block text-xs font-semibold text-slate-600">From location → To location</label>
+              <div class="flex gap-2">
+                <select
+                  v-model="form.from"
+                  class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                >
+                  <option v-for="loc in sourceLocations" :key="loc" :value="loc">{{ loc }}</option>
+                </select>
+                <div class="grid place-items-center text-slate-500">→</div>
+                <select
+                  v-model="form.to"
+                  class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                >
+                  <option v-for="loc in destinationLocations" :key="loc" :value="loc">{{ loc }}</option>
+                </select>
+              </div>
+              <button
+                v-if="form.from || form.to"
+                class="mt-2 text-xs text-slate-400 hover:text-slate-600"
+                @click="clearCountries"
+              >
+                Clear selections
+              </button>
+            </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
               <input
