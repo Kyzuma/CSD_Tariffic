@@ -151,3 +151,8 @@ button:disabled:hover {
     border-radius: 12px;
   }
 }
+
+
+.italic {
+  font-style:italic
+}

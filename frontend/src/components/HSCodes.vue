@@ -4,7 +4,7 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">HS Codes</h1>
-        <p class="text-slate-500">Browse chapters, headings, and subheadings.</p>
+        <p class="text-slate-500 italics">Browse chapters, headings, and subheadings.</p>
       </div>
 
       <div class="flex items-center gap-2">

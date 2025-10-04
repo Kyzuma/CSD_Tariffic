@@ -4,7 +4,7 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Users</h1>
-        <p class="text-slate-500">Browse, filter and manage user accounts.</p>
+        <p class="text-slate-500 italic">Browse, filter and manage user accounts.</p>
       </div>
       <div class="flex items-center gap-2">
         <!-- Use RouterLink instead of router.push -->

@@ -4,7 +4,7 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
-        <p class="text-slate-500">Compute payable tariff using HS code and route.</p>
+        <p class="text-slate-500 italic">Compute payable tariff using HS code and route.</p>
       </div>
     </div>
 
