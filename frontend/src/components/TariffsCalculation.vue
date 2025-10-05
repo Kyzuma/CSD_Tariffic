@@ -55,201 +55,207 @@
       </aside>
 
       <!-- Middle: form -->
-      <div class="space-y-6 lg:col-span-1">
-        <!-- Product & Import Prices -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Product Price</label>
-              <input
-                id="input-product-price"
-                v-model="displayedProductPriceInput"
-                type="text"
-                placeholder="Enter displayed product price…"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-                @blur="formatDisplayedProductPrice"
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Import Price</label>
-              <input
-                id="input-import-price"
-                v-model="importPriceInput"
-                type="text"
-                placeholder="Enter import price…"
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-                @blur="formatImportPrice"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- HS section -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <div class="grid grid-cols-3 gap-4">
-            <!-- Chapter -->
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">HS Chapter</label>
-              <div class="relative" ref="chapterRef" @click.stop>
+      <div class="lg:col-span-1">
+        <div class="rounded-2xl border border-slate-200 bg-white">
+          <!-- Product & Import Prices -->
+          <div class="p-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Product Price</label>
                 <input
-                  v-model="search.chapter"
+                  id="input-product-price"
+                  v-model="displayedProductPriceInput"
                   type="text"
-                  :placeholder="form.chapter || 'Search chapter…'"
+                  placeholder="Enter displayed product price…"
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-                  @focus="open.chapter = true"
-                  @keydown="onKey('chapter', $event, selectChapter)"
-                  @input="open.chapter = true"
+                  @blur="formatDisplayedProductPrice"
                 />
-                <ul
-                  v-if="open.chapter && filtered.chapters.length"
-                  class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
-                  @mousedown.prevent
-                >
-                  <li
-                    v-for="(ch, i) in filtered.chapters"
-                    :key="ch"
-                    :ref="setItemRef('chapter', i)"
-                    class="cursor-pointer px-3 py-2 text-sm"
-                    :class="i === hi.chapter ? 'bg-slate-100' : 'hover:bg-slate-50'"
-                    @mouseenter="hi.chapter = i"
-                    @mouseleave="hi.chapter = -1"
-                    @click="selectChapter(ch)"
-                  >
-                    {{ ch }}
-                  </li>
-                </ul>
-                <p class="mt-2 text-xs text-slate-500" v-if="form.chapter">
-                  Selected: <span class="font-medium">{{ form.chapter }}</span>
-                  <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearChapter">Clear</button>
-                </p>
               </div>
-            </div>
-
-            <!-- Heading -->
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">HS Heading</label>
-              <div class="relative" ref="headingRef" @click.stop>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Import Price</label>
                 <input
-                  v-model="search.heading"
+                  id="input-import-price"
+                  v-model="importPriceInput"
                   type="text"
-                  :placeholder="form.heading || 'Search heading…'"
-                  :disabled="!form.chapter"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
-                  @focus="open.heading = true"
-                  @keydown="onKey('heading', $event, selectHeading)"
-                  @input="open.heading = true"
+                  placeholder="Enter import price…"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  @blur="formatImportPrice"
                 />
-                <ul
-                  v-if="open.heading && filtered.headings.length && form.chapter"
-                  class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
-                  @mousedown.prevent
-                >
-                  <li
-                    v-for="(hd, i) in filtered.headings"
-                    :key="hd"
-                    :ref="setItemRef('heading', i)"
-                    class="cursor-pointer px-3 py-2 text-sm"
-                    :class="i === hi.heading ? 'bg-slate-100' : 'hover:bg-slate-50'"
-                    @mouseenter="hi.heading = i"
-                    @mouseleave="hi.heading = -1"
-                    @click="selectHeading(hd)"
-                  >
-                    {{ hd }}
-                  </li>
-                </ul>
-                <p class="mt-2 text-xs text-slate-500" v-if="form.heading">
-                  Selected: <span class="font-medium">{{ form.heading }}</span>
-                  <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearHeading">Clear</button>
-                </p>
-              </div>
-            </div>
-
-            <!-- Subheading -->
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">HS Subheading</label>
-              <div class="relative" ref="subheadingRef" @click.stop>
-                <input
-                  v-model="search.subheading"
-                  type="text"
-                  :placeholder="form.subheading || 'Search subheading…'"
-                  :disabled="!form.heading"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
-                  @focus="open.subheading = true"
-                  @keydown="onKey('subheading', $event, selectSubheading)"
-                  @input="open.subheading = true"
-                />
-                <ul
-                  v-if="open.subheading && filtered.subheadings.length && form.heading"
-                  class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
-                  @mousedown.prevent
-                >
-                  <li
-                    v-for="(sh, i) in filtered.subheadings"
-                    :key="sh"
-                    :ref="setItemRef('subheading', i)"
-                    class="cursor-pointer px-3 py-2 text-sm"
-                    :class="i === hi.subheading ? 'bg-slate-100' : 'hover:bg-slate-50'"
-                    @mouseenter="hi.subheading = i"
-                    @mouseleave="hi.subheading = -1"
-                    @click="selectSubheading(sh)"
-                  >
-                    {{ sh }}
-                  </li>
-                </ul>
-                <p class="mt-2 text-xs text-slate-500" v-if="form.subheading">
-                  Selected: <span class="font-medium">{{ form.subheading }}</span>
-                  <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearSubheading">Clear</button>
-                </p>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Route + Rate & Notes -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <div class="space-y-4">
-            <div>
-              <label class="mb-2 block text-xs font-semibold text-slate-600">From location → To location</label>
-              <div class="flex gap-2">
-                <select
-                  v-model="form.from"
-                  class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-                >
-                  <option v-for="loc in sourceLocations" :key="loc" :value="loc">{{ loc }}</option>
-                </select>
-                <div class="grid place-items-center text-slate-500">→</div>
-                <select
-                  v-model="form.to"
-                  class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-                >
-                  <option v-for="loc in destinationLocations" :key="loc" :value="loc">{{ loc }}</option>
-                </select>
+          <div class="border-t border-slate-200"></div>
+
+          <!-- HS section -->
+          <div class="p-4">
+            <div class="grid grid-cols-3 gap-4">
+              <!-- Chapter -->
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">HS Chapter</label>
+                <div class="relative" ref="chapterRef" @click.stop>
+                  <input
+                    v-model="search.chapter"
+                    type="text"
+                    :placeholder="form.chapter || 'Search chapter…'"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    @focus="open.chapter = true"
+                    @keydown="onKey('chapter', $event, selectChapter)"
+                    @input="open.chapter = true"
+                  />
+                  <ul
+                    v-if="open.chapter && filtered.chapters.length"
+                    class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+                    @mousedown.prevent
+                  >
+                    <li
+                      v-for="(ch, i) in filtered.chapters"
+                      :key="ch"
+                      :ref="setItemRef('chapter', i)"
+                      class="cursor-pointer px-3 py-2 text-sm"
+                      :class="i === hi.chapter ? 'bg-slate-100' : 'hover:bg-slate-50'"
+                      @mouseenter="hi.chapter = i"
+                      @mouseleave="hi.chapter = -1"
+                      @click="selectChapter(ch)"
+                    >
+                      {{ ch }}
+                    </li>
+                  </ul>
+                  <p class="mt-2 text-xs text-slate-500" v-if="form.chapter">
+                    Selected: <span class="font-medium">{{ form.chapter }}</span>
+                    <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearChapter">Clear</button>
+                  </p>
+                </div>
               </div>
-              <button
-                v-if="form.from || form.to"
-                class="mt-2 text-xs text-slate-400 hover:text-slate-600"
-                @click="clearCountries"
-              >
-                Clear selections
-              </button>
+
+              <!-- Heading -->
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">HS Heading</label>
+                <div class="relative" ref="headingRef" @click.stop>
+                  <input
+                    v-model="search.heading"
+                    type="text"
+                    :placeholder="form.heading || 'Search heading…'"
+                    :disabled="!form.chapter"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
+                    @focus="open.heading = true"
+                    @keydown="onKey('heading', $event, selectHeading)"
+                    @input="open.heading = true"
+                  />
+                  <ul
+                    v-if="open.heading && filtered.headings.length && form.chapter"
+                    class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+                    @mousedown.prevent
+                  >
+                    <li
+                      v-for="(hd, i) in filtered.headings"
+                      :key="hd"
+                      :ref="setItemRef('heading', i)"
+                      class="cursor-pointer px-3 py-2 text-sm"
+                      :class="i === hi.heading ? 'bg-slate-100' : 'hover:bg-slate-50'"
+                      @mouseenter="hi.heading = i"
+                      @mouseleave="hi.heading = -1"
+                      @click="selectHeading(hd)"
+                    >
+                      {{ hd }}
+                    </li>
+                  </ul>
+                  <p class="mt-2 text-xs text-slate-500" v-if="form.heading">
+                    Selected: <span class="font-medium">{{ form.heading }}</span>
+                    <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearHeading">Clear</button>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Subheading -->
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">HS Subheading</label>
+                <div class="relative" ref="subheadingRef" @click.stop>
+                  <input
+                    v-model="search.subheading"
+                    type="text"
+                    :placeholder="form.subheading || 'Search subheading…'"
+                    :disabled="!form.heading"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
+                    @focus="open.subheading = true"
+                    @keydown="onKey('subheading', $event, selectSubheading)"
+                    @input="open.subheading = true"
+                  />
+                  <ul
+                    v-if="open.subheading && filtered.subheadings.length && form.heading"
+                    class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
+                    @mousedown.prevent
+                  >
+                    <li
+                      v-for="(sh, i) in filtered.subheadings"
+                      :key="sh"
+                      :ref="setItemRef('subheading', i)"
+                      class="cursor-pointer px-3 py-2 text-sm"
+                      :class="i === hi.subheading ? 'bg-slate-100' : 'hover:bg-slate-50'"
+                      @mouseenter="hi.subheading = i"
+                      @mouseleave="hi.subheading = -1"
+                      @click="selectSubheading(sh)"
+                    >
+                      {{ sh }}
+                    </li>
+                  </ul>
+                  <p class="mt-2 text-xs text-slate-500" v-if="form.subheading">
+                    Selected: <span class="font-medium">{{ form.subheading }}</span>
+                    <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearSubheading">Clear</button>
+                  </p>
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
-              <input
-                :value="displayRate"
-                disabled
-                class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Description</label>
-              <textarea
-                :value="selectedTariff?.description"
-                rows="2"
-                placeholder="..."
-                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-                disabled
-              ></textarea>
+          </div>
+
+          <div class="border-t border-slate-200"></div>
+
+          <!-- Route + Rate & Notes -->
+          <div class="p-4">
+            <div class="space-y-4">
+              <div>
+                <label class="mb-2 block text-xs font-semibold text-slate-600">From location → To location</label>
+                <div class="flex gap-2">
+                  <select
+                    v-model="form.from"
+                    class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                  >
+                    <option v-for="loc in sourceLocations" :key="loc" :value="loc">{{ loc }}</option>
+                  </select>
+                  <div class="grid place-items-center text-slate-500">→</div>
+                  <select
+                    v-model="form.to"
+                    class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                  >
+                    <option v-for="loc in destinationLocations" :key="loc" :value="loc">{{ loc }}</option>
+                  </select>
+                </div>
+                <button
+                  v-if="form.from || form.to"
+                  class="mt-2 text-xs text-slate-400 hover:text-slate-600"
+                  @click="clearCountries"
+                >
+                  Clear selections
+                </button>
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
+                <input
+                  :value="displayRate"
+                  disabled
+                  class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Description</label>
+                <textarea
+                  :value="selectedTariff?.description"
+                  rows="2"
+                  placeholder="..."
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                  disabled
+                ></textarea>
+              </div>
             </div>
           </div>
         </div>
