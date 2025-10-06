@@ -21,18 +21,13 @@ swagger = Swagger(app, template={
     "info": {
         "title": "HS Code RAG API",
         "description": "API for HS Code prediction using Retrieval-Augmented Generation (RAG) with Google Gemini and Pinecone",
-        "version": "1.0.0",
-        "contact": {
-            "name": "API Support",
-            "email": "support@example.com"
-        }
     },
     "basePath": "/",
     "schemes": ["http", "https"],
     "tags": [
         {
             "name": "Health Check",
-            "description": "API health and status endpoints"
+            "description": "API healthcheck endpoint"
         },
         {
             "name": "HS Code Prediction",
@@ -122,12 +117,12 @@ def health_check():
             hscode:
               type: string
               description: The predicted HS Code
-              example: "8471.30"
+              example: "847130"
         examples:
           application/json:
             status: "success"
             query: "Laptop computers with 16GB RAM and 512GB SSD"
-            hscode: "8471.30"
+            hscode: "847130"
       400:
         description: Bad request - missing or invalid input
         schema:
