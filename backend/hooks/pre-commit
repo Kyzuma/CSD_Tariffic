@@ -9,17 +9,30 @@ BACKEND_CHANGES=$(echo "$STAGED_FILES" | grep -E '^backend/' || true)
 # Auto-format Java code with Spotless (only if backend changed)
 if [ ! -z "$BACKEND_CHANGES" ]; then
   echo "📝 Auto-formatting Java code with Spotless..."
-  cd backend
-  mvn spotless:apply -q
+  
+  # Store current directory and navigate to backend
+  ORIGINAL_DIR=$(pwd)
+  
+  # Check if we're already in the backend directory
+  if [ -f "pom.xml" ]; then
+    # We're already in backend directory
+    mvn spotless:apply -q
+  else
+    # We're in project root, go to backend
+    cd backend
+    mvn spotless:apply -q
+    cd "$ORIGINAL_DIR"
+  fi
+  
   RESULT=$?
   if [ $RESULT -ne 0 ]; then
     echo "❌ Spotless formatting failed. Commit aborted."
     exit 1
   fi
   
-  # Add any formatting changes to the commit
+  # Add any formatting changes to the commit (from project root)
+  cd "$ORIGINAL_DIR" 2>/dev/null || true
   git add backend/
-  cd ..
   echo "✅ Code formatting applied!"
 fi
 
