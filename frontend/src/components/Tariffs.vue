@@ -18,8 +18,8 @@
 		</div>
 
 		<!-- Filters -->
-		<div class="mb-8 grid grid-cols-5 gap-3">
-			<!-- Search -->
+		<div class="mb-8 grid grid-cols-6 gap-3">
+		<!-- Search -->
 			<div class="col-span-1">
 				<label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
 				<div class="relative">
@@ -73,6 +73,20 @@
 				<input v-model="filters.to" type="date"
 					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
 			</div>
+
+			<!-- Status -->
+			<div class="col-span-1">
+				<label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
+				<select
+					v-model="filters.status"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+				>
+					<option value="">All</option>
+					<option value="incoming">Incoming</option>
+					<option value="active">Active</option>
+					<option value="expired">Expired</option>
+				</select>
+			</div>
 		</div>
 
 		<!-- Toolbar -->
@@ -90,6 +104,7 @@
 					<option value="origin">Origin (ISO)</option>
 					<option value="destination">Destination (ISO)</option>
 					<option value="rate">Rate</option>
+					<option value="status">Status</option>
 					<option value="startDate">Start Date</option>
 					<option value="endDate">End Date</option>
 				</select>
@@ -118,13 +133,14 @@
 		<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
 			<table class="min-w-full text-sm table-fixed">
 				<colgroup>
-					<col class="w-[17%]">
-					<col class="w-[12%]">
-					<col class="w-[12%]">
+					<col class="w-[15%]">
+					<col class="w-[10%]">
+					<col class="w-[10%]">
 					<col class="w-[8%]">
-					<col class="w-[11%]">
-					<col class="w-[11%]">
-					<col class="w-[21%]">
+					<col class="w-[8%]">
+					<col class="w-[9%]">
+					<col class="w-[9%]">
+					<col class="w-[23%]">
 					<col class="w-[8%]">
 				</colgroup>
 				<thead class="bg-slate-50 text-slate-600">
@@ -133,6 +149,7 @@
 						<th class="px-4 py-3 text-left font-semibold">Origin</th>
 						<th class="px-4 py-3 text-left font-semibold">Destination</th>
 						<th class="px-4 py-3 text-left font-semibold">Rate</th>
+						<th class="px-4 py-3 text-left font-semibold">Status</th>
 						<th class="px-4 py-3 text-left font-semibold">Start</th>
 						<th class="px-4 py-3 text-left font-semibold">End</th>
 						<th class="px-4 py-3 text-left font-semibold">Description</th>
@@ -172,8 +189,11 @@
 						</td>
 
 						<td class="px-4 py-3 text-slate-700">{{ formatRate(t.rate) }}</td>
+						<td class="px-4 py-3">
+							<span :class="statusChip(getTariffStatus(t))">{{ prettyStatus(getTariffStatus(t)) }}</span>
+						</td>
 						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.startDate) }}</td>
-						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.endDate) || '—' }}</td>
+						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.endDate) || '-' }}</td>
 
 						<td class="px-4 py-3 text-slate-700">
 							<span :title="t.description">{{ truncate(t.description, 64) }}</span>
@@ -194,7 +214,7 @@
 					</tr>
 
 					<tr v-if="!paged.items.length">
-						<td colspan="8" class="px-4 py-10 text-center text-slate-500">No tariffs found.</td>
+						<td colspan="9" class="px-4 py-10 text-center text-slate-500">No tariffs found.</td>
 					</tr>
 				</tbody>
 			</table>
@@ -245,6 +265,32 @@ const isExpired = (tariff) => {
 	return endDate < today
 }
 
+const getTariffStatus = (tariff) => {
+	const today = new Date()
+	today.setHours(0, 0, 0, 0)
+	const startDate = new Date(tariff.startDate)
+	startDate.setHours(0, 0, 0, 0)
+	
+	if (startDate > today) return 'incoming'
+	if (!tariff.endDate) return 'active'
+	
+	const endDate = new Date(tariff.endDate)
+	endDate.setHours(0, 0, 0, 0)
+	return endDate < today ? 'expired' : 'active'
+}
+
+const prettyStatus = (s) => ({ 
+	incoming: 'Incoming', 
+	active: 'Active', 
+	expired: 'Expired' 
+}[s] || s)
+
+const statusChip = (s) => ({
+	incoming: 'inline-flex items-center rounded-full bg-blue-50 text-blue-800 px-2.5 py-0.5 text-xs font-medium',
+	active: 'inline-flex items-center rounded-full bg-brand-50 text-brand-800 px-2.5 py-0.5 text-xs font-medium',
+	expired: 'inline-flex items-center rounded-full bg-slate-200 text-slate-800 px-2.5 py-0.5 text-xs font-medium',
+}[s] || 'inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-medium')
+
 async function loadAll() {
 	loading.value = true
 	loadError.value = ''
@@ -292,7 +338,7 @@ const searchInput = ref(''); const search = ref(''); let t
 watch(searchInput, (v) => { clearTimeout(t); t = setTimeout(() => { search.value = v.trim().toLowerCase() }, 250) })
 
 /** Filters */
-const filters = reactive({ originIso: '', destIso: '', from: '', to: '' })
+const filters = reactive({ originIso: '', destIso: '', from: '', to: '', status: '' })
 
 /** Sorting */
 const sort = reactive({ key: 'startDate', dir: 'desc' }) // keys: 'hs' | 'origin' | 'destination' | 'rate' | 'startDate' | 'endDate'
@@ -337,6 +383,11 @@ const filteredAndSorted = computed(() => {
 		list = list.filter(r => r.startDate && new Date(r.startDate) <= end)
 	}
 
+	// status filter
+	if (filters.status) {
+		list = list.filter(r => getTariffStatus(r) === filters.status)
+	}
+
 	// sort
 	list.sort((a, b) => {
 		let A, B
@@ -345,9 +396,9 @@ const filteredAndSorted = computed(() => {
 			case 'origin':     A = originIso(a); B = originIso(b); break
 			case 'destination':A = destIso(a); B = destIso(b); break
 			case 'rate':       A = Number(a.rate); B = Number(b.rate); break
+			case 'status':     A = getTariffStatus(a); B = getTariffStatus(b); break
 			case 'startDate':  A = new Date(a.startDate); B = new Date(b.startDate); break
 			case 'endDate':    A = a.endDate ? new Date(a.endDate) : 0; B = b.endDate ? new Date(b.endDate) : 0; break
-			default:           A = ''; B = ''
 		}
 		if (A == null && B == null) return 0
 		if (A == null) return 1
@@ -367,7 +418,7 @@ const paged = computed(() => {
 })
 
 watch(
-	[() => filters.originIso, () => filters.destIso, () => filters.from, () => filters.to, search, () => sort.key, () => sort.dir, () => page.size],
+	[() => filters.originIso, () => filters.destIso, () => filters.from, () => filters.to, () => filters.status, search, () => sort.key, () => sort.dir, () => page.size],
 	() => { page.index = 0 }
 )
 
