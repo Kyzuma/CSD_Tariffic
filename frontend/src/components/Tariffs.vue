@@ -227,10 +227,11 @@
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from 'vue'
 import { http, parseHttpError } from '@/lib/http'
+import { LoadingScreen } from '@/components/LoadingScreen'
 
 const showMessage = inject('showMessage')
 
-const showDescriptions = ref(false)
+let loadingScreen = null
 
 const rows = ref([])
 const loading = ref(true)
@@ -247,11 +248,32 @@ const isExpired = (tariff) => {
 async function loadAll() {
 	loading.value = true
 	loadError.value = ''
+	
+	// Show loading screen
+	if (!loadingScreen) {
+		loadingScreen = new LoadingScreen()
+	}
+	loadingScreen.show()
+	
 	try {
 		const { data } = await http.get('/tariffs')
-		// If backend doesn't include a top-level id yet, synthesize one for routing.
+		
+		// Simulate progress updates (since we don't have real progress tracking)
+		let progress = 0
+		const progressInterval = setInterval(() => {
+			progress += 20
+			loadingScreen.updateProgress(progress)
+			if (progress >= 100) {
+				clearInterval(progressInterval)
+			}
+		}, 100)
+		
 		rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 }))
+		
+		// Complete the progress
+		loadingScreen.updateProgress(100)
 	} catch (err) {
+		loadingScreen.hide() // Hide on error
 		const e = parseHttpError(err)
 		loadError.value = e.message
 		showMessage && showMessage('danger', e.message)
