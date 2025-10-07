@@ -21,6 +21,7 @@ import org.springframework.boot.test.mock.mockito.MockBean; // ✅
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+@ActiveProfiles("test")
 @WebMvcTest(UserController.class)
 @AutoConfigureMockMvc(addFilters = false) // disable security filters for this slice test
 class UserControllerTest {

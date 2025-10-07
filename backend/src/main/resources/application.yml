@@ -73,3 +73,44 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: https://cognito-idp.${VITE_COGNITO_REGION}.amazonaws.com/${VITE_COGNITO_USER_POOL_ID}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  # In-memory DB for tests
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop     # build schema for each test run
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: "Asia/Singapore"
+
+  flyway:
+    enabled: false
+
+  # Exclude security so no JwtDecoder is required in test context
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+# Use a random port when a web server is started by tests
+server:
+  port: 0
+
+logging:
+  level:
+    root: warn
+    org.springframework.test: info
