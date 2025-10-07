@@ -60,17 +60,32 @@ public class AuthController {
     // DTOs
     public record LoginRequest(String username, String password) {
     }
+
     public record ChallengeRequest(String session, String code, String username) {
     }
+
     public record RefreshRequest(String refreshToken) {
     }
+
     public record TokenBundle(String idToken, String accessToken, String refreshToken, Integer expiresIn,
             String tokenType) {
     }
+
     public record ChallengeNeeded(String challengeName, String session) {
     }
+
     public record SimpleMessage(String message) {
     }
+
+    // Add alongside your other DTOs
+    public record NewPasswordRequest(String username, String newPassword, String session,
+            Map<String, String> attributes) {
+    }
+//     {
+//   "username": "alice@example.com",
+//   "newPassword": "NewPassw0rd!",
+//   "session": "AYABeXU5YkQ2a...<copied from /auth/login 401>"
+// }
 
     // Helpers
     private void setCookie(HttpServletRequest req, HttpServletResponse res, String name, String value,
@@ -263,4 +278,55 @@ public class AuthController {
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new SimpleMessage("Not authenticated"));
     }
+
+    // Handle the NEW_PASSWORD_REQUIRED challenge
+    @PostMapping("/challenge/new-password")
+    public ResponseEntity<?> newPassword(@RequestBody NewPasswordRequest req, HttpServletRequest httpReq,
+            HttpServletResponse res) {
+        try {
+            Map<String, String> responses = new HashMap<>();
+            responses.put("USERNAME", req.username());
+            responses.put("NEW_PASSWORD", req.newPassword());
+
+            // If your client has a secret, include SECRET_HASH
+            String sh = secretHash(req.username());
+            if (sh != null)
+                responses.put("SECRET_HASH", sh);
+
+            // If Cognito asked for additional user attributes, include them as
+            // userAttributes.<attr>
+            if (req.attributes() != null) {
+                req.attributes().forEach((k, v) -> responses.put("userAttributes." + k, v));
+            }
+
+            RespondToAuthChallengeResponse ch = cognito.respondToAuthChallenge(
+                    RespondToAuthChallengeRequest.builder()
+                            .challengeName(ChallengeNameType.NEW_PASSWORD_REQUIRED)
+                            .clientId(clientId)
+                            .session(req.session())
+                            .challengeResponses(responses)
+                            .build());
+
+            AuthenticationResultType ar = ch.authenticationResult();
+
+            // Same cookie handling as your login
+            setCookie(httpReq, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
+            if (ar.refreshToken() != null && !ar.refreshToken().isEmpty()) {
+                setCookie(httpReq, res, COOKIE_REFRESH, ar.refreshToken(),
+                        (int) java.time.Duration.ofDays(14).toSeconds(), true);
+            }
+            setCookie(httpReq, res, COOKIE_ID, ar.idToken(), ar.expiresIn(), true);
+            setCookie(httpReq, res, COOKIE_USERNAME, req.username(), (int) java.time.Duration.ofDays(14).toSeconds(),
+                    true);
+
+            return ResponseEntity.ok(toBundle(ar));
+        } catch (software.amazon.awssdk.services.cognitoidentityprovider.model.CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new SimpleMessage("NEW_PASSWORD_REQUIRED failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("NEW_PASSWORD_REQUIRED error: " + e.getMessage()));
+        }
+    }
+
 }
