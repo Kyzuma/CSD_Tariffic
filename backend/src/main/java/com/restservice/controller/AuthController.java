@@ -1,0 +1,271 @@
+package com.restservice.controller;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AuthFlowType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AuthenticationResultType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ChallengeNameType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.CognitoIdentityProviderException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeResponse;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+
+    private final CognitoIdentityProviderClient cognito;
+    private final String clientId;
+    private final String clientSecret; // may be blank for public clients
+
+    private static final String COOKIE_ACCESS = "ACCESS_TOKEN";
+    private static final String COOKIE_ID = "ID_TOKEN";
+    private static final String COOKIE_REFRESH = "REFRESH_TOKEN";
+    private static final String COOKIE_USERNAME = "USERNAME"; // keep for SECRET_HASH on refresh
+
+    public AuthController(
+            CognitoIdentityProviderClient cognito,
+            @Value("${VITE_COGNITO_APP_CLIENT_ID}") String clientId,
+            @Value("${VITE_COGNITO_APP_CLIENT_SECRET:}") String clientSecret // empty if public client
+    ) {
+        this.cognito = cognito;
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+    }
+
+    // DTOs
+    public record LoginRequest(String username, String password) {}
+    public record ChallengeRequest(String session, String code, String username) {}
+    public record RefreshRequest(String refreshToken) {}
+    public record TokenBundle(String idToken, String accessToken, String refreshToken, Integer expiresIn, String tokenType) {}
+    public record ChallengeNeeded(String challengeName, String session) {}
+    public record SimpleMessage(String message) {}
+
+    // Helpers
+    private void setCookie(HttpServletRequest req, HttpServletResponse res, String name, String value,
+                           int maxAgeSeconds, boolean httpOnly) {
+        Cookie c = new Cookie(name, value);
+        c.setPath("/");
+        c.setSecure(req.isSecure());
+        c.setHttpOnly(httpOnly);
+        c.setMaxAge(maxAgeSeconds);
+        res.addCookie(c);
+    }
+
+    private void clearCookie(HttpServletResponse res, String name) {
+        Cookie c = new Cookie(name, "");
+        c.setPath("/");
+        c.setMaxAge(0);
+        res.addCookie(c);
+    }
+
+    private static TokenBundle toBundle(AuthenticationResultType ar) {
+        return new TokenBundle(
+                ar.idToken(),
+                ar.accessToken(),
+                ar.refreshToken(),
+                ar.expiresIn(),
+                ar.tokenType());
+    }
+
+    // Compute SECRET_HASH required by Cognito when client has a secret
+    private String secretHash(String username) {
+        if (clientSecret == null || clientSecret.isBlank()) return null;
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(clientSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] raw = mac.doFinal((username + clientId).getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(raw);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to compute SECRET_HASH", e);
+        }
+    }
+
+    // ===== Endpoints =====
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest reqBody, HttpServletRequest req, HttpServletResponse res) {
+        try {
+            Map<String, String> authParams = new HashMap<>();
+            authParams.put("USERNAME", reqBody.username());
+            authParams.put("PASSWORD", reqBody.password());
+            String sh = secretHash(reqBody.username());
+            if (sh != null) authParams.put("SECRET_HASH", sh);
+
+            InitiateAuthResponse resp = cognito.initiateAuth(InitiateAuthRequest.builder()
+                    .authFlow(AuthFlowType.USER_PASSWORD_AUTH)
+                    .clientId(clientId)
+                    .authParameters(authParams)
+                    .build());
+
+            ChallengeNameType challenge = resp.challengeName();
+            if (challenge != null && challenge != ChallengeNameType.UNKNOWN_TO_SDK_VERSION) {
+                // store username in a cookie so MFA step can reuse it if needed
+                setCookie(req, res, COOKIE_USERNAME, reqBody.username(), (int) Duration.ofMinutes(15).toSeconds(), true);
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(new ChallengeNeeded(challenge.toString(), resp.session()));
+            }
+
+            AuthenticationResultType ar = resp.authenticationResult();
+
+            setCookie(req, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
+
+            String rtLogin = ar.refreshToken();
+            if (rtLogin != null && rtLogin.length() > 0) {
+                setCookie(req, res, COOKIE_REFRESH, rtLogin, (int) Duration.ofDays(14).toSeconds(), true);
+            }
+
+            setCookie(req, res, COOKIE_ID, ar.idToken(), ar.expiresIn(), true);
+            // keep username for refresh SECRET_HASH
+            setCookie(req, res, COOKIE_USERNAME, reqBody.username(), (int) Duration.ofDays(14).toSeconds(), true);
+
+            return ResponseEntity.ok(toBundle(ar));
+
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new SimpleMessage("Login failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Login error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/challenge/mfa")
+    public ResponseEntity<?> mfa(@RequestBody ChallengeRequest reqBody, HttpServletRequest req,
+                                 HttpServletResponse res) {
+        try {
+            Map<String, String> challengeResponses = new HashMap<>();
+            challengeResponses.put("USERNAME", reqBody.username());
+            challengeResponses.put("SOFTWARE_TOKEN_MFA_CODE", reqBody.code()); // or SMS_MFA_CODE
+            String sh = secretHash(reqBody.username());
+            if (sh != null) challengeResponses.put("SECRET_HASH", sh);
+
+            RespondToAuthChallengeResponse ch = cognito.respondToAuthChallenge(RespondToAuthChallengeRequest.builder()
+                    .challengeName(ChallengeNameType.SOFTWARE_TOKEN_MFA) // or SMS_MFA
+                    .clientId(clientId)
+                    .session(reqBody.session())
+                    .challengeResponses(challengeResponses)
+                    .build());
+
+            AuthenticationResultType ar = ch.authenticationResult();
+
+            setCookie(req, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
+
+            String rtMfa = ar.refreshToken();
+            if (rtMfa != null && rtMfa.length() > 0) {
+                setCookie(req, res, COOKIE_REFRESH, rtMfa, (int) Duration.ofDays(14).toSeconds(), true);
+            }
+
+            setCookie(req, res, COOKIE_ID, ar.idToken(), ar.expiresIn(), true);
+            // keep/refresh username cookie
+            setCookie(req, res, COOKIE_USERNAME, reqBody.username(), (int) Duration.ofDays(14).toSeconds(), true);
+
+            return ResponseEntity.ok(toBundle(ar));
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new SimpleMessage("MFA failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("MFA error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(@CookieValue(name = COOKIE_REFRESH, required = false) String refreshFromCookie,
+                                     @CookieValue(name = COOKIE_USERNAME, required = false) String usernameFromCookie,
+                                     @RequestBody(required = false) RefreshRequest body,
+                                     HttpServletRequest req,
+                                     HttpServletResponse res) {
+        String refreshToken = refreshFromCookie != null ? refreshFromCookie
+                : (body != null ? body.refreshToken() : null);
+
+        if (refreshToken == null || refreshToken.trim().length() == 0) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Missing refresh token"));
+        }
+
+        try {
+            Map<String, String> params = new HashMap<>();
+            params.put("REFRESH_TOKEN", refreshToken);
+
+            // When client has a secret, Cognito requires USERNAME + SECRET_HASH on refresh too
+            String username = usernameFromCookie; // could also be added to body if preferred
+            if (clientSecret != null && !clientSecret.isBlank()) {
+                if (username == null || username.isBlank()) {
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                            .body(new SimpleMessage("Missing username for SECRET_HASH (set COOKIE 'USERNAME' at login)"));
+                }
+                params.put("USERNAME", username);
+                String sh = secretHash(username);
+                params.put("SECRET_HASH", sh);
+            }
+
+            InitiateAuthResponse refreshed = cognito.initiateAuth(InitiateAuthRequest.builder()
+                    .authFlow(AuthFlowType.REFRESH_TOKEN_AUTH)
+                    .clientId(clientId)
+                    .authParameters(params)
+                    .build());
+
+            AuthenticationResultType ar = refreshed.authenticationResult();
+
+            setCookie(req, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
+
+            String rtRef = ar.refreshToken();
+            if (rtRef != null && rtRef.length() > 0) {
+                setCookie(req, res, COOKIE_REFRESH, rtRef, (int) Duration.ofDays(14).toSeconds(), true);
+            }
+
+            setCookie(req, res, COOKIE_ID, ar.idToken(), ar.expiresIn(), true);
+
+            return ResponseEntity.ok(toBundle(ar));
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new SimpleMessage("Refresh failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Refresh error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<SimpleMessage> logout(HttpServletResponse res) {
+        clearCookie(res, COOKIE_ACCESS);
+        clearCookie(res, COOKIE_REFRESH);
+        clearCookie(res, COOKIE_ID);
+        clearCookie(res, COOKIE_USERNAME);
+        return ResponseEntity.ok(new SimpleMessage("Logged out"));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(Authentication auth) {
+        if (auth instanceof JwtAuthenticationToken jwtAuth) {
+            return ResponseEntity.ok(jwtAuth.getToken().getClaims());
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new SimpleMessage("Not authenticated"));
+    }
+}
