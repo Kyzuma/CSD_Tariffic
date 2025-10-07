@@ -33,7 +33,7 @@
 
       <!-- Mobile close -->
       <button
-        class="lg:hidden p-2 rounded-lg hover:bg-brand-50 text-slate-600 hover:text-brand-700 transition-colors"
+        class="lg:hidden z-50 p-2 rounded-lg hover:bg-brand-50 text-slate-600 hover:text-brand-700 transition-colors"
         @click="toggleMobileSidebar"
       >
         <span class="sr-only">Close</span>
@@ -62,11 +62,11 @@
             />
             <!-- Icon chip -->
             <span
-              class="grid place-items-center w-8 h-8 rounded-lg transition-colors
+              class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0
                      bg-brand-50 group-hover:bg-brand-100"
               :class="linkActive(item) ? 'bg-brand-200' : ''"
             >
-              <span class="text-sm">🏷️</span>
+              <span class="text-lg">🏷️</span>
             </span>
 
             <span
@@ -92,11 +92,11 @@
             />
 
             <span
-              class="grid place-items-center w-8 h-8 rounded-lg transition-colors
+              class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0
                      bg-brand-50 group-hover:bg-brand-100"
               :class="openSubmenu === item.title ? 'bg-brand-200' : ''"
             >
-              <span class="text-sm">📁</span>
+              <span class="text-lg">📁</span>
             </span>
 
             <span

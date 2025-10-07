@@ -9,13 +9,14 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.List;
-import lombok.NoArgsConstructor;
-
 @Entity
 @Table(name = "hs_heading")
 @IdClass(HsHeadingId.class)
-@NoArgsConstructor
 public class HsHeading {
+
+    // Default constructor (required by JPA)
+    public HsHeading() {
+    }
 
     @Id
     @Column(name = "hs_cat_code", length = 2)

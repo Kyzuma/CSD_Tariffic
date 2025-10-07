@@ -18,9 +18,9 @@
 		</div>
 
 		<!-- Filters -->
-		<div class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
+		<div class="mb-8 grid grid-cols-5 gap-3">
 			<!-- Search -->
-			<div class="lg:col-span-2">
+			<div class="col-span-1">
 				<label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
 				<div class="relative">
 					<input
@@ -39,7 +39,7 @@
 			</div>
 
 			<!-- Origin ISO -->
-			<div>
+			<div class="col-span-1">
 				<label class="mb-1 block text-xs font-semibold text-slate-600">Origin (ISO)</label>
 				<input
 					v-model="filters.originIso"
@@ -50,7 +50,7 @@
 			</div>
 
 			<!-- Destination ISO -->
-			<div>
+			<div class="col-span-1">
 				<label class="mb-1 block text-xs font-semibold text-slate-600">Destination (ISO)</label>
 				<input
 					v-model="filters.destIso"
@@ -60,18 +60,18 @@
 				/>
 			</div>
 
-			<!-- Date range (startDate) -->
-			<div class="grid grid-cols-2 gap-2">
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
-					<input v-model="filters.from" type="date"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
-				</div>
-				<div>
-					<label class="mb-1 block text-xs font-semibold text-slate-600">To</label>
-					<input v-model="filters.to" type="date"
-						class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
-				</div>
+			<!-- From Date -->
+			<div class="col-span-1">
+				<label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
+				<input v-model="filters.from" type="date"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
+			</div>
+			
+			<!-- To Date -->
+			<div class="col-span-1">
+				<label class="mb-1 block text-xs font-semibold text-slate-600">To</label>
+				<input v-model="filters.to" type="date"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
 			</div>
 		</div>
 
@@ -116,7 +116,17 @@
 
 		<!-- Table -->
 		<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-			<table class="min-w-full text-sm">
+			<table class="min-w-full text-sm table-fixed">
+				<colgroup>
+					<col class="w-[17%]">
+					<col class="w-[12%]">
+					<col class="w-[12%]">
+					<col class="w-[8%]">
+					<col class="w-[11%]">
+					<col class="w-[11%]">
+					<col class="w-[21%]">
+					<col class="w-[8%]">
+				</colgroup>
 				<thead class="bg-slate-50 text-slate-600">
 					<tr>
 						<th class="px-4 py-3 text-left font-semibold">HS Code</th>
@@ -133,13 +143,16 @@
 					<tr
 						v-for="t in paged.items"
 						:key="rowKey(t)"
-						class="border-t border-slate-100 hover:bg-brand-50/50 transition-colors"
+						:class="[
+							'border-t border-slate-100 hover:bg-brand-50/50 transition-colors',
+							isExpired(t) ? 'opacity-50' : ''
+						]"
 					>
 						<td class="px-4 py-3">
 							<RouterLink :to="`/Tariffs/${t._id}`" class="text-brand-800 hover:underline">
 								{{ hs(t) || '—' }}
 							</RouterLink>
-							<div v-if="t.hsCode?.description" class="text-xs text-slate-500">
+							<div v-if="t.hsCode?.description" class="text-xs text-slate-400 mt-0.5">
 								{{ t.hsCode.description }}
 							</div>
 						</td>
@@ -169,10 +182,13 @@
 						<td class="px-4 py-3 text-right">
 							<RouterLink
 								:to="`/Tariffs/${t._id}`"
-								class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
+								class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 hover:bg-slate-50 hover:border-brand-400 transition-colors"
 								role="button"
+								:aria-label="`Edit tariff ${hs(t)}`"
 							>
-								View / Edit
+								<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+									<path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+								</svg>
 							</RouterLink>
 						</td>
 					</tr>
@@ -214,9 +230,19 @@ import { http, parseHttpError } from '@/lib/http'
 
 const showMessage = inject('showMessage')
 
+const showDescriptions = ref(false)
+
 const rows = ref([])
 const loading = ref(true)
 const loadError = ref('')
+
+const isExpired = (tariff) => {
+	if (!tariff.endDate) return false
+	const endDate = new Date(tariff.endDate)
+	const today = new Date()
+	today.setHours(0, 0, 0, 0)
+	return endDate < today
+}
 
 async function loadAll() {
 	loading.value = true
