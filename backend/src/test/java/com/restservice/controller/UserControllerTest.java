@@ -56,23 +56,17 @@ class UserControllerTest {
                   { "type": "admin", "name": "Alice" }
                 """;
 
-        mockMvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(json))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(userId.toString()))
-                .andExpect(jsonPath("$.type").value("admin"))
-                .andExpect(jsonPath("$.name").value("Alice"));
+        mockMvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(userId.toString()))
+                .andExpect(jsonPath("$.type").value("admin")).andExpect(jsonPath("$.name").value("Alice"));
     }
 
     @Test
     void testGetUser() throws Exception {
         Mockito.when(userService.get(userId)).thenReturn(user);
 
-        mockMvc.perform(get("/users/{id}", userId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(userId.toString()))
-                .andExpect(jsonPath("$.type").value("admin"))
+        mockMvc.perform(get("/users/{id}", userId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(userId.toString())).andExpect(jsonPath("$.type").value("admin"))
                 .andExpect(jsonPath("$.name").value("Alice"));
     }
 
@@ -80,10 +74,8 @@ class UserControllerTest {
     void testListUsers() throws Exception {
         Mockito.when(userService.list(any())).thenReturn(List.of(user));
 
-        mockMvc.perform(get("/users"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(userId.toString()))
-                .andExpect(jsonPath("$[0].type").value("admin"))
+        mockMvc.perform(get("/users")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(userId.toString())).andExpect(jsonPath("$[0].type").value("admin"))
                 .andExpect(jsonPath("$[0].name").value("Alice"));
     }
 
@@ -91,7 +83,6 @@ class UserControllerTest {
     void testDeleteUser() throws Exception {
         Mockito.doNothing().when(userService).delete(userId);
 
-        mockMvc.perform(delete("/users/{id}", userId))
-                .andExpect(status().isNoContent());
+        mockMvc.perform(delete("/users/{id}", userId)).andExpect(status().isNoContent());
     }
 }
