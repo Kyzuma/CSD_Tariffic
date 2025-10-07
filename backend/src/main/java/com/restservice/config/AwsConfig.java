@@ -11,8 +11,6 @@ public class AwsConfig {
 
     @Bean
     public CognitoIdentityProviderClient cognito(@Value("${VITE_COGNITO_REGION}") String region) {
-        return CognitoIdentityProviderClient.builder()
-            .region(Region.of(region))
-            .build();
+        return CognitoIdentityProviderClient.builder().region(Region.of(region)).build();
     }
 }

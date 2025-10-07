@@ -48,8 +48,7 @@ public class AuthController {
     private static final String COOKIE_REFRESH = "REFRESH_TOKEN";
     private static final String COOKIE_USERNAME = "USERNAME"; // keep for SECRET_HASH on refresh
 
-    public AuthController(
-            CognitoIdentityProviderClient cognito,
+    public AuthController(CognitoIdentityProviderClient cognito,
             @Value("${VITE_COGNITO_APP_CLIENT_ID}") String clientId,
             @Value("${VITE_COGNITO_APP_CLIENT_SECRET:}") String clientSecret // empty if public client
     ) {
@@ -59,16 +58,23 @@ public class AuthController {
     }
 
     // DTOs
-    public record LoginRequest(String username, String password) {}
-    public record ChallengeRequest(String session, String code, String username) {}
-    public record RefreshRequest(String refreshToken) {}
-    public record TokenBundle(String idToken, String accessToken, String refreshToken, Integer expiresIn, String tokenType) {}
-    public record ChallengeNeeded(String challengeName, String session) {}
-    public record SimpleMessage(String message) {}
+    public record LoginRequest(String username, String password) {
+    }
+    public record ChallengeRequest(String session, String code, String username) {
+    }
+    public record RefreshRequest(String refreshToken) {
+    }
+    public record TokenBundle(String idToken, String accessToken, String refreshToken, Integer expiresIn,
+            String tokenType) {
+    }
+    public record ChallengeNeeded(String challengeName, String session) {
+    }
+    public record SimpleMessage(String message) {
+    }
 
     // Helpers
     private void setCookie(HttpServletRequest req, HttpServletResponse res, String name, String value,
-                           int maxAgeSeconds, boolean httpOnly) {
+            int maxAgeSeconds, boolean httpOnly) {
         Cookie c = new Cookie(name, value);
         c.setPath("/");
         c.setSecure(req.isSecure());
@@ -85,17 +91,13 @@ public class AuthController {
     }
 
     private static TokenBundle toBundle(AuthenticationResultType ar) {
-        return new TokenBundle(
-                ar.idToken(),
-                ar.accessToken(),
-                ar.refreshToken(),
-                ar.expiresIn(),
-                ar.tokenType());
+        return new TokenBundle(ar.idToken(), ar.accessToken(), ar.refreshToken(), ar.expiresIn(), ar.tokenType());
     }
 
     // Compute SECRET_HASH required by Cognito when client has a secret
     private String secretHash(String username) {
-        if (clientSecret == null || clientSecret.isBlank()) return null;
+        if (clientSecret == null || clientSecret.isBlank())
+            return null;
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(clientSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
@@ -115,18 +117,17 @@ public class AuthController {
             authParams.put("USERNAME", reqBody.username());
             authParams.put("PASSWORD", reqBody.password());
             String sh = secretHash(reqBody.username());
-            if (sh != null) authParams.put("SECRET_HASH", sh);
+            if (sh != null)
+                authParams.put("SECRET_HASH", sh);
 
             InitiateAuthResponse resp = cognito.initiateAuth(InitiateAuthRequest.builder()
-                    .authFlow(AuthFlowType.USER_PASSWORD_AUTH)
-                    .clientId(clientId)
-                    .authParameters(authParams)
-                    .build());
+                    .authFlow(AuthFlowType.USER_PASSWORD_AUTH).clientId(clientId).authParameters(authParams).build());
 
             ChallengeNameType challenge = resp.challengeName();
             if (challenge != null && challenge != ChallengeNameType.UNKNOWN_TO_SDK_VERSION) {
                 // store username in a cookie so MFA step can reuse it if needed
-                setCookie(req, res, COOKIE_USERNAME, reqBody.username(), (int) Duration.ofMinutes(15).toSeconds(), true);
+                setCookie(req, res, COOKIE_USERNAME, reqBody.username(), (int) Duration.ofMinutes(15).toSeconds(),
+                        true);
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(new ChallengeNeeded(challenge.toString(), resp.session()));
             }
@@ -157,20 +158,18 @@ public class AuthController {
 
     @PostMapping("/challenge/mfa")
     public ResponseEntity<?> mfa(@RequestBody ChallengeRequest reqBody, HttpServletRequest req,
-                                 HttpServletResponse res) {
+            HttpServletResponse res) {
         try {
             Map<String, String> challengeResponses = new HashMap<>();
             challengeResponses.put("USERNAME", reqBody.username());
             challengeResponses.put("SOFTWARE_TOKEN_MFA_CODE", reqBody.code()); // or SMS_MFA_CODE
             String sh = secretHash(reqBody.username());
-            if (sh != null) challengeResponses.put("SECRET_HASH", sh);
+            if (sh != null)
+                challengeResponses.put("SECRET_HASH", sh);
 
             RespondToAuthChallengeResponse ch = cognito.respondToAuthChallenge(RespondToAuthChallengeRequest.builder()
                     .challengeName(ChallengeNameType.SOFTWARE_TOKEN_MFA) // or SMS_MFA
-                    .clientId(clientId)
-                    .session(reqBody.session())
-                    .challengeResponses(challengeResponses)
-                    .build());
+                    .clientId(clientId).session(reqBody.session()).challengeResponses(challengeResponses).build());
 
             AuthenticationResultType ar = ch.authenticationResult();
 
@@ -197,28 +196,27 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(@CookieValue(name = COOKIE_REFRESH, required = false) String refreshFromCookie,
-                                     @CookieValue(name = COOKIE_USERNAME, required = false) String usernameFromCookie,
-                                     @RequestBody(required = false) RefreshRequest body,
-                                     HttpServletRequest req,
-                                     HttpServletResponse res) {
-        String refreshToken = refreshFromCookie != null ? refreshFromCookie
+            @CookieValue(name = COOKIE_USERNAME, required = false) String usernameFromCookie,
+            @RequestBody(required = false) RefreshRequest body, HttpServletRequest req, HttpServletResponse res) {
+        String refreshToken = refreshFromCookie != null
+                ? refreshFromCookie
                 : (body != null ? body.refreshToken() : null);
 
         if (refreshToken == null || refreshToken.trim().length() == 0) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new SimpleMessage("Missing refresh token"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Missing refresh token"));
         }
 
         try {
             Map<String, String> params = new HashMap<>();
             params.put("REFRESH_TOKEN", refreshToken);
 
-            // When client has a secret, Cognito requires USERNAME + SECRET_HASH on refresh too
+            // When client has a secret, Cognito requires USERNAME + SECRET_HASH on refresh
+            // too
             String username = usernameFromCookie; // could also be added to body if preferred
             if (clientSecret != null && !clientSecret.isBlank()) {
                 if (username == null || username.isBlank()) {
-                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                            .body(new SimpleMessage("Missing username for SECRET_HASH (set COOKIE 'USERNAME' at login)"));
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                            new SimpleMessage("Missing username for SECRET_HASH (set COOKIE 'USERNAME' at login)"));
                 }
                 params.put("USERNAME", username);
                 String sh = secretHash(username);
@@ -226,10 +224,7 @@ public class AuthController {
             }
 
             InitiateAuthResponse refreshed = cognito.initiateAuth(InitiateAuthRequest.builder()
-                    .authFlow(AuthFlowType.REFRESH_TOKEN_AUTH)
-                    .clientId(clientId)
-                    .authParameters(params)
-                    .build());
+                    .authFlow(AuthFlowType.REFRESH_TOKEN_AUTH).clientId(clientId).authParameters(params).build());
 
             AuthenticationResultType ar = refreshed.authenticationResult();
 

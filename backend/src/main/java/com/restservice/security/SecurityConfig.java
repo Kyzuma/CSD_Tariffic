@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
@@ -18,94 +17,84 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtDecoders;
 
 @Configuration
 public class SecurityConfig {
 
-  private static final String ACCESS_TOKEN_COOKIE = "ACCESS_TOKEN";
+    private static final String ACCESS_TOKEN_COOKIE = "ACCESS_TOKEN";
 
-  @Bean
-  SecurityFilterChain api(HttpSecurity http) throws Exception {
-    http
-      .csrf(csrf -> csrf.disable())
-      .cors(cors -> cors.configurationSource(request -> {
-        var cfg = new CorsConfiguration();
-        // TODO: set your frontend origin(s)
-        cfg.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
-        cfg.setAllowedMethods(List.of("GET","POST","PUT","DELETE","PATCH","OPTIONS"));
-        cfg.setAllowedHeaders(List.of("*"));
-        cfg.setAllowCredentials(true); // needed if you send cookies cross-site
-        return cfg;
-      }))
-      .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-      .authorizeHttpRequests(auth -> auth
-        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // preflight
-        .requestMatchers("/auth/**", "/public/**").permitAll()
-        .anyRequest().authenticated()
-      )
-      .oauth2ResourceServer(rs -> rs
-        // 1) Validate Cognito JWTs
-        .jwt(jwt -> jwt.jwtAuthenticationConverter(cognitoJwtAuthConverter()))
-        // 2) Also accept tokens from the ACCESS_TOKEN cookie
-        .bearerTokenResolver(cookieOrHeaderBearerTokenResolver())
-      );
+    @Bean
+    SecurityFilterChain api(HttpSecurity http) throws Exception {
+        http.csrf(csrf -> csrf.disable()).cors(cors -> cors.configurationSource(request -> {
+            var cfg = new CorsConfiguration();
+            // TODO: set your frontend origin(s)
+            cfg.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+            cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+            cfg.setAllowedHeaders(List.of("*"));
+            cfg.setAllowCredentials(true); // needed if you send cookies cross-site
+            return cfg;
+        })).sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // preflight
+                        .requestMatchers("/auth/**", "/public/**").permitAll().anyRequest().authenticated())
+                .oauth2ResourceServer(rs -> rs
+                        // 1) Validate Cognito JWTs
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(cognitoJwtAuthConverter()))
+                        // 2) Also accept tokens from the ACCESS_TOKEN cookie
+                        .bearerTokenResolver(cookieOrHeaderBearerTokenResolver()));
 
-    return http.build();
-  }
+        return http.build();
+    }
 
-  /**
-   * Reads bearer token from Authorization header OR ACCESS_TOKEN cookie.
-   */
-  @Bean
-  BearerTokenResolver cookieOrHeaderBearerTokenResolver() {
-    return request -> {
-      // Try header first (standard)
-      DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
-      String token = header.resolve(request);
-      if (token != null) return token;
+    /**
+     * Reads bearer token from Authorization header OR ACCESS_TOKEN cookie.
+     */
+    @Bean
+    BearerTokenResolver cookieOrHeaderBearerTokenResolver() {
+        return request -> {
+            // Try header first (standard)
+            DefaultBearerTokenResolver header = new DefaultBearerTokenResolver();
+            String token = header.resolve(request);
+            if (token != null)
+                return token;
 
-      // Fallback to cookie
-      if (request.getCookies() != null) {
-        for (var c : request.getCookies()) {
-          if (ACCESS_TOKEN_COOKIE.equals(c.getName()) && c.getValue() != null && !c.getValue().isBlank()) {
-            return c.getValue();
-          }
-        }
-      }
-      return null;
-    };
-  }
+            // Fallback to cookie
+            if (request.getCookies() != null) {
+                for (var c : request.getCookies()) {
+                    if (ACCESS_TOKEN_COOKIE.equals(c.getName()) && c.getValue() != null && !c.getValue().isBlank()) {
+                        return c.getValue();
+                    }
+                }
+            }
+            return null;
+        };
+    }
 
-  /**
-   * Maps:
-   * - "cognito:groups": ["admin","manager"] -> ROLE_ADMIN, ROLE_MANAGER
-   * - plus any "scope" claims (if present) -> SCOPE_*
-   */
-  @Bean
-  JwtAuthenticationConverter cognitoJwtAuthConverter() {
-    JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter(); // SCOPE_*
-    JwtAuthenticationConverter conv = new JwtAuthenticationConverter();
-    conv.setJwtGrantedAuthoritiesConverter(jwt -> {
-      // scopes
-      Collection<GrantedAuthority> base = scopes.convert(jwt);
+    /**
+     * Maps: - "cognito:groups": ["admin","manager"] -> ROLE_ADMIN, ROLE_MANAGER -
+     * plus any "scope" claims (if present) -> SCOPE_*
+     */
+    @Bean
+    JwtAuthenticationConverter cognitoJwtAuthConverter() {
+        JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter(); // SCOPE_*
+        JwtAuthenticationConverter conv = new JwtAuthenticationConverter();
+        conv.setJwtGrantedAuthoritiesConverter(jwt -> {
+            // scopes
+            Collection<GrantedAuthority> base = scopes.convert(jwt);
 
-      // groups -> ROLE_*
-      @SuppressWarnings("unchecked")
-      List<String> groups = (List<String>) jwt.getClaims().getOrDefault("cognito:groups", List.of());
-      List<GrantedAuthority> roles = groups.stream()
-          .map(g -> new SimpleGrantedAuthority("ROLE_" + g.toUpperCase()))
-          .collect(Collectors.toList());
+            // groups -> ROLE_*
+            @SuppressWarnings("unchecked")
+            List<String> groups = (List<String>) jwt.getClaims().getOrDefault("cognito:groups", List.of());
+            List<GrantedAuthority> roles = groups.stream()
+                    .map(g -> new SimpleGrantedAuthority("ROLE_" + g.toUpperCase())).collect(Collectors.toList());
 
-      return roles.stream().collect(Collectors.toSet()); // include only roles if you prefer
-      // If you also want scopes, merge: new HashSet<>(Stream.concat(base.stream(), roles.stream()).toList());
-    });
-    return conv;
-  }
-  // @Bean
-  // JwtDecoder jwtDecoder(@Value("${cognito.issuer}") String issuer) {
-  //   return JwtDecoders.fromIssuerLocation(issuer);
-  // }
+            return roles.stream().collect(Collectors.toSet()); // include only roles if you prefer
+            // If you also want scopes, merge: new HashSet<>(Stream.concat(base.stream(),
+            // roles.stream()).toList());
+        });
+        return conv;
+    }
+    // @Bean
+    // JwtDecoder jwtDecoder(@Value("${cognito.issuer}") String issuer) {
+    // return JwtDecoders.fromIssuerLocation(issuer);
+    // }
 }
