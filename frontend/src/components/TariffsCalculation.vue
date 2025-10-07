@@ -241,7 +241,7 @@
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
                 <input
-                  :value="displayRate"
+                  :value="displayRate + '%'"
                   disabled
                   class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
                 />
@@ -275,7 +275,7 @@
               <span class="font-semibold">{{ currency(importPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}</span>
+              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}%</span>
               <span class="font-semibold">{{ currency(tariffAmount) }}</span>
             </div>
             <div class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between">
@@ -542,10 +542,6 @@ import { API_CONFIG } from '@/config/api.js'
 import * as d3 from 'd3'
 import * as topojson from 'topojson-client'
 
-/* ---------- Props from DB / parent ---------- */
-const props = defineProps({
-  rate: { type: Number, default: 0 }, // %
-})
 const emit = defineEmits(['save'])
 
 /* ---------- State ---------- */
@@ -926,9 +922,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 /* ---------- Derived values ---------- */
 const displayRate = computed(() => {
   if (selectedTariff.value?.rate != null) {
-    return Number(selectedTariff.value.rate);
+    return Number(selectedTariff.value.rate) * 100;
   }
-  return Number(props.rate || 0);
+  return 0;
 })
 
 const productPrice = computed(() => {
@@ -946,7 +942,7 @@ const beforeTariff = computed(() => {
   // Sum of product price and import price
   return importPrice.value + productPrice.value;
 })
-const tariffAmount = computed(() => +(beforeTariff.value * displayRate.value).toFixed(2))
+const tariffAmount = computed(() => +(beforeTariff.value * (displayRate.value/100.0)).toFixed(2))
 const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(2))
 
 /* ---------- Utils ---------- */
@@ -973,7 +969,7 @@ const emitSave = () => {
     hs: { chapter: form.chapter, heading: form.heading, subheading: form.subheading },
     tabulationSide: form.tabulationSide,
     route: { from: form.from, to: form.to },
-    rate: displayRate.value,
+    rate: displayRate.value /100.0,
     displayedProductPrice: internalDisplayedProductPrice.value,
     userPrice: beforeTariff.value,
     tariffAmount: tariffAmount.value,
