@@ -25,6 +25,10 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAut
 import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthResponse;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmSignUpRequest;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -81,11 +85,18 @@ public class AuthController {
     public record NewPasswordRequest(String username, String newPassword, String session,
             Map<String, String> attributes) {
     }
-//     {
-//   "username": "alice@example.com",
-//   "newPassword": "NewPassw0rd!",
-//   "session": "AYABeXU5YkQ2a...<copied from /auth/login 401>"
-// }
+
+    public record RegisterRequest(
+            String username,
+            String password,
+            String email, // optional but common
+            String phoneNumber, // optional; E.164 format like +15555550123
+            Map<String, String> attributes // optional extra user attributes (e.g., given_name, family_name)
+    ) {
+    }
+
+    public record ConfirmRequest(String username, String code) {
+    }
 
     // Helpers
     private void setCookie(HttpServletRequest req, HttpServletResponse res, String name, String value,
@@ -329,4 +340,82 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody RegisterRequest req) {
+        try {
+            // Build user attributes
+            java.util.List<AttributeType> attrs = new java.util.ArrayList<>();
+            if (req.email() != null && !req.email().isBlank()) {
+                attrs.add(AttributeType.builder().name("email").value(req.email()).build());
+            }
+            if (req.phoneNumber() != null && !req.phoneNumber().isBlank()) {
+                // Must be in E.164 format if your pool verifies phone numbers
+                attrs.add(AttributeType.builder().name("phone_number").value(req.phoneNumber()).build());
+            }
+            if (req.attributes() != null) {
+                req.attributes().forEach((k, v) -> {
+                    if (v != null) {
+                        attrs.add(AttributeType.builder().name(k).value(v).build());
+                    }
+                });
+            }
+
+            SignUpRequest.Builder b = SignUpRequest.builder()
+                    .clientId(clientId)
+                    .username(req.username())
+                    .password(req.password())
+                    .userAttributes(attrs);
+
+            String sh = secretHash(req.username());
+            if (sh != null)
+                b = b.secretHash(sh);
+
+            SignUpResponse resp = cognito.signUp(b.build());
+
+            // Cognito typically requires confirmation unless the pool auto-confirms.
+            boolean confirmed = resp.userConfirmed();
+            String destination = resp.codeDeliveryDetails() != null ? resp.codeDeliveryDetails().destination() : null;
+
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("userConfirmed", confirmed);
+            payload.put("message", confirmed
+                    ? "Registration complete."
+                    : "Registration created. Check your email/SMS for the verification code.");
+            if (destination != null)
+                payload.put("codeSentTo", destination);
+
+            return ResponseEntity.status(confirmed ? HttpStatus.CREATED : HttpStatus.ACCEPTED).body(payload);
+
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Register failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Register error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/confirm")
+    public ResponseEntity<?> confirm(@RequestBody ConfirmRequest req) {
+        try {
+            ConfirmSignUpRequest.Builder b = ConfirmSignUpRequest.builder()
+                    .clientId(clientId)
+                    .username(req.username())
+                    .confirmationCode(req.code());
+
+            String sh = secretHash(req.username());
+            if (sh != null)
+                b = b.secretHash(sh);
+
+            cognito.confirmSignUp(b.build());
+            return ResponseEntity.ok(new SimpleMessage("Account confirmed. You can now log in."));
+
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Confirm failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Confirm error: " + e.getMessage()));
+        }
+    }
 }
