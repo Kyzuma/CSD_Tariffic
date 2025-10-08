@@ -86,10 +86,7 @@ public class AuthController {
             Map<String, String> attributes) {
     }
 
-    public record RegisterRequest(
-            String username,
-            String password,
-            String email, // optional but common
+    public record RegisterRequest(String username, String password, String email, // optional but common
             String phoneNumber, // optional; E.164 format like +15555550123
             Map<String, String> attributes // optional extra user attributes (e.g., given_name, family_name)
     ) {
@@ -311,12 +308,8 @@ public class AuthController {
             }
 
             RespondToAuthChallengeResponse ch = cognito.respondToAuthChallenge(
-                    RespondToAuthChallengeRequest.builder()
-                            .challengeName(ChallengeNameType.NEW_PASSWORD_REQUIRED)
-                            .clientId(clientId)
-                            .session(req.session())
-                            .challengeResponses(responses)
-                            .build());
+                    RespondToAuthChallengeRequest.builder().challengeName(ChallengeNameType.NEW_PASSWORD_REQUIRED)
+                            .clientId(clientId).session(req.session()).challengeResponses(responses).build());
 
             AuthenticationResultType ar = ch.authenticationResult();
 
@@ -360,11 +353,8 @@ public class AuthController {
                 });
             }
 
-            SignUpRequest.Builder b = SignUpRequest.builder()
-                    .clientId(clientId)
-                    .username(req.username())
-                    .password(req.password())
-                    .userAttributes(attrs);
+            SignUpRequest.Builder b = SignUpRequest.builder().clientId(clientId).username(req.username())
+                    .password(req.password()).userAttributes(attrs);
 
             String sh = secretHash(req.username());
             if (sh != null)
@@ -378,9 +368,10 @@ public class AuthController {
 
             Map<String, Object> payload = new HashMap<>();
             payload.put("userConfirmed", confirmed);
-            payload.put("message", confirmed
-                    ? "Registration complete."
-                    : "Registration created. Check your email/SMS for the verification code.");
+            payload.put("message",
+                    confirmed
+                            ? "Registration complete."
+                            : "Registration created. Check your email/SMS for the verification code.");
             if (destination != null)
                 payload.put("codeSentTo", destination);
 
@@ -398,9 +389,7 @@ public class AuthController {
     @PostMapping("/confirm")
     public ResponseEntity<?> confirm(@RequestBody ConfirmRequest req) {
         try {
-            ConfirmSignUpRequest.Builder b = ConfirmSignUpRequest.builder()
-                    .clientId(clientId)
-                    .username(req.username())
+            ConfirmSignUpRequest.Builder b = ConfirmSignUpRequest.builder().clientId(clientId).username(req.username())
                     .confirmationCode(req.code());
 
             String sh = secretHash(req.username());
