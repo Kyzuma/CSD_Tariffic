@@ -109,6 +109,7 @@ const router = createRouter({
 // GET /auth/me — returns JWT claims when authenticated
 async function fetchMe() {
   const { data } = await http.get("/auth/me"); // cookies sent automatically
+  sessionStorage.setItem("me", JSON.stringify(data));
   return data; // claims object
 }
 
