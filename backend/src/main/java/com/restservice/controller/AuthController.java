@@ -25,6 +25,10 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAut
 import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthResponse;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmSignUpRequest;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -60,16 +64,35 @@ public class AuthController {
     // DTOs
     public record LoginRequest(String username, String password) {
     }
+
     public record ChallengeRequest(String session, String code, String username) {
     }
+
     public record RefreshRequest(String refreshToken) {
     }
+
     public record TokenBundle(String idToken, String accessToken, String refreshToken, Integer expiresIn,
             String tokenType) {
     }
+
     public record ChallengeNeeded(String challengeName, String session) {
     }
+
     public record SimpleMessage(String message) {
+    }
+
+    // Add alongside your other DTOs
+    public record NewPasswordRequest(String username, String newPassword, String session,
+            Map<String, String> attributes) {
+    }
+
+    public record RegisterRequest(String username, String password, String email, // optional but common
+            String phoneNumber, // optional; E.164 format like +15555550123
+            Map<String, String> attributes // optional extra user attributes (e.g., given_name, family_name)
+    ) {
+    }
+
+    public record ConfirmRequest(String username, String code) {
     }
 
     // Helpers
@@ -262,5 +285,126 @@ public class AuthController {
             return ResponseEntity.ok(jwtAuth.getToken().getClaims());
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new SimpleMessage("Not authenticated"));
+    }
+
+    // Handle the NEW_PASSWORD_REQUIRED challenge
+    @PostMapping("/challenge/new-password")
+    public ResponseEntity<?> newPassword(@RequestBody NewPasswordRequest req, HttpServletRequest httpReq,
+            HttpServletResponse res) {
+        try {
+            Map<String, String> responses = new HashMap<>();
+            responses.put("USERNAME", req.username());
+            responses.put("NEW_PASSWORD", req.newPassword());
+
+            // If your client has a secret, include SECRET_HASH
+            String sh = secretHash(req.username());
+            if (sh != null)
+                responses.put("SECRET_HASH", sh);
+
+            // If Cognito asked for additional user attributes, include them as
+            // userAttributes.<attr>
+            if (req.attributes() != null) {
+                req.attributes().forEach((k, v) -> responses.put("userAttributes." + k, v));
+            }
+
+            RespondToAuthChallengeResponse ch = cognito.respondToAuthChallenge(
+                    RespondToAuthChallengeRequest.builder().challengeName(ChallengeNameType.NEW_PASSWORD_REQUIRED)
+                            .clientId(clientId).session(req.session()).challengeResponses(responses).build());
+
+            AuthenticationResultType ar = ch.authenticationResult();
+
+            // Same cookie handling as your login
+            setCookie(httpReq, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
+            if (ar.refreshToken() != null && !ar.refreshToken().isEmpty()) {
+                setCookie(httpReq, res, COOKIE_REFRESH, ar.refreshToken(),
+                        (int) java.time.Duration.ofDays(14).toSeconds(), true);
+            }
+            setCookie(httpReq, res, COOKIE_ID, ar.idToken(), ar.expiresIn(), true);
+            setCookie(httpReq, res, COOKIE_USERNAME, req.username(), (int) java.time.Duration.ofDays(14).toSeconds(),
+                    true);
+
+            return ResponseEntity.ok(toBundle(ar));
+        } catch (software.amazon.awssdk.services.cognitoidentityprovider.model.CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new SimpleMessage("NEW_PASSWORD_REQUIRED failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("NEW_PASSWORD_REQUIRED error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody RegisterRequest req) {
+        try {
+            // Build user attributes
+            java.util.List<AttributeType> attrs = new java.util.ArrayList<>();
+            if (req.email() != null && !req.email().isBlank()) {
+                attrs.add(AttributeType.builder().name("email").value(req.email()).build());
+            }
+            if (req.phoneNumber() != null && !req.phoneNumber().isBlank()) {
+                // Must be in E.164 format if your pool verifies phone numbers
+                attrs.add(AttributeType.builder().name("phone_number").value(req.phoneNumber()).build());
+            }
+            if (req.attributes() != null) {
+                req.attributes().forEach((k, v) -> {
+                    if (v != null) {
+                        attrs.add(AttributeType.builder().name(k).value(v).build());
+                    }
+                });
+            }
+
+            SignUpRequest.Builder b = SignUpRequest.builder().clientId(clientId).username(req.username())
+                    .password(req.password()).userAttributes(attrs);
+
+            String sh = secretHash(req.username());
+            if (sh != null)
+                b = b.secretHash(sh);
+
+            SignUpResponse resp = cognito.signUp(b.build());
+
+            // Cognito typically requires confirmation unless the pool auto-confirms.
+            boolean confirmed = resp.userConfirmed();
+            String destination = resp.codeDeliveryDetails() != null ? resp.codeDeliveryDetails().destination() : null;
+
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("userConfirmed", confirmed);
+            payload.put("message",
+                    confirmed
+                            ? "Registration complete."
+                            : "Registration created. Check your email/SMS for the verification code.");
+            if (destination != null)
+                payload.put("codeSentTo", destination);
+
+            return ResponseEntity.status(confirmed ? HttpStatus.CREATED : HttpStatus.ACCEPTED).body(payload);
+
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Register failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Register error: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/confirm")
+    public ResponseEntity<?> confirm(@RequestBody ConfirmRequest req) {
+        try {
+            ConfirmSignUpRequest.Builder b = ConfirmSignUpRequest.builder().clientId(clientId).username(req.username())
+                    .confirmationCode(req.code());
+
+            String sh = secretHash(req.username());
+            if (sh != null)
+                b = b.secretHash(sh);
+
+            cognito.confirmSignUp(b.build());
+            return ResponseEntity.ok(new SimpleMessage("Account confirmed. You can now log in."));
+
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Confirm failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Confirm error: " + e.getMessage()));
+        }
     }
 }
