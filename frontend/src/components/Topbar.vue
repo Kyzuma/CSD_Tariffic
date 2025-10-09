@@ -35,21 +35,45 @@
 
         <!-- Else: show profile -->
         <template v-else>
-          <RouterLink
-            to="/profile"
-            class="group flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-brand-50"
-          >
-            <div class="h-8 w-8 rounded-full bg-brand-600 grid place-items-center text-white">
-              <!-- replace with <img> for a real avatar -->
-              <span class="text-xs font-bold">
-                {{ profileInitial }}
-              </span>
-            </div>
-            <div class="hidden sm:block text-left">
-              <div class="text-sm font-medium text-slate-800 leading-none">{{ profileName }}</div>
-              <div class="text-xs text-slate-500 leading-none mt-0.5">{{ profileRole }}</div>
-            </div>
-          </RouterLink>
+          <div class="relative" @mouseenter="showLogout = true" @mouseleave="showLogout = false">
+            <RouterLink
+              to="/profile"
+              class="group flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-brand-50"
+            >
+              <div class="h-8 w-8 rounded-full bg-brand-600 grid place-items-center text-white">
+                <!-- replace with <img> for a real avatar -->
+                <span class="text-xs font-bold">
+                  {{ profileInitial }}
+                </span>
+              </div>
+              <div class="hidden sm:block text-left">
+                <div class="text-sm font-medium text-slate-800 leading-none">{{ profileName }}</div>
+                <div class="text-xs text-slate-500 leading-none mt-0.5">{{ profileRole }}</div>
+              </div>
+            </RouterLink>
+
+            <!-- Logout button that appears on hover -->
+            <transition
+              enter-active-class="transition ease-out duration-100"
+              enter-from-class="transform opacity-0 scale-95"
+              enter-to-class="transform opacity-100 scale-100"
+              leave-active-class="transition ease-in duration-75"
+              leave-from-class="transform opacity-100 scale-100"
+              leave-to-class="transform opacity-0 scale-95"
+            >
+              <div
+                v-if="showLogout"
+                class="absolute right-0 top-full mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-50"
+              >
+                <button
+                  @click="handleLogout"
+                  class="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            </transition>
+          </div>
         </template>
       </div>
     </div>
@@ -68,6 +92,9 @@ const props = defineProps({
 defineEmits(['toggle-sidebar'])
 
 const isLoggedIn = ref(false)
+const profileName = ref('Guest')
+const profileRole = ref('Administrator')
+const showLogout = ref(false)
 
 // placeholder for JWT cookie check
 onMounted(() => {
@@ -76,5 +103,10 @@ onMounted(() => {
   isLoggedIn.value = false
 })
 
-const profileInitial = computed(() => props.profileName.charAt(0).toUpperCase())
+const profileInitial = computed(() => profileName.value.charAt(0).toUpperCase())
+
+async function handleLogout() {
+  await AuthService.logout()
+  window.location.href = '/'
+}
 </script>
