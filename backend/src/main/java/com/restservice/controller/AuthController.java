@@ -93,8 +93,8 @@ public class AuthController {
       Map<String, String> attributes) {
   }
 
-  public record RegisterRequest(String username, String password, String email, // optional but common
-      String phoneNumber, // optional; E.164 format like +15555550123
+  public record RegisterRequest(String username, String password, String email, // not optional
+      String phoneNumber, // not optional; E.164 format like +15555550123
       Map<String, String> attributes // optional extra user attributes (e.g., given_name, family_name)
   ) {
   }
