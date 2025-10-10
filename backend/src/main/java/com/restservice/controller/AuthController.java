@@ -39,6 +39,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -298,14 +299,16 @@ public class AuthController {
     try {
       // Decode and validate ID token
       Jwt jwt = jwtDecoder.decode(idToken);
+      Map<String, Object> claims = jwt.getClaims();
 
-      Map<String, Object> userInfo = new HashMap<>();
-      userInfo.put("email", jwt.getClaimAsString("email"));
-      // userInfo.put("username", jwt.getClaimAsString("cognito:username"));
-      // userInfo.put("groups", jwt.getClaim("cognito:groups"));
-      userInfo.put("email_verified", jwt.getClaim("email_verified"));
+      // Remove sensitive/unnecessary claims
+      Map<String, Object> filteredClaims = claims.entrySet().stream()
+          .filter(entry -> !entry.getKey().equals("aud"))
+          .filter(entry -> !entry.getKey().equals("iss"))
+          .filter(entry -> !entry.getKey().equals("token_use"))
+          .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 
-      return ResponseEntity.ok(userInfo);
+      return ResponseEntity.ok(filteredClaims);
     } catch (JwtException e) {
       return ResponseEntity.status(401).body(new SimpleMessage("Invalid token"));
     }

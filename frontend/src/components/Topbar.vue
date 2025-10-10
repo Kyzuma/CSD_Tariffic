@@ -83,11 +83,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-
-const props = defineProps({
-  profileName: { type: String, default: 'Jane Doe' },
-  profileRole: { type: String, default: 'Administrator' },
-})
+import { http } from '@/lib/http'
 
 defineEmits(['toggle-sidebar'])
 
@@ -96,17 +92,35 @@ const profileName = ref('Guest')
 const profileRole = ref('Administrator')
 const showLogout = ref(false)
 
-// placeholder for JWT cookie check
-onMounted(() => {
-  // TODO: Replace this with real cookie check logic
-  // e.g., isLoggedIn.value = !!getCookie('jwt')
-  isLoggedIn.value = false
+// Check authentication via /auth/me
+onMounted(async () => {
+  try {
+    const { data } = await http.get('/auth/me')
+    isLoggedIn.value = true
+
+    // Extract user info from claims
+    console.log(data);
+    if (data.name) {
+      profileName.value = data.name
+    } else if (data.email) {
+      profileName.value = data.email.split('@')[0]
+    }
+
+    // TODO: Set role from cognito:groups if needed
+  } catch (error) {
+    isLoggedIn.value = false
+  }
 })
 
 const profileInitial = computed(() => profileName.value.charAt(0).toUpperCase())
 
 async function handleLogout() {
-  await AuthService.logout()
-  window.location.href = '/'
+  try {
+    await http.post('/auth/logout')
+  } catch (error) {
+    console.error('Logout failed:', error)
+  } finally {
+    window.location.href = '/login'
+  }
 }
 </script>
