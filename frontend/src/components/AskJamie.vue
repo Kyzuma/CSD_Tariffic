@@ -182,7 +182,7 @@ export default {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #c46b2c;
   border: none;
   color: white;
   cursor: pointer;
