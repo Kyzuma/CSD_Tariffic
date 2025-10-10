@@ -15,6 +15,7 @@
     "html2canvas": "^1.4.1",
     "jspdf": "^3.0.3",
     "tailwindcss": "^4.1.12",
+    "three": "^0.180.0",
     "topojson-client": "^3.1.0",
     "vue": "^3.5.18",
     "vue-router": "^4.5.1"
