@@ -33,6 +33,7 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeTy
 import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpResponse;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmSignUpRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.GlobalSignOutRequest;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -279,11 +280,28 @@ public class AuthController {
   }
 
   @PostMapping("/logout")
-  public ResponseEntity<SimpleMessage> logout(HttpServletResponse res) {
+  public ResponseEntity<SimpleMessage> logout(
+      @CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
+      HttpServletResponse res) {
+
+    // Invalidate tokens in Cognito
+    if (accessToken != null && !accessToken.isBlank()) {
+      try {
+        cognito.globalSignOut(GlobalSignOutRequest.builder()
+            .accessToken(accessToken)
+            .build());
+      } catch (CognitoIdentityProviderException e) {
+        // Log error but continue with cookie clearing
+        System.err.println("Global sign out failed: " + e.awsErrorDetails().errorMessage());
+      }
+    }
+
+    // Clear cookies
     clearCookie(res, COOKIE_ACCESS);
     clearCookie(res, COOKIE_REFRESH);
     clearCookie(res, COOKIE_ID);
     clearCookie(res, COOKIE_USERNAME);
+
     return ResponseEntity.ok(new SimpleMessage("Logged out"));
   }
 
