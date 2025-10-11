@@ -145,13 +145,48 @@
 				</colgroup>
 				<thead class="bg-slate-50 text-slate-600">
 					<tr>
-						<th class="px-4 py-3 text-left font-semibold">HS Code</th>
-						<th class="px-4 py-3 text-left font-semibold">Origin</th>
-						<th class="px-4 py-3 text-left font-semibold">Destination</th>
-						<th class="px-4 py-3 text-left font-semibold">Rate</th>
-						<th class="px-4 py-3 text-left font-semibold">Status</th>
-						<th class="px-4 py-3 text-left font-semibold">Start</th>
-						<th class="px-4 py-3 text-left font-semibold">End</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('hs')">
+							<div class="flex items-center gap-1">
+								HS Code
+								<span v-if="sort.key === 'hs'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('origin')">
+							<div class="flex items-center gap-1">
+								Origin
+								<span v-if="sort.key === 'origin'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('destination')">
+							<div class="flex items-center gap-1">
+								Destination
+								<span v-if="sort.key === 'destination'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('rate')">
+							<div class="flex items-center gap-1">
+								Rate
+								<span v-if="sort.key === 'rate'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('status')">
+							<div class="flex items-center gap-1">
+								Status
+								<span v-if="sort.key === 'status'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('startDate')">
+							<div class="flex items-center gap-1">
+								Start
+								<span v-if="sort.key === 'startDate'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('endDate')">
+							<div class="flex items-center gap-1">
+								End
+								<span v-if="sort.key === 'endDate'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
 						<th class="px-4 py-3 text-left font-semibold">Description</th>
 						<th class="px-4 py-3 text-right font-semibold">Actions</th>
 					</tr>
@@ -430,6 +465,15 @@ const formatRate = (val) => (val == null ? '—' : `${(Number(val) <= 1 ? Number
 
 const nextPage = () => { if (page.index < paged.value.totalPages - 1) page.index++ }
 const prevPage = () => { if (page.index > 0) page.index-- }
+
+const toggleSort = (key) => {
+	if (sort.key === key) {
+		sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'
+	} else {
+		sort.key = key
+		sort.dir = 'asc'
+	}
+}
 
 onMounted(loadAll)
 </script>
