@@ -343,8 +343,8 @@
                 v-model="comparison[i-1].productPrice"
                 type="text"
                 placeholder="$0.00"
-                class="w-full text-center rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
-                @blur="formatComparisonPrice(i-1, 'productPrice')"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
               />
             </div>
           </div>
@@ -359,8 +359,8 @@
                 v-model="comparison[i-1].importPrice"
                 type="text"
                 placeholder="$0.00"
-                class="w-full text-center rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
-                @blur="formatComparisonPrice(i-1, 'importPrice')"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
               />
             </div>
           </div>
@@ -375,7 +375,8 @@
                 v-model="comparison[i-1].hsCode"
                 type="text"
                 placeholder="e.g., 010121"
-                class="w-full text-center rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
               />
             </div>
           </div>
@@ -390,7 +391,40 @@
                 v-model="comparison[i-1].from"
                 type="text"
                 placeholder="From country"
-                class="w-full text-center rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Destination -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].to"
+                type="text"
+                placeholder="To country"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Tariff Rate -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Tariff Rate</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].rate"
+                type="text"
+                placeholder="0%"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
               />
             </div>
           </div>
