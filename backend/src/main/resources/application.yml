@@ -1,7 +1,6 @@
 spring:
   profiles:
-    # Toggle between profiles
-    active: dev # 'dev' to connect to AWS, 'local' to connect locally
+    active: dev
 ---
 spring:
   config:
@@ -13,7 +12,7 @@ spring:
     password: ${DB_PASS}
   jpa:
     hibernate:
-      ddl-auto: validate # use Flyway to manage schema; don't auto-create
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
@@ -24,11 +23,30 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  security:
+    oauth2:
+      # keep client only if you still use OIDC login elsewhere; it's fine to leave it
+      client:
+        registration:
+          cognito:
+            client-id: ${VITE_COGNITO_APP_CLIENT_ID}
+            client-secret: ${VITE_COGNITO_APP_CLIENT_SECRET:}
+            scope: openid, email, profile
+            provider: cognito
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          cognito:
+            issuer-uri: https://cognito-idp.${VITE_COGNITO_REGION}.amazonaws.com/${VITE_COGNITO_USER_POOL_ID}
+      # ✅ add this for resource server (JwtDecoder)
+      resourceserver:
+        jwt:
+          issuer-uri: https://cognito-idp.${VITE_COGNITO_REGION}.amazonaws.com/${VITE_COGNITO_USER_POOL_ID}
+
 logging:
   level:
     org.hibernate.SQL: warn
     org.hibernate.orm.jdbc.bind: warn
-
 ---
 spring:
   config:
@@ -49,5 +67,50 @@ spring:
           time_zone: "Asia/Singapore"
         format_sql: true
   flyway:
-    enabled: false # disable flyway locally if you don’t want migrations on H2
+    enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://cognito-idp.${VITE_COGNITO_REGION}.amazonaws.com/${VITE_COGNITO_USER_POOL_ID}
 
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  # In-memory DB for tests
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop     # build schema for each test run
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: "Asia/Singapore"
+
+  flyway:
+    enabled: false
+
+  # Exclude security so no JwtDecoder is required in test context
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+# Use a random port when a web server is started by tests
+server:
+  port: 0
+
+logging:
+  level:
+    root: warn
+    org.springframework.test: info
