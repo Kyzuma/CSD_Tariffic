@@ -178,11 +178,11 @@ export default {
 .chat-toggle-btn {
   position: fixed;
   bottom: 24px;
-  right: 24px;
+  left: 24px;
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #c46b2c;
   border: none;
   color: white;
   cursor: pointer;
@@ -203,7 +203,7 @@ export default {
 .chat-window {
   position: fixed;
   bottom: 24px;
-  right: 24px;
+  left: 24px;
   width: 380px;
   height: 600px;
   background: white;
@@ -471,12 +471,12 @@ export default {
     width: calc(100vw - 32px);
     height: calc(100vh - 100px);
     bottom: 16px;
-    right: 16px;
+    left: 16px;
   }
 
   .chat-toggle-btn {
     bottom: 16px;
-    right: 16px;
+    left: 16px;
   }
 }
 

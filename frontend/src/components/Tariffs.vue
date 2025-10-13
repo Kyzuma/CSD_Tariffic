@@ -18,8 +18,8 @@
 		</div>
 
 		<!-- Filters -->
-		<div class="mb-8 grid grid-cols-5 gap-3">
-			<!-- Search -->
+		<div class="mb-8 grid grid-cols-6 gap-3">
+		<!-- Search -->
 			<div class="col-span-1">
 				<label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
 				<div class="relative">
@@ -73,6 +73,20 @@
 				<input v-model="filters.to" type="date"
 					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400" />
 			</div>
+
+			<!-- Status -->
+			<div class="col-span-1">
+				<label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
+				<select
+					v-model="filters.status"
+					class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+				>
+					<option value="">All</option>
+					<option value="incoming">Incoming</option>
+					<option value="active">Active</option>
+					<option value="expired">Expired</option>
+				</select>
+			</div>
 		</div>
 
 		<!-- Toolbar -->
@@ -90,6 +104,7 @@
 					<option value="origin">Origin (ISO)</option>
 					<option value="destination">Destination (ISO)</option>
 					<option value="rate">Rate</option>
+					<option value="status">Status</option>
 					<option value="startDate">Start Date</option>
 					<option value="endDate">End Date</option>
 				</select>
@@ -118,23 +133,60 @@
 		<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
 			<table class="min-w-full text-sm table-fixed">
 				<colgroup>
-					<col class="w-[17%]">
-					<col class="w-[12%]">
-					<col class="w-[12%]">
+					<col class="w-[15%]">
+					<col class="w-[10%]">
+					<col class="w-[10%]">
 					<col class="w-[8%]">
-					<col class="w-[11%]">
-					<col class="w-[11%]">
-					<col class="w-[21%]">
+					<col class="w-[8%]">
+					<col class="w-[9%]">
+					<col class="w-[9%]">
+					<col class="w-[23%]">
 					<col class="w-[8%]">
 				</colgroup>
 				<thead class="bg-slate-50 text-slate-600">
 					<tr>
-						<th class="px-4 py-3 text-left font-semibold">HS Code</th>
-						<th class="px-4 py-3 text-left font-semibold">Origin</th>
-						<th class="px-4 py-3 text-left font-semibold">Destination</th>
-						<th class="px-4 py-3 text-left font-semibold">Rate</th>
-						<th class="px-4 py-3 text-left font-semibold">Start</th>
-						<th class="px-4 py-3 text-left font-semibold">End</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('hs')">
+							<div class="flex items-center gap-1">
+								HS Code
+								<span v-if="sort.key === 'hs'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('origin')">
+							<div class="flex items-center gap-1">
+								Origin
+								<span v-if="sort.key === 'origin'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('destination')">
+							<div class="flex items-center gap-1">
+								Destination
+								<span v-if="sort.key === 'destination'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('rate')">
+							<div class="flex items-center gap-1">
+								Rate
+								<span v-if="sort.key === 'rate'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('status')">
+							<div class="flex items-center gap-1">
+								Status
+								<span v-if="sort.key === 'status'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('startDate')">
+							<div class="flex items-center gap-1">
+								Start
+								<span v-if="sort.key === 'startDate'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
+						<th class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors" @click.stop="toggleSort('endDate')">
+							<div class="flex items-center gap-1">
+								End
+								<span v-if="sort.key === 'endDate'" class="text-xs">{{ sort.dir === 'asc' ? '▲' : '▼' }}</span>
+							</div>
+						</th>
 						<th class="px-4 py-3 text-left font-semibold">Description</th>
 						<th class="px-4 py-3 text-right font-semibold">Actions</th>
 					</tr>
@@ -172,8 +224,11 @@
 						</td>
 
 						<td class="px-4 py-3 text-slate-700">{{ formatRate(t.rate) }}</td>
+						<td class="px-4 py-3">
+							<span :class="statusChip(getTariffStatus(t))">{{ prettyStatus(getTariffStatus(t)) }}</span>
+						</td>
 						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.startDate) }}</td>
-						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.endDate) || '—' }}</td>
+						<td class="px-4 py-3 text-slate-700">{{ formatDate(t.endDate) || '-' }}</td>
 
 						<td class="px-4 py-3 text-slate-700">
 							<span :title="t.description">{{ truncate(t.description, 64) }}</span>
@@ -194,7 +249,7 @@
 					</tr>
 
 					<tr v-if="!paged.items.length">
-						<td colspan="8" class="px-4 py-10 text-center text-slate-500">No tariffs found.</td>
+						<td colspan="9" class="px-4 py-10 text-center text-slate-500">No tariffs found.</td>
 					</tr>
 				</tbody>
 			</table>
@@ -227,10 +282,11 @@
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from 'vue'
 import { http, parseHttpError } from '@/lib/http'
+import { LoadingScreen } from '@/components/LoadingScreen'
 
 const showMessage = inject('showMessage')
 
-const showDescriptions = ref(false)
+let loadingScreen = null
 
 const rows = ref([])
 const loading = ref(true)
@@ -244,14 +300,61 @@ const isExpired = (tariff) => {
 	return endDate < today
 }
 
+const getTariffStatus = (tariff) => {
+	const today = new Date()
+	today.setHours(0, 0, 0, 0)
+	const startDate = new Date(tariff.startDate)
+	startDate.setHours(0, 0, 0, 0)
+	
+	if (startDate > today) return 'incoming'
+	if (!tariff.endDate) return 'active'
+	
+	const endDate = new Date(tariff.endDate)
+	endDate.setHours(0, 0, 0, 0)
+	return endDate < today ? 'expired' : 'active'
+}
+
+const prettyStatus = (s) => ({ 
+	incoming: 'Incoming', 
+	active: 'Active', 
+	expired: 'Expired' 
+}[s] || s)
+
+const statusChip = (s) => ({
+	incoming: 'inline-flex items-center rounded-full bg-blue-50 text-blue-800 px-2.5 py-0.5 text-xs font-medium',
+	active: 'inline-flex items-center rounded-full bg-brand-50 text-brand-800 px-2.5 py-0.5 text-xs font-medium',
+	expired: 'inline-flex items-center rounded-full bg-slate-200 text-slate-800 px-2.5 py-0.5 text-xs font-medium',
+}[s] || 'inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-medium')
+
 async function loadAll() {
 	loading.value = true
 	loadError.value = ''
+	
+	// Show loading screen
+	if (!loadingScreen) {
+		loadingScreen = new LoadingScreen()
+	}
+	loadingScreen.show()
+	
 	try {
 		const { data } = await http.get('/tariffs')
-		// If backend doesn't include a top-level id yet, synthesize one for routing.
+		
+		// Simulate progress updates (since we don't have real progress tracking)
+		let progress = 0
+		const progressInterval = setInterval(() => {
+			progress += 20
+			loadingScreen.updateProgress(progress)
+			if (progress >= 100) {
+				clearInterval(progressInterval)
+			}
+		}, 100)
+		
 		rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 }))
+		
+		// Complete the progress
+		loadingScreen.updateProgress(100)
 	} catch (err) {
+		loadingScreen.hide() // Hide on error
 		const e = parseHttpError(err)
 		loadError.value = e.message
 		showMessage && showMessage('danger', e.message)
@@ -270,7 +373,7 @@ const searchInput = ref(''); const search = ref(''); let t
 watch(searchInput, (v) => { clearTimeout(t); t = setTimeout(() => { search.value = v.trim().toLowerCase() }, 250) })
 
 /** Filters */
-const filters = reactive({ originIso: '', destIso: '', from: '', to: '' })
+const filters = reactive({ originIso: '', destIso: '', from: '', to: '', status: '' })
 
 /** Sorting */
 const sort = reactive({ key: 'startDate', dir: 'desc' }) // keys: 'hs' | 'origin' | 'destination' | 'rate' | 'startDate' | 'endDate'
@@ -315,6 +418,11 @@ const filteredAndSorted = computed(() => {
 		list = list.filter(r => r.startDate && new Date(r.startDate) <= end)
 	}
 
+	// status filter
+	if (filters.status) {
+		list = list.filter(r => getTariffStatus(r) === filters.status)
+	}
+
 	// sort
 	list.sort((a, b) => {
 		let A, B
@@ -323,9 +431,9 @@ const filteredAndSorted = computed(() => {
 			case 'origin':     A = originIso(a); B = originIso(b); break
 			case 'destination':A = destIso(a); B = destIso(b); break
 			case 'rate':       A = Number(a.rate); B = Number(b.rate); break
+			case 'status':     A = getTariffStatus(a); B = getTariffStatus(b); break
 			case 'startDate':  A = new Date(a.startDate); B = new Date(b.startDate); break
 			case 'endDate':    A = a.endDate ? new Date(a.endDate) : 0; B = b.endDate ? new Date(b.endDate) : 0; break
-			default:           A = ''; B = ''
 		}
 		if (A == null && B == null) return 0
 		if (A == null) return 1
@@ -345,7 +453,7 @@ const paged = computed(() => {
 })
 
 watch(
-	[() => filters.originIso, () => filters.destIso, () => filters.from, () => filters.to, search, () => sort.key, () => sort.dir, () => page.size],
+	[() => filters.originIso, () => filters.destIso, () => filters.from, () => filters.to, () => filters.status, search, () => sort.key, () => sort.dir, () => page.size],
 	() => { page.index = 0 }
 )
 
@@ -357,6 +465,15 @@ const formatRate = (val) => (val == null ? '—' : `${(Number(val) <= 1 ? Number
 
 const nextPage = () => { if (page.index < paged.value.totalPages - 1) page.index++ }
 const prevPage = () => { if (page.index > 0) page.index-- }
+
+const toggleSort = (key) => {
+	if (sort.key === key) {
+		sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'
+	} else {
+		sort.key = key
+		sort.dir = 'asc'
+	}
+}
 
 onMounted(loadAll)
 </script>
