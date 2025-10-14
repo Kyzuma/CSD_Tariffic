@@ -573,6 +573,7 @@
 <script setup>
 import { reactive, computed, onMounted, onBeforeUnmount, ref, nextTick, watch } from 'vue'
 import { API_CONFIG } from '@/config/api.js'
+import { http } from '@/lib/http.js'
 import * as d3 from 'd3'
 import * as topojson from 'topojson-client'
 
@@ -737,8 +738,8 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
   const hscode = chapter.substring(0,2) + heading.substring(0,2) + subheading.substring(0,2);
   console.log('HS Code:', hscode);
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.TARIFFS}/active/hs/${hscode}`);
-    const tariffs = await response.json();
+    const response = await http.get(`${API_CONFIG.ENDPOINTS.TARIFFS}/active/hs/${hscode}`);
+    const tariffs = response.data;
     console.log('Tariffs response:', tariffs);
     availableTariffs.value = tariffs;
 
@@ -878,8 +879,8 @@ const selectChapter = async (v) => {
   const hscat = v.match(/^(\d{2})/);
   if (hscat) {
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSHEADINGS}/${hscat[1]}`);
-      const headingsResp = await response.json();
+      const response = await http.get(`${API_CONFIG.ENDPOINTS.HSHEADINGS}/${hscat[1]}`);
+      const headingsResp = response.data;
       const headingsList = headingsResp.map(x => `${x.hsHeadCode} ${x.description}`);
       headings.value = headingsList;
     } catch (error) {
@@ -903,8 +904,8 @@ const selectHeading = async (v) => {
 
   if (chapterCode && headingCode) {
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSCODES}/${chapterCode[1]}/${headingCode[1]}`);
-      const subheadingsResp = await response.json();
+      const response = await http.get(`${API_CONFIG.ENDPOINTS.HSCODES}/${chapterCode[1]}/${headingCode[1]}`);
+      const subheadingsResp = response.data;
       const subheadingsList = subheadingsResp.map(x => `${x.hscode.substring(4)} ${x.description}`);
       subheadings.value = subheadingsList;
     } catch (error) {
@@ -1015,8 +1016,8 @@ const emitSave = () => {
 /*  fetch country data*/
 onMounted(async () => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.COUNTRY}`);
-    const countries = await response.json();
+    const response = await http.get(API_CONFIG.ENDPOINTS.COUNTRY);
+    const countries = response.data;
     const locationList = countries.map(country => `${country.isocode} ${country.name}`);
     allLocations.value = locationList;
     locations.value = locationList;
@@ -1030,8 +1031,8 @@ onMounted(async () => {
 // Fetch hs chapter
 onMounted(async () => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSCHAPTER}`);
-    const chaptersResp = await response.json();
+    const response = await http.get(API_CONFIG.ENDPOINTS.HSCHAPTER);
+    const chaptersResp = response.data;
     const chaptersList = chaptersResp.map(x => `${x.catCode} ${x.description}`);
     chapters.value = chaptersList;
   } catch (error) {
@@ -1042,7 +1043,7 @@ onMounted(async () => {
 // Fetch world data for globe
 onMounted(async () => {
   try {
-    const response = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+    const response = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json');
     const data = await response.json();
     worldData.value = data;
     renderGlobe();
