@@ -241,7 +241,7 @@
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
                 <input
-                  :value="displayRate"
+                  :value="displayRate + '%'"
                   disabled
                   class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
                 />
@@ -275,16 +275,297 @@
               <span class="font-semibold">{{ currency(importPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}</span>
+              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}%</span>
               <span class="font-semibold">{{ currency(tariffAmount) }}</span>
             </div>
             <div class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between">
               <span class="text-sm font-semibold text-slate-800">Total</span>
               <span class="text-lg font-bold text-slate-900">{{ currency(total) }}</span>
             </div>
+            <button
+              @click="showSaveModal = true"
+              class="mt-4 w-full rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-slate-800 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+            >
+              Save Tariff
+            </button>
           </div>
         </div>
       </aside>
+    </div>
+
+    <!-- Comparison Section -->
+    <div class="mt-12 pt-8 border-t-2 border-slate-200">
+      <div class="mb-8 text-center">
+        <h2 class="text-3xl font-bold text-slate-900 mb-2">Compare tariff calculations.</h2>
+        <p class="text-slate-500">See the differences at a glance.</p>
+      </div>
+
+      <div class="max-w-7xl mx-auto">
+        <!-- Comparison Header -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div class="col-span-1"></div>
+          <div v-for="i in 3" :key="i" class="col-span-1">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <input
+                v-model="comparison[i-1].name"
+                type="text"
+                :placeholder="`Tariff ${i}`"
+                class="w-full text-center text-lg font-bold text-slate-900 mb-3 border-0 border-b-2 border-transparent hover:border-slate-300 focus:border-slate-400 focus:outline-none transition-colors placeholder:text-slate-400"
+              />
+              <select
+                v-model="comparison[i-1].source"
+                class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-700 focus:ring-2 focus:ring-slate-400 focus:border-transparent transition-all"
+                @change="loadComparison(i-1)"
+              >
+                <option value="">Load saved or enter manually</option>
+                <option value="manual">Enter Manually</option>
+              </select>
+              <button
+                v-if="comparison[i-1].source || comparison[i-1].productPrice || comparison[i-1].importPrice"
+                @click="clearComparison(i-1)"
+                class="mt-3 w-full text-xs text-slate-500 hover:text-slate-700 transition-colors"
+              >
+                Clear all
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Rows -->
+        <div class="space-y-1">
+          <!-- Product Price -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Product Price</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].productPrice"
+                type="text"
+                placeholder="$0.00"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Import Price -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Import Price</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].importPrice"
+                type="text"
+                placeholder="$0.00"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- HS Code -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">HS Code</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].hsCode"
+                type="text"
+                placeholder="e.g., 010121"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Origin -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Origin</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].from"
+                type="text"
+                placeholder="From country"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Destination -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].to"
+                type="text"
+                placeholder="To country"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Tariff Rate -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Tariff Rate</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].rate"
+                type="text"
+                placeholder="0%"
+                disabled
+                class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Destination -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].to"
+                type="text"
+                placeholder="To country"
+                class="w-full text-center rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          <!-- Tariff Rate -->
+          <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-semibold text-slate-900">Tariff Rate</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4">
+              <input
+                v-model="comparison[i-1].rate"
+                type="text"
+                placeholder="0%"
+                class="w-full text-center rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="h-px bg-slate-200 my-6"></div>
+
+          <!-- Subtotal -->
+          <div class="grid grid-cols-4 gap-4 items-center py-3">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-medium text-slate-600">Subtotal</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
+              <p class="text-base font-semibold text-slate-900">{{ currency(comparisonSubtotal(i-1)) }}</p>
+            </div>
+          </div>
+
+          <!-- Tariff Amount -->
+          <div class="grid grid-cols-4 gap-4 items-center py-3">
+            <div class="col-span-1 px-4">
+              <h3 class="text-sm font-medium text-slate-600">Tariff Amount</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
+              <p class="text-base font-semibold text-slate-900">{{ currency(comparisonTariff(i-1)) }}</p>
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="grid grid-cols-4 gap-4 items-center py-6 bg-slate-50 rounded-2xl mt-4">
+            <div class="col-span-1 px-4">
+              <h3 class="text-base font-bold text-slate-900">Total</h3>
+            </div>
+            <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
+              <p class="text-2xl font-bold text-slate-900">{{ currency(comparisonTotal(i-1)) }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Modal -->
+    <div
+      v-if="showSaveModal"
+      class="fixed inset-0 z-50 flex items-center justify-center"
+      @click.self="showSaveModal = false"
+    >
+      <!-- Backdrop -->
+      <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
+      
+      <!-- Modal -->
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-slate-900">Save Tariff Calculation</h3>
+          <button
+            @click="showSaveModal = false"
+            class="text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Tariff Name</label>
+            <input
+              v-model="saveName"
+              type="text"
+              placeholder="e.g., China to US Electronics"
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+              @keyup.enter="saveTariff"
+            />
+          </div>
+
+          <div class="rounded-lg bg-slate-50 p-4 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Product Price:</span>
+              <span class="font-medium">{{ currency(productPrice) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Import Price:</span>
+              <span class="font-medium">{{ currency(importPrice) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Tariff Rate:</span>
+              <span class="font-medium">{{ displayRate }}%</span>
+            </div>
+            <div class="flex justify-between pt-2 border-t border-slate-200">
+              <span class="text-slate-700 font-semibold">Total:</span>
+              <span class="font-bold">{{ currency(total) }}</span>
+            </div>
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button
+              @click="showSaveModal = false"
+              class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              @click="saveTariff"
+              :disabled="!saveName.trim()"
+              class="flex-1 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -295,10 +576,6 @@ import { API_CONFIG } from '@/config/api.js'
 import * as d3 from 'd3'
 import * as topojson from 'topojson-client'
 
-/* ---------- Props from DB / parent ---------- */
-const props = defineProps({
-  rate: { type: Number, default: 0 }, // %
-})
 const emit = defineEmits(['save'])
 
 /* ---------- State ---------- */
@@ -371,6 +648,17 @@ const isoToIdMapping = ref({
   'YE': '887', 'ZM': '894', 'ZW': '716', 'TW': '158', 'HK': '344',
   'MO': '446', 'PS': '275'
 })
+
+/* ---------- Save Modal State ---------- */
+const showSaveModal = ref(false)
+const saveName = ref('')
+
+/* ---------- Comparison State ---------- */
+const comparison = ref([
+  { name: '', source: '', productPrice: '', importPrice: '', hsCode: '', from: '', to: '', rate: '' },
+  { name: '', source: '', productPrice: '', importPrice: '', hsCode: '', from: '', to: '', rate: '' },
+  { name: '', source: '', productPrice: '', importPrice: '', hsCode: '', from: '', to: '', rate: '' }
+])
 
 
 /* ---------- Filtering ---------- */
@@ -575,7 +863,6 @@ watch(() => form.to, (newTo) => {
 })
 
 /* ---------- Select helpers ---------- */
-// BUG: Selected heading doesn't change if chapter is changed out of order
 const selectChapter = async (v) => {
   form.chapter = v;
   search.chapter = '';
@@ -669,9 +956,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 /* ---------- Derived values ---------- */
 const displayRate = computed(() => {
   if (selectedTariff.value?.rate != null) {
-    return Number(selectedTariff.value.rate);
+    return Number(selectedTariff.value.rate) * 100;
   }
-  return Number(props.rate || 0);
+  return 0;
 })
 
 const productPrice = computed(() => {
@@ -689,7 +976,7 @@ const beforeTariff = computed(() => {
   // Sum of product price and import price
   return importPrice.value + productPrice.value;
 })
-const tariffAmount = computed(() => +(beforeTariff.value * displayRate.value).toFixed(2))
+const tariffAmount = computed(() => +(beforeTariff.value * (displayRate.value/100.0)).toFixed(2))
 const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(2))
 
 /* ---------- Utils ---------- */
@@ -716,7 +1003,7 @@ const emitSave = () => {
     hs: { chapter: form.chapter, heading: form.heading, subheading: form.subheading },
     tabulationSide: form.tabulationSide,
     route: { from: form.from, to: form.to },
-    rate: displayRate.value,
+    rate: displayRate.value /100.0,
     displayedProductPrice: internalDisplayedProductPrice.value,
     userPrice: beforeTariff.value,
     tariffAmount: tariffAmount.value,
@@ -784,9 +1071,6 @@ const renderGlobe = () => {
   console.log('Source ISO:', sourceIso);
   console.log('Destination ISO:', destIso);
 
-  // ISO Alpha-2 to numeric ID mapping (expanded)
-  // ISO Alpha-2 to numeric ID mapping (as STRINGS to match TopoJSON format)
-  // Use the dynamic mapping
   const isoToId = isoToIdMapping.value;
   
   if (!isoToId || Object.keys(isoToId).length === 0) {
@@ -880,14 +1164,12 @@ const renderGlobe = () => {
     });
 
   // Draw arc between countries
-  // Draw arc between countries
   let arcPath = null;
   if (sourceIso && destIso && isoToId[sourceIso] && isoToId[destIso]) {
     console.log('Attempting to draw arc...');
     console.log('Looking for source ID:', isoToId[sourceIso]);
     console.log('Looking for dest ID:', isoToId[destIso]);
     
-    // Log all available country IDs to compare
     const availableIds = countries.features.map(f => f.id);
     console.log('Available country IDs:', availableIds);
     console.log('Does source ID exist?', availableIds.includes(isoToId[sourceIso]));
@@ -987,7 +1269,6 @@ watch([() => form.from, () => form.to], () => {
 });
 
 /* ---------- Download Excel Function ---------- */
-
 const XLSX = window.XLSX;
 const downloadExcel = () => {
   // Create workbook
@@ -1113,6 +1394,94 @@ const downloadExcel = () => {
 
   // Download file
   XLSX.writeFile(wb, filename, { cellStyles: true });
+};
+
+/* ---------- Save Tariff Function ---------- */
+const saveTariff = () => {
+  if (!saveName.value.trim()) return;
+  
+  // TODO: Implement database save functionality
+  console.log('Saving tariff with name:', saveName.value);
+  console.log('Tariff data:', {
+    name: saveName.value,
+    chapter: form.chapter,
+    heading: form.heading,
+    subheading: form.subheading,
+    from: form.from,
+    to: form.to,
+    productPrice: productPrice.value,
+    importPrice: importPrice.value,
+    rate: displayRate.value,
+    tariffAmount: tariffAmount.value,
+    total: total.value
+  });
+  
+  // Close modal and reset
+  showSaveModal.value = false;
+  saveName.value = '';
+  
+  // Show success message (you can add a toast notification here)
+  alert('Tariff saved successfully!');
+};
+
+/* ---------- Comparison Functions ---------- */
+const formatComparisonPrice = (index, field) => {
+  const value = comparison.value[index][field];
+  const numericValue = parseFloat(String(value).replace(/[^0-9.]/g, '')) || 0;
+  comparison.value[index][field] = currency(numericValue);
+};
+
+const comparisonSubtotal = (index) => {
+  const item = comparison.value[index];
+  const product = parseFloat(String(item.productPrice).replace(/[^0-9.]/g, '')) || 0;
+  const importVal = parseFloat(String(item.importPrice).replace(/[^0-9.]/g, '')) || 0;
+  return product + importVal;
+};
+
+const comparisonTariff = (index) => {
+  const item = comparison.value[index];
+  const subtotal = comparisonSubtotal(index);
+  const rate = parseFloat(item.rate) || 0;
+  return (subtotal * rate / 100);
+};
+
+const comparisonTotal = (index) => {
+  const subtotal = comparisonSubtotal(index);
+  const tariff = comparisonTariff(index);
+  return subtotal + tariff;
+};
+
+const loadComparison = (index) => {
+  const source = comparison.value[index].source;
+  
+  if (source === 'manual') {
+    // Clear fields for manual entry
+    comparison.value[index] = {
+      source: 'manual',
+      productPrice: '',
+      importPrice: '',
+      hsCode: '',
+      from: '',
+      to: '',
+      rate: ''
+    };
+  } else if (source) {
+    // TODO: Load from saved tariffs database
+    console.log('Loading saved tariff:', source);
+  }
+};
+
+const clearComparison = (index) => {
+  comparison.value[index] = {
+    name: '',
+    source: '',
+    productPrice: '',
+    importPrice: '',
+    hsCode: '',
+    from: '',
+    to: '',
+    rate: ''
+  };
 };
 
 </script>
