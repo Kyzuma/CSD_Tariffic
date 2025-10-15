@@ -1,0 +1,39 @@
+#!/bin/sh
+
+echo "🚀 Running pre-push validations..."
+
+# Get list of files changed in this push
+CHANGED_FILES=$(git diff --name-only @{upstream}..HEAD 2>/dev/null || git diff --name-only HEAD~1..HEAD)
+BACKEND_CHANGES=$(echo "$CHANGED_FILES" | grep -E '^backend/' || true)
+
+# Run backend checks only if backend files changed
+if [ ! -z "$BACKEND_CHANGES" ]; then
+  echo "📁 Backend changes detected - running validation..."
+  
+  cd backend
+  
+  # Code quality checks
+  echo "Running Spotless and Checkstyle checks..."
+  mvn spotless:check checkstyle:check
+  RESULT=$?
+  if [ $RESULT -ne 0 ]; then
+    echo "❌ Code quality checks failed. Push aborted."
+    exit 1
+  fi
+  
+  # Run tests
+  echo "Running tests..."
+  mvn test
+  RESULT=$?
+  if [ $RESULT -ne 0 ]; then
+    echo "❌ Tests failed. Push aborted."
+    exit 1
+  fi
+  
+  cd ..
+  echo "✅ Backend validation passed!"
+else
+  echo "� No backend changes detected - skipping backend validation"
+fi
+
+echo "✅ Pre-push checks passed! Ready to push."

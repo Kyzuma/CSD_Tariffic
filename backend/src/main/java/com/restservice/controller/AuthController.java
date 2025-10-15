@@ -4,11 +4,13 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,12 +31,14 @@ import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeTy
 import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpResponse;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmSignUpRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.GlobalSignOutRequest;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -61,6 +65,9 @@ public class AuthController {
         this.clientSecret = clientSecret;
     }
 
+    @Autowired
+    private JwtDecoder jwtDecoder; // Inject the decoder
+
     // DTOs
     public record LoginRequest(String username, String password) {
     }
@@ -86,8 +93,8 @@ public class AuthController {
             Map<String, String> attributes) {
     }
 
-    public record RegisterRequest(String username, String password, String email, // optional but common
-            String phoneNumber, // optional; E.164 format like +15555550123
+    public record RegisterRequest(String username, String password, String email, // not optional
+            String phoneNumber, // not optional; E.164 format like +15555550123
             Map<String, String> attributes // optional extra user attributes (e.g., given_name, family_name)
     ) {
     }
@@ -271,20 +278,63 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<SimpleMessage> logout(HttpServletResponse res) {
+    public ResponseEntity<SimpleMessage> logout(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
+            HttpServletResponse res) {
+
+        // Invalidate tokens in Cognito
+        if (accessToken != null && !accessToken.isBlank()) {
+            try {
+                cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
+            } catch (CognitoIdentityProviderException e) {
+                // Log error but continue with cookie clearing
+                System.err.println("Global sign out failed: " + e.awsErrorDetails().errorMessage());
+            }
+        }
+
+        // Clear cookies
         clearCookie(res, COOKIE_ACCESS);
         clearCookie(res, COOKIE_REFRESH);
         clearCookie(res, COOKIE_ID);
         clearCookie(res, COOKIE_USERNAME);
+
         return ResponseEntity.ok(new SimpleMessage("Logged out"));
     }
 
     @GetMapping("/me")
-    public ResponseEntity<?> me(Authentication auth) {
-        if (auth instanceof JwtAuthenticationToken jwtAuth) {
-            return ResponseEntity.ok(jwtAuth.getToken().getClaims());
+    public ResponseEntity<?> me(HttpServletRequest request) {
+        // Manually extract ID token from cookie
+        String idToken = extractIdTokenFromCookie(request);
+
+        if (idToken == null) {
+            return ResponseEntity.status(401).body(new SimpleMessage("No ID token"));
         }
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new SimpleMessage("Not authenticated"));
+
+        try {
+            // Decode and validate ID token
+            Jwt jwt = jwtDecoder.decode(idToken);
+            Map<String, Object> claims = jwt.getClaims();
+
+            // Remove sensitive/unnecessary claims
+            Map<String, Object> filteredClaims = claims.entrySet().stream()
+                    .filter(entry -> !entry.getKey().equals("aud")).filter(entry -> !entry.getKey().equals("iss"))
+                    .filter(entry -> !entry.getKey().equals("token_use"))
+                    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+            return ResponseEntity.ok(filteredClaims);
+        } catch (JwtException e) {
+            return ResponseEntity.status(401).body(new SimpleMessage("Invalid token"));
+        }
+    }
+
+    private String extractIdTokenFromCookie(HttpServletRequest request) {
+        if (request.getCookies() != null) {
+            for (Cookie cookie : request.getCookies()) {
+                if ("ID_TOKEN".equals(cookie.getName())) {
+                    return cookie.getValue();
+                }
+            }
+        }
+        return null;
     }
 
     // Handle the NEW_PASSWORD_REQUIRED challenge
