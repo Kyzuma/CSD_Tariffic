@@ -23,26 +23,41 @@
       </h1>
 
       <div class="ml-auto flex items-center gap-3">
-        <!-- Profile: link to /profile -->
-        <RouterLink
-          to="/profile"
-          class="group flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-brand-50"
-        >
-          <div class="h-8 w-8 rounded-full bg-brand-600 grid place-items-center text-white">
-            <!-- replace with <img> for a real avatar -->
-            <span class="text-xs font-bold">P</span>
-          </div>
-          <div class="hidden sm:block text-left">
-            <div class="text-sm font-medium text-slate-800 leading-none">{{ profileName }}</div>
-            <div class="text-xs text-slate-500 leading-none mt-0.5">{{ profileRole }}</div>
-          </div>
-        </RouterLink>
+        <!-- If no JWT cookie: show Login button -->
+        <template v-if="!isLoggedIn">
+          <RouterLink
+            to="/login"
+            class="rounded-xl px-4 py-2 text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 transition-colors"
+          >
+            Login
+          </RouterLink>
+        </template>
+
+        <!-- Else: show profile -->
+        <template v-else>
+          <RouterLink
+            to="/profile"
+            class="group flex items-center gap-3 rounded-xl px-2 py-1 transition-colors hover:bg-brand-50"
+          >
+            <div class="h-8 w-8 rounded-full bg-brand-600 grid place-items-center text-white">
+              <!-- replace with <img> for a real avatar -->
+              <span class="text-xs font-bold">
+                {{ profileInitial }}
+              </span>
+            </div>
+            <div class="hidden sm:block text-left">
+              <div class="text-sm font-medium text-slate-800 leading-none">{{ profileName }}</div>
+              <div class="text-xs text-slate-500 leading-none mt-0.5">{{ profileRole }}</div>
+            </div>
+          </RouterLink>
+        </template>
       </div>
     </div>
   </header>
 </template>
 
 <script setup>
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 
 const props = defineProps({
@@ -51,4 +66,15 @@ const props = defineProps({
 })
 
 defineEmits(['toggle-sidebar'])
+
+const isLoggedIn = ref(false)
+
+// placeholder for JWT cookie check
+onMounted(() => {
+  // TODO: Replace this with real cookie check logic
+  // e.g., isLoggedIn.value = !!getCookie('jwt')
+  isLoggedIn.value = false
+})
+
+const profileInitial = computed(() => props.profileName.charAt(0).toUpperCase())
 </script>
