@@ -125,6 +125,21 @@
               </div>
 
               <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Phone Number</label>
+                <input
+                  v-model="signupPhone"
+                  type="tel"
+                  class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Full phone number with country code e.g. +6587654321"
+                  @input="onSignupPhoneInput"
+                  @focus="onSignupPhoneFocus"
+                  @blur="onSignupPhoneBlur"
+                  ref="signupPhoneRef"
+                  required
+                />
+              </div>
+
+              <div>
                 <label class="block text-sm font-medium text-slate-700 mb-2">Password</label>
                 <input 
                   v-model="signupPassword" 
@@ -288,6 +303,7 @@ const loginError = ref('')
 const signupFirstName = ref('')
 const signupLastName = ref('')
 const signupEmail = ref('')
+const signupPhone = ref('')
 const signupPassword = ref('')
 const signupButtonText = ref('Create account')
 const signupError = ref('')
@@ -309,6 +325,7 @@ const sessionToken = ref('')
 const loginEmailRef = ref(null)
 const signupNameRef = ref(null)
 const signupEmailRef = ref(null)
+const signupPhoneRef = ref(null)
 const confirmCodeRef = ref(null)
 
 const riveCanvas = ref(null)
@@ -442,6 +459,31 @@ function onSignupEmailInput() {
   }
 }
 
+// Signup phone handlers
+function onSignupPhoneFocus() {
+  signupError.value = ''
+  if (isCheckingInput) isCheckingInput.value = true
+  if (numLookInput && inputLookMultiplier) {
+    numLookInput.value = signupPhone.value.length * inputLookMultiplier
+  }
+  if (!inputLookMultiplier && signupPhoneRef.value) {
+    calculateInputMultiplier(signupPhoneRef.value)
+  }
+}
+
+function onSignupPhoneBlur() {
+  if (isCheckingInput) isCheckingInput.value = false
+}
+
+function onSignupPhoneInput() {
+  if (!isCheckingInput?.value && isCheckingInput) {
+    isCheckingInput.value = true
+  }
+  if (numLookInput) {
+    numLookInput.value = signupPhone.value.length * inputLookMultiplier
+  }
+}
+
 // Confirm code handlers
 function onConfirmFocus() {
   confirmError.value = ''
@@ -562,6 +604,7 @@ async function onSignup() {
       username: signupEmail.value,
       password: signupPassword.value,
       email: signupEmail.value,
+      phoneNumber: signupPhone.value,
       attributes: {
         given_name: signupFirstName.value,
         family_name: signupLastName.value
