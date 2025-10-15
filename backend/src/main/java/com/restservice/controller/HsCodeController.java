@@ -30,12 +30,12 @@ public class HsCodeController {
         this.hsCodeService = hsCodeService;
     }
 
-    @GetMapping
+    @GetMapping("/public")
     public ResponseEntity<List<HSCodeDTO>> getAllHSCodes() {
         return ResponseEntity.ok(hsCodeService.getAll().stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
 
-    @GetMapping("/{hscode}")
+    @GetMapping("/public/{hscode}")
     public ResponseEntity<HSCodeDTO> getHSCodeByHSCode(@PathVariable String hscode) {
         HsCode hsCodeEntity = hsCodeService.getById(hscode);
         if (hsCodeEntity == null) {
@@ -44,7 +44,7 @@ public class HsCodeController {
         return ResponseEntity.ok(HSCodeDTO.toDTO(hsCodeEntity));
     }
 
-    @GetMapping("/{hscat}/{hshead}")
+    @GetMapping("/public/{hscat}/{hshead}")
     public ResponseEntity<List<HSCodeDTO>> getHSCodesByCatHead(@PathVariable String hscat,
             @PathVariable String hshead) {
         List<HsCode> codes = hsCodeService.getByHsCatCodeAndHsHeadCode(hscat, hshead);
@@ -55,7 +55,7 @@ public class HsCodeController {
     }
 
     // Autocomplete endpoint
-    @GetMapping("/search")
+    @GetMapping("/public/search")
     public ResponseEntity<List<HSCodeDTO>> searchHSCodes(@RequestParam String query,
             @RequestParam(defaultValue = "10") int limit) {
 
@@ -65,7 +65,7 @@ public class HsCodeController {
         return ResponseEntity.ok(matched.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
 
-    @GetMapping("/chapter/85")
+    @GetMapping("/public/chapter/85")
     public ResponseEntity<List<HSCodeDTO>> getByChapter() {
         return ResponseEntity.ok(hsCodeService.getChapter85());
     }

@@ -28,13 +28,13 @@ public class HsHeadingController {
         this.hsHeadingService = hsHeadingService;
     }
 
-    @GetMapping
+    @GetMapping("/public")
     public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadings() {
         return ResponseEntity
                 .ok(hsHeadingService.getAll().stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
     }
 
-    @GetMapping("/{hscat}")
+    @GetMapping("/public/{hscat}")
     public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadingsByHsCat(@PathVariable String hscat) {
         List<HsHeading> hsHeadings = hsHeadingService.getByHsCatCode(hscat);
         if (hsHeadings == null) {
@@ -43,7 +43,7 @@ public class HsHeadingController {
         return ResponseEntity.ok(hsHeadings.stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
     }
 
-    @GetMapping("/{hscat}/{hshead}")
+    @GetMapping("/public/{hscat}/{hshead}")
     public ResponseEntity<HsHeadingDTO> getHsHeadingById(@PathVariable String hscat, @PathVariable String hshead) {
         HsHeading hsHeading = hsHeadingService.getById(hscat, hshead);
         if (hsHeading == null) {

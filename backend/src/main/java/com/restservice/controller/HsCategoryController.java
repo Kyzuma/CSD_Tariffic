@@ -29,12 +29,12 @@ public class HsCategoryController {
         this.HsCategoryService = hsCategoryService;
     }
 
-    @GetMapping
+    @GetMapping("/public")
     public ResponseEntity<List<HsCategoryDTO>> getAllHsCategories() {
         return ResponseEntity.ok(HsCategoryService.getAll().stream().map(x -> toDTO(x)).collect(Collectors.toList()));
     }
 
-    @GetMapping("/{hscatcode}")
+    @GetMapping("/public/{hscatcode}")
     public ResponseEntity<HsCategoryDTO> getCountryById(@PathVariable String hscatcode) {
         HsCategory hsCategory = HsCategoryService.getById(hscatcode);
         if (hsCategory == null) {
