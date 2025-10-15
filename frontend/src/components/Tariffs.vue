@@ -337,7 +337,7 @@ async function loadAll() {
 	loadingScreen.show()
 	
 	try {
-		const { data } = await http.get('/tariffs')
+		const { data } = await http.get('/tariffs/public')
 		
 		// Simulate progress updates (since we don't have real progress tracking)
 		let progress = 0

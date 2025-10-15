@@ -390,7 +390,7 @@ async function searchHsCodes(query) {
   
   searchLoading.value = true
   try {
-    const { data } = await http.get('/hscodes/search', {
+    const { data } = await http.get('/hscodes/public/search', {
       params: {
         query: query.trim(),
         limit: 10  // Get top 10 matches for dropdown
@@ -417,7 +417,7 @@ function debouncedSearch(query) {
 
 async function loadCountries() {
   try {
-    const { data } = await http.get('/country')
+    const { data } = await http.get('/country/public')
     countries.value = data || []
   } catch {
     countries.value = [
@@ -438,7 +438,7 @@ async function loadTariff() {
   if (!id.value || isCreate.value) return
   loading.value = true
   try {
-    const { data } = await http.get(`/tariffs/${id.value}`)
+    const { data } = await http.get(`/tariffs/public/${id.value}`)
     form.rate = data.rate ?? null
     form.description = data.description ?? ''
     form.startDate = sliceDate(data.startDate)

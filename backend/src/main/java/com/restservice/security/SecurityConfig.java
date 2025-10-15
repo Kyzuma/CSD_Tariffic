@@ -17,6 +17,7 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
+import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 
 @Configuration
 public class SecurityConfig {
@@ -34,8 +35,12 @@ public class SecurityConfig {
             cfg.setAllowCredentials(true); // needed if you send cookies cross-site
             return cfg;
         })).sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // preflight
-                        .requestMatchers("/auth/**", "/public/**").permitAll().anyRequest().authenticated())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/auth/**", "/public/**").permitAll()
+                        .requestMatchers(antMatcher("/**/public/**")).permitAll() // works, not parsed by
+                                                                                  // PathPatternParser
+                        .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         // 1) Validate Cognito JWTs
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(cognitoJwtAuthConverter()))
@@ -93,8 +98,4 @@ public class SecurityConfig {
         });
         return conv;
     }
-    // @Bean
-    // JwtDecoder jwtDecoder(@Value("${cognito.issuer}") String issuer) {
-    // return JwtDecoders.fromIssuerLocation(issuer);
-    // }
 }

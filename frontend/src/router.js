@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { http } from '@/lib/http'
+import { http } from "@/lib/http";
 
 /** ----------------- Routes ----------------- **/
 const routes = [
@@ -7,6 +7,7 @@ const routes = [
     path: "/",
     name: "Dashboard",
     component: () => import("@/components/Home.vue"),
+    meta: { public: true },
   },
   {
     path: "/login",
@@ -18,17 +19,19 @@ const routes = [
     path: "/TariffsCalculation",
     name: "Tariffs Calculation",
     component: () => import("@/components/TariffsCalculation.vue"),
+    meta: { public: true },
   },
   {
     path: "/Tariffs",
     name: "Tariffs",
     component: () => import("@/components/Tariffs.vue"),
+    meta: { public: true },
   },
   {
     path: "/Tariffs/:id",
     name: "Tariffs Details",
     component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false },
+    meta: { inmenu: false, public: true },
   },
   {
     path: "/Tariffs/add",
@@ -135,22 +138,32 @@ function hasRequiredRole(claims, to) {
   const needed = to.meta && to.meta.requiredRole;
   if (!needed) return true;
   const groups = (claims && claims["cognito:groups"]) || [];
-  return groups.map((g) => (g || "").toLowerCase()).includes(needed.toLowerCase());
+  return groups
+    .map((g) => (g || "").toLowerCase())
+    .includes(needed.toLowerCase());
 }
 
 /** ----------------- Global guard ----------------- **/
 router.beforeEach(async (to) => {
-  if (to.meta && to.meta.public) return true;
+  // ✅ Allow all public routes to pass through without authentication
+  if (to.meta?.public === true) {
+    return true;
+  }
 
+  // Check authentication
   const claims = await ensureAuth();
   if (!claims) {
+    // Not logged in → redirect to login page, preserve intended route
     return { path: "/login", query: { redirect: to.fullPath } };
   }
 
+  // Check authorization (role)
   if (!hasRequiredRole(claims, to)) {
+    // Logged in but missing permission → redirect to home
     return { path: "/", query: { denied: "1" } };
   }
 
+  // Otherwise allow navigation
   return true;
 });
 

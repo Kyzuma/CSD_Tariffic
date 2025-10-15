@@ -573,6 +573,7 @@
 <script setup>
 import { reactive, computed, onMounted, onBeforeUnmount, ref, nextTick, watch } from 'vue'
 import { API_CONFIG } from '@/config/api.js'
+import { http, parseHttpError,httpPublic } from '@/lib/http'
 import * as d3 from 'd3'
 import * as topojson from 'topojson-client'
 
@@ -737,51 +738,33 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
   const hscode = chapter.substring(0,2) + heading.substring(0,2) + subheading.substring(0,2);
   console.log('HS Code:', hscode);
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.TARIFFS}/active/hs/${hscode}`);
-    const tariffs = await response.json();
+    const { data: tariffs } = await http.get(`${API_CONFIG.ENDPOINTS.TARIFFS}/public/active/hs/${hscode}`);
     console.log('Tariffs response:', tariffs);
-    availableTariffs.value = tariffs;
+    availableTariffs.value = tariffs ?? [];
 
-    // Extract unique country codes from tariffs, separating source and destination
     const validSourceCodes = new Set();
     const validDestinationCodes = new Set();
-
-    tariffs.forEach(tariff => {
+    (tariffs ?? []).forEach(tariff => {
       if (tariff.originCountry?.isocode) validSourceCodes.add(tariff.originCountry.isocode);
       if (tariff.destinationCountry?.isocode) validDestinationCodes.add(tariff.destinationCountry.isocode);
     });
 
-    console.log('Valid source country codes:', Array.from(validSourceCodes));
-    console.log('Valid destination country codes:', Array.from(validDestinationCodes));
+    sourceLocations.value = validSourceCodes.size
+      ? allLocations.value.filter(location => validSourceCodes.has(location.split(' ')[0]))
+      : allLocations.value;
 
-    // Filter source and destination locations separately
-    if (validSourceCodes.size > 0) {
-      sourceLocations.value = allLocations.value.filter(location => {
-        const isocode = location.split(' ')[0];
-        return validSourceCodes.has(isocode);
-      });
-    } else {
-      sourceLocations.value = allLocations.value;
-    }
+    destinationLocations.value = validDestinationCodes.size
+      ? allLocations.value.filter(location => validDestinationCodes.has(location.split(' ')[0]))
+      : allLocations.value;
 
-    if (validDestinationCodes.size > 0) {
-      destinationLocations.value = allLocations.value.filter(location => {
-        const isocode = location.split(' ')[0];
-        return validDestinationCodes.has(isocode);
-      });
-    } else {
-      destinationLocations.value = allLocations.value;
-    }
-
-    console.log('Filtered source locations:', sourceLocations.value);
-    console.log('Filtered destination locations:', destinationLocations.value);
-  } catch (error) {
-    console.error('Failed to fetch tariffs:', error);
+  } catch (err) {
+    console.error('Failed to get tariffs:', parseHttpError(err));
     sourceLocations.value = allLocations.value;
     destinationLocations.value = allLocations.value;
     availableTariffs.value = [];
   }
-}
+};
+
 
 // Filter destination based on selected source
 const filterDestinationsBySource = (sourceIsocode) => {
@@ -868,51 +851,49 @@ const selectChapter = async (v) => {
   search.chapter = '';
   open.chapter = false;
 
-  // Clear dependent fields when chapter changes
   form.heading = '';
   form.subheading = '';
   search.heading = '';
   search.subheading = '';
 
-  // Extract first two digits from chapter (e.g., "01 Live animals" -> "01")
   const hscat = v.match(/^(\d{2})/);
   if (hscat) {
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSHEADINGS}/${hscat[1]}`);
-      const headingsResp = await response.json();
-      const headingsList = headingsResp.map(x => `${x.hsHeadCode} ${x.description}`);
+      const { data: headingsResp } = await http.get(`${API_CONFIG.ENDPOINTS.HSHEADINGS}/public/${hscat[1]}`);
+      const headingsList = (headingsResp ?? []).map(x => `${x.hsHeadCode} ${x.description}`);
       headings.value = headingsList;
-    } catch (error) {
-      console.error('Failed to fetch headings:', error);
+    } catch (err) {
+      console.error('Failed to get headings:', parseHttpError(err));
       headings.value = [];
     }
   }
-}
+};
+
 const selectHeading = async (v) => {
   form.heading = v;
   search.heading = '';
   open.heading = false;
 
-  // Clear dependent fields when heading changes
   form.subheading = '';
   search.subheading = '';
 
-  // Extract chapter code from form.chapter and heading code from selected heading
   const chapterCode = form.chapter.match(/^(\d{2})/);
   const headingCode = v.match(/^(\d{2})/);
 
   if (chapterCode && headingCode) {
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSCODES}/${chapterCode[1]}/${headingCode[1]}`);
-      const subheadingsResp = await response.json();
-      const subheadingsList = subheadingsResp.map(x => `${x.hscode.substring(4)} ${x.description}`);
+      const { data: subheadingsResp } = await http.get(
+        `${API_CONFIG.ENDPOINTS.HSCODES}/public/${chapterCode[1]}/${headingCode[1]}`
+      );
+      const subheadingsList = (subheadingsResp ?? []).map(x => `${x.hscode.substring(4)} ${x.description}`);
       subheadings.value = subheadingsList;
-    } catch (error) {
-      console.error('Failed to fetch subheadings:', error);
+    } catch (err) {
+      console.error('Failed to get subheadings:', parseHttpError(err));
       subheadings.value = [];
     }
   }
-}
+};
+
 const selectSubheading = (v) => { form.subheading = v; search.subheading = ''; open.subheading = false }
 const clearChapter = () => { form.chapter = ''; search.chapter = '' }
 const clearHeading = () => { form.heading = ''; search.heading = '' }
@@ -1015,41 +996,41 @@ const emitSave = () => {
 /*  fetch country data*/
 onMounted(async () => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.COUNTRY}`);
-    const countries = await response.json();
-    const locationList = countries.map(country => `${country.isocode} ${country.name}`);
+    const { data: countries } = await http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`);
+    const locationList = (countries ?? []).map(country => `${country.isocode} ${country.name}`);
     allLocations.value = locationList;
     locations.value = locationList;
     sourceLocations.value = locationList;
     destinationLocations.value = locationList;
-  } catch (error) {
-    console.error('Failed to fetch countries:', error);
+  } catch (err) {
+    console.error('Failed to get countries:', parseHttpError(err));
   }
 });
+
 
 // Fetch hs chapter
 onMounted(async () => {
   try {
-    const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.HSCHAPTER}`);
-    const chaptersResp = await response.json();
-    const chaptersList = chaptersResp.map(x => `${x.catCode} ${x.description}`);
+    const { data: chaptersResp } = await http.get(`${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`);
+    const chaptersList = (chaptersResp ?? []).map(x => `${x.catCode} ${x.description}`);
     chapters.value = chaptersList;
-  } catch (error) {
-    console.error('Failed to fetch chapters:', error);
+  } catch (err) {
+    console.error('Failed to get HS chapters:', parseHttpError(err));
   }
 });
+
 
 // Fetch world data for globe
 onMounted(async () => {
   try {
-    const response = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
-    const data = await response.json();
+    const { data } = await httpPublic.get('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
     worldData.value = data;
     renderGlobe();
-  } catch (error) {
-    console.error('Failed to fetch world data:', error);
+  } catch (err) {
+    console.error('Failed to get world data:', parseHttpError(err));
   }
 });
+
 
 // Globe rendering function
 const renderGlobe = () => {
