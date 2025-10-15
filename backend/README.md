@@ -104,7 +104,8 @@ To ensure code quality and prevent accidental secret leaks, set up a pre-commit 
 ```sh
 # From the project root, run:
 cp backend/hooks/pre-commit .git/hooks/pre-commit
-chmod +x .git/hooks/pre-commit
+cp backend/hooks/pre-push .git/hooks/pre-push
+chmod +x .git/hooks/pre-commit .git/hooks/pre-push
 ```
 
 Now, every time you commit changes in the backend:

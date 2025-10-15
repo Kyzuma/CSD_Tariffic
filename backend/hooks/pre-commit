@@ -38,7 +38,7 @@ fi
 
 # Check if any .env file has been committed 
 echo "🔒 Checking for committed .env files..."
-STAGED_ENV_FILES=$(git diff --cached --name-only | grep -E '\.env($|\.)')
+STAGED_ENV_FILES=$(git diff --cached --name-only | grep -E '\.env($|\.)' | grep -v -E '(example|sample|template)')
 if [ ! -z "$STAGED_ENV_FILES" ]; then
   echo "❌ Error: Attempting to commit environment variable file(s):"
   echo "$STAGED_ENV_FILES"
