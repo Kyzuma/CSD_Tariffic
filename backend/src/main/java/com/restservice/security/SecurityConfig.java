@@ -35,11 +35,10 @@ public class SecurityConfig {
             cfg.setAllowCredentials(true); // needed if you send cookies cross-site
             return cfg;
         })).sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/**", "/public/**").permitAll()
                         .requestMatchers(antMatcher("/**/public/**")).permitAll() // works, not parsed by
-                                                                                  // PathPatternParser
+                                                                                    // PathPatternParser
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         // 1) Validate Cognito JWTs
