@@ -46,8 +46,6 @@ frontend/node_modules/
 .env
 .env-prod.properties
 .env-dev.properties
-.env-dev.properties
-.env-prod.properties
 
 # Generated files
 backend/target/generated-sources/
