@@ -660,8 +660,6 @@ async function onLogin() {
   }
 }
 
-
-
 async function onSignup() {
   signupButtonText.value = "Creating...";
   signupError.value = "";
@@ -778,7 +776,6 @@ async function onNewPassword() {
     }
   }
 }
-
 </script>
 
 <style scoped>

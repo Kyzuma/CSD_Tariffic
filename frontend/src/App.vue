@@ -8,7 +8,7 @@
   <div v-else class="min-h-screen bg-background flex">
     <!-- Sidebar -->
     <Sidebar ref="sidebarRef" @close-mobile="closeMobileMenu" />
-    
+
     <!-- Main content wrapper -->
     <div class="flex-1 flex flex-col min-w-0">
       <TopBar
