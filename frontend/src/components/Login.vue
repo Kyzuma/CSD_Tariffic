@@ -628,6 +628,11 @@ async function onLogin() {
       trigSuccessInput.fire();
     }
 
+    // Store user data in sessionStorage
+    if (response.data && response.data.user) {
+      sessionStorage.setItem("me", JSON.stringify(response.data.user));
+    }
+
     setTimeout(() => {
       window.location.href = "/";
     }, 1000);
@@ -654,6 +659,8 @@ async function onLogin() {
     }
   }
 }
+
+
 
 async function onSignup() {
   signupButtonText.value = "Creating...";
@@ -753,8 +760,13 @@ async function onNewPassword() {
       trigSuccessInput.fire();
     }
 
+    // Store user data in sessionStorage
+    if (response.data && response.data.user) {
+      sessionStorage.setItem("me", JSON.stringify(response.data.user));
+    }
+
     setTimeout(() => {
-      router.push("/dashboard");
+      window.location.href = "/";
     }, 1000);
   } catch (error) {
     newPasswordButtonText.value = "Set Password";
@@ -766,6 +778,7 @@ async function onNewPassword() {
     }
   }
 }
+
 </script>
 
 <style scoped>
