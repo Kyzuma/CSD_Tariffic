@@ -4,9 +4,7 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
-        <p class="text-slate-500">
-          Compute payable tariff using HS code and route.
-        </p>
+        <p class="text-slate-500">Compute payable tariff using HS code and route.</p>
       </div>
       <button
         class="group flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-700 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
@@ -35,14 +33,8 @@
         <div class="sticky top-6 space-y-4">
           <!-- Globe Visualization -->
           <div class="rounded-2xl border border-slate-200 bg-white p-4">
-            <h3 class="text-sm font-semibold text-slate-700 mb-3">
-              Trade Route
-            </h3>
-            <svg
-              ref="globeSvg"
-              class="w-full h-auto"
-              viewBox="0 0 400 400"
-            ></svg>
+            <h3 class="text-sm font-semibold text-slate-700 mb-3">Trade Route</h3>
+            <svg ref="globeSvg" class="w-full h-auto" viewBox="0 0 400 400"></svg>
             <div class="mt-4 space-y-2 text-xs">
               <div class="flex items-center gap-2">
                 <div class="w-4 h-4 rounded bg-emerald-500"></div>
@@ -53,15 +45,11 @@
                 <span class="text-slate-600">Destination Country</span>
               </div>
               <div class="flex items-center gap-2">
-                <div
-                  class="w-8 h-0.5 border-t-2 border-dashed border-amber-500"
-                ></div>
+                <div class="w-8 h-0.5 border-t-2 border-dashed border-amber-500"></div>
                 <span class="text-slate-600">Trade Route</span>
               </div>
             </div>
-            <p class="mt-3 text-xs text-slate-500 italic">
-              Drag to rotate the globe
-            </p>
+            <p class="mt-3 text-xs text-slate-500 italic">Drag to rotate the globe</p>
           </div>
         </div>
       </aside>
@@ -73,9 +61,7 @@
           <div class="p-4">
             <div class="grid grid-cols-2 gap-4">
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Product Price</label
-                >
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Product Price</label>
                 <input
                   id="input-product-price"
                   v-model="displayedProductPriceInput"
@@ -86,9 +72,7 @@
                 />
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Import Price</label
-                >
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Import Price</label>
                 <input
                   id="input-import-price"
                   v-model="importPriceInput"
@@ -108,9 +92,7 @@
             <div class="grid grid-cols-3 gap-4">
               <!-- Chapter -->
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >HS Chapter</label
-                >
+                <label class="mb-1 block text-xs font-semibold text-slate-600">HS Chapter</label>
                 <div ref="chapterRef" class="relative" @click.stop>
                   <input
                     v-model="search.chapter"
@@ -131,9 +113,7 @@
                       :key="ch"
                       :ref="setItemRef('chapter', i)"
                       class="cursor-pointer px-3 py-2 text-sm"
-                      :class="
-                        i === hi.chapter ? 'bg-slate-100' : 'hover:bg-slate-50'
-                      "
+                      :class="i === hi.chapter ? 'bg-slate-100' : 'hover:bg-slate-50'"
                       @mouseenter="hi.chapter = i"
                       @mouseleave="hi.chapter = -1"
                       @click="selectChapter(ch)"
@@ -144,10 +124,7 @@
                   <p v-if="form.chapter" class="mt-2 text-xs text-slate-500">
                     Selected:
                     <span class="font-medium">{{ form.chapter }}</span>
-                    <button
-                      class="ml-2 text-slate-400 hover:text-slate-600"
-                      @click="clearChapter"
-                    >
+                    <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearChapter">
                       Clear
                     </button>
                   </p>
@@ -156,9 +133,7 @@
 
               <!-- Heading -->
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >HS Heading</label
-                >
+                <label class="mb-1 block text-xs font-semibold text-slate-600">HS Heading</label>
                 <div ref="headingRef" class="relative" @click.stop>
                   <input
                     v-model="search.heading"
@@ -171,9 +146,7 @@
                     @input="open.heading = true"
                   />
                   <ul
-                    v-if="
-                      open.heading && filtered.headings.length && form.chapter
-                    "
+                    v-if="open.heading && filtered.headings.length && form.chapter"
                     class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
                     @mousedown.prevent
                   >
@@ -182,9 +155,7 @@
                       :key="hd"
                       :ref="setItemRef('heading', i)"
                       class="cursor-pointer px-3 py-2 text-sm"
-                      :class="
-                        i === hi.heading ? 'bg-slate-100' : 'hover:bg-slate-50'
-                      "
+                      :class="i === hi.heading ? 'bg-slate-100' : 'hover:bg-slate-50'"
                       @mouseenter="hi.heading = i"
                       @mouseleave="hi.heading = -1"
                       @click="selectHeading(hd)"
@@ -195,10 +166,7 @@
                   <p v-if="form.heading" class="mt-2 text-xs text-slate-500">
                     Selected:
                     <span class="font-medium">{{ form.heading }}</span>
-                    <button
-                      class="ml-2 text-slate-400 hover:text-slate-600"
-                      @click="clearHeading"
-                    >
+                    <button class="ml-2 text-slate-400 hover:text-slate-600" @click="clearHeading">
                       Clear
                     </button>
                   </p>
@@ -207,9 +175,7 @@
 
               <!-- Subheading -->
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >HS Subheading</label
-                >
+                <label class="mb-1 block text-xs font-semibold text-slate-600">HS Subheading</label>
                 <div ref="subheadingRef" class="relative" @click.stop>
                   <input
                     v-model="search.subheading"
@@ -222,11 +188,7 @@
                     @input="open.subheading = true"
                   />
                   <ul
-                    v-if="
-                      open.subheading &&
-                      filtered.subheadings.length &&
-                      form.heading
-                    "
+                    v-if="open.subheading && filtered.subheadings.length && form.heading"
                     class="absolute z-10 mt-1 max-h-80 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow-lg"
                     @mousedown.prevent
                   >
@@ -235,11 +197,7 @@
                       :key="sh"
                       :ref="setItemRef('subheading', i)"
                       class="cursor-pointer px-3 py-2 text-sm"
-                      :class="
-                        i === hi.subheading
-                          ? 'bg-slate-100'
-                          : 'hover:bg-slate-50'
-                      "
+                      :class="i === hi.subheading ? 'bg-slate-100' : 'hover:bg-slate-50'"
                       @mouseenter="hi.subheading = i"
                       @mouseleave="hi.subheading = -1"
                       @click="selectSubheading(sh)"
@@ -276,11 +234,7 @@
                     v-model="form.from"
                     class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
                   >
-                    <option
-                      v-for="loc in sourceLocations"
-                      :key="loc"
-                      :value="loc"
-                    >
+                    <option v-for="loc in sourceLocations" :key="loc" :value="loc">
                       {{ loc }}
                     </option>
                   </select>
@@ -289,11 +243,7 @@
                     v-model="form.to"
                     class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
                   >
-                    <option
-                      v-for="loc in destinationLocations"
-                      :key="loc"
-                      :value="loc"
-                    >
+                    <option v-for="loc in destinationLocations" :key="loc" :value="loc">
                       {{ loc }}
                     </option>
                   </select>
@@ -307,9 +257,7 @@
                 </button>
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Tariff Rate</label
-                >
+                <label class="mb-1 block text-xs font-semibold text-slate-600">Tariff Rate</label>
                 <input
                   :value="displayRate + '%'"
                   disabled
@@ -347,18 +295,12 @@
               <span class="font-semibold">{{ toCurrency(importPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600"
-                >Tariff @ {{ displayRate }}%</span
-              >
+              <span class="text-sm text-slate-600">Tariff @ {{ displayRate }}%</span>
               <span class="font-semibold">{{ toCurrency(tariffAmount) }}</span>
             </div>
-            <div
-              class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between"
-            >
+            <div class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between">
               <span class="text-sm font-semibold text-slate-800">Total</span>
-              <span class="text-lg font-bold text-slate-900">{{
-                toCurrency(total)
-              }}</span>
+              <span class="text-lg font-bold text-slate-900">{{ toCurrency(total) }}</span>
             </div>
             <button
               class="mt-4 w-full rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-slate-800 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
@@ -374,9 +316,7 @@
     <!-- Comparison Section -->
     <div class="mt-12 pt-8 border-t-2 border-slate-200">
       <div class="mb-8 text-center">
-        <h2 class="text-3xl font-bold text-slate-900 mb-2">
-          Compare tariff calculations.
-        </h2>
+        <h2 class="text-3xl font-bold text-slate-900 mb-2">Compare tariff calculations.</h2>
         <p class="text-slate-500">See the differences at a glance.</p>
       </div>
 
@@ -385,9 +325,7 @@
         <div class="grid grid-cols-4 gap-4 mb-6">
           <div class="col-span-1"></div>
           <div v-for="i in 3" :key="i" class="col-span-1">
-            <div
-              class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"
-            >
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
               <input
                 v-model="comparison[i - 1].name"
                 type="text"
@@ -424,9 +362,7 @@
             class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors"
           >
             <div class="col-span-1 px-4">
-              <h3 class="text-sm font-semibold text-slate-900">
-                Product Price
-              </h3>
+              <h3 class="text-sm font-semibold text-slate-900">Product Price</h3>
             </div>
             <div v-for="i in 3" :key="i" class="col-span-1 px-4">
               <input
@@ -591,9 +527,7 @@
           </div>
 
           <!-- Total -->
-          <div
-            class="grid grid-cols-4 gap-4 items-center py-6 bg-slate-50 rounded-2xl mt-4"
-          >
+          <div class="grid grid-cols-4 gap-4 items-center py-6 bg-slate-50 rounded-2xl mt-4">
             <div class="col-span-1 px-4">
               <h3 class="text-base font-bold text-slate-900">Total</h3>
             </div>
@@ -617,23 +551,14 @@
       <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
 
       <!-- Modal -->
-      <div
-        class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6"
-      >
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-bold text-slate-900">
-            Save Tariff Calculation
-          </h3>
+          <h3 class="text-lg font-bold text-slate-900">Save Tariff Calculation</h3>
           <button
             class="text-slate-400 hover:text-slate-600 transition-colors"
             @click="showSaveModal = false"
           >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -646,9 +571,7 @@
 
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
-              >Tariff Name</label
-            >
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Tariff Name</label>
             <input
               v-model="saveName"
               type="text"
@@ -705,15 +628,7 @@
 // ===============================
 
 // #region Imports
-import {
-  reactive,
-  computed,
-  onMounted,
-  onBeforeUnmount,
-  ref,
-  nextTick,
-  watch,
-} from "vue";
+import { reactive, computed, onMounted, onBeforeUnmount, ref, nextTick, watch } from "vue";
 import { API_CONFIG } from "@/config/api.js";
 import { http, parseHttpError, httpPublic } from "@/lib/http";
 import { renderGlobeLib } from "@/lib/globeRenderer";
@@ -735,8 +650,7 @@ const toCurrency = (n) =>
     maximumFractionDigits: 2,
   }).format(Number(n || 0));
 
-const parseMoney = (s) =>
-  parseFloat(String(s ?? "").replace(/[^0-9.]/g, "")) || 0;
+const parseMoney = (s) => parseFloat(String(s ?? "").replace(/[^0-9.]/g, "")) || 0;
 
 const getIso = (location) => (location ? location.split(" ")[0] : null);
 
@@ -745,8 +659,7 @@ const buildHsCode = (chapter, heading, subheading) =>
   (heading?.substring(0, 2) || "") +
   (subheading?.substring(0, 2) || "");
 
-const filterLocationsByIso = (all, isoSet) =>
-  all.filter((loc) => isoSet.has(getIso(loc)));
+const filterLocationsByIso = (all, isoSet) => all.filter((loc) => isoSet.has(getIso(loc)));
 // #endregion
 
 // #region Core State
@@ -803,7 +716,7 @@ const comparison = ref(
     from: "",
     to: "",
     rate: "",
-  })),
+  }))
 );
 // #endregion
 
@@ -811,21 +724,15 @@ const comparison = ref(
 const filtered = {
   get chapters() {
     const q = search.chapter.trim().toLowerCase();
-    return q
-      ? chapters.value.filter((x) => x.toLowerCase().includes(q))
-      : chapters.value;
+    return q ? chapters.value.filter((x) => x.toLowerCase().includes(q)) : chapters.value;
   },
   get headings() {
     const q = search.heading.trim().toLowerCase();
-    return q
-      ? headings.value.filter((x) => x.toLowerCase().includes(q))
-      : headings.value;
+    return q ? headings.value.filter((x) => x.toLowerCase().includes(q)) : headings.value;
   },
   get subheadings() {
     const q = search.subheading.trim().toLowerCase();
-    return q
-      ? subheadings.value.filter((x) => x.toLowerCase().includes(q))
-      : subheadings.value;
+    return q ? subheadings.value.filter((x) => x.toLowerCase().includes(q)) : subheadings.value;
   },
 };
 
@@ -882,9 +789,7 @@ const onKey = (key, e, selectFn) => {
       if (listFor[key]().length) {
         const last = listFor[key]().length - 1;
         hi[key] = last;
-        nextTick(() =>
-          itemRefs[key][last]?.scrollIntoView({ block: "nearest" }),
-        );
+        nextTick(() => itemRefs[key][last]?.scrollIntoView({ block: "nearest" }));
       }
       break;
     case "Enter":
@@ -907,15 +812,13 @@ watch(
     hi.heading = -1;
     hi.subheading = -1;
   },
-  { deep: true },
+  { deep: true }
 );
 // #endregion
 
 // #region Computed: Pricing & Tariff
 const displayRate = computed(() =>
-  selectedTariff.value?.rate != null
-    ? Number(selectedTariff.value.rate) * 100
-    : 0,
+  selectedTariff.value?.rate != null ? Number(selectedTariff.value.rate) * 100 : 0
 );
 
 const productPrice = computed(() => {
@@ -929,13 +832,9 @@ const importPrice = computed(() => parseMoney(importPriceInput?.value));
 
 const beforeTariff = computed(() => importPrice.value + productPrice.value);
 
-const tariffAmount = computed(
-  () => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2),
-);
+const tariffAmount = computed(() => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2));
 
-const total = computed(
-  () => +(beforeTariff.value + tariffAmount.value).toFixed(2),
-);
+const total = computed(() => +(beforeTariff.value + tariffAmount.value).toFixed(2));
 // #endregion
 
 // #region HS Code & Tariff Logic
@@ -944,8 +843,7 @@ const setAvailableLocationsFromTariffs = (tariffs) => {
   const validDest = new Set();
   (tariffs ?? []).forEach((t) => {
     if (t.originCountry?.isocode) validSource.add(t.originCountry.isocode);
-    if (t.destinationCountry?.isocode)
-      validDest.add(t.destinationCountry.isocode);
+    if (t.destinationCountry?.isocode) validDest.add(t.destinationCountry.isocode);
   });
 
   sourceLocations.value =
@@ -954,9 +852,7 @@ const setAvailableLocationsFromTariffs = (tariffs) => {
       : allLocations.value;
 
   destinationLocations.value =
-    validDest.size > 0
-      ? filterLocationsByIso(allLocations.value, validDest)
-      : allLocations.value;
+    validDest.size > 0 ? filterLocationsByIso(allLocations.value, validDest) : allLocations.value;
 };
 
 const onHsCodeChange = async (chapter, heading, subheading) => {
@@ -971,7 +867,7 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
   const hscode = buildHsCode(chapter, heading, subheading);
   try {
     const { data: tariffs } = await http.get(
-      `${API_CONFIG.ENDPOINTS.TARIFFS}/public/active/hs/${hscode}`,
+      `${API_CONFIG.ENDPOINTS.TARIFFS}/public/active/hs/${hscode}`
     );
     availableTariffs.value = tariffs ?? [];
     setAvailableLocationsFromTariffs(availableTariffs.value);
@@ -987,10 +883,7 @@ const filterDestinationsBySource = (sourceIso) => {
   if (!sourceIso || availableTariffs.value.length === 0) return;
   const valid = new Set();
   availableTariffs.value.forEach((t) => {
-    if (
-      t.originCountry?.isocode === sourceIso &&
-      t.destinationCountry?.isocode
-    ) {
+    if (t.originCountry?.isocode === sourceIso && t.destinationCountry?.isocode) {
       valid.add(t.destinationCountry.isocode);
     }
   });
@@ -1015,9 +908,7 @@ const updateTariffRate = (sourceIso, destIso) => {
   }
   selectedTariff.value =
     availableTariffs.value.find(
-      (t) =>
-        t.originCountry?.isocode === sourceIso &&
-        t.destinationCountry?.isocode === destIso,
+      (t) => t.originCountry?.isocode === sourceIso && t.destinationCountry?.isocode === destIso
     ) || null;
 };
 // #endregion
@@ -1038,12 +929,8 @@ const selectChapter = async (v) => {
   if (!hscat) return;
 
   try {
-    const { data } = await http.get(
-      `${API_CONFIG.ENDPOINTS.HSHEADINGS}/public/${hscat[1]}`,
-    );
-    headings.value = (data ?? []).map(
-      (x) => `${x.hsHeadCode} ${x.description}`,
-    );
+    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.HSHEADINGS}/public/${hscat[1]}`);
+    headings.value = (data ?? []).map((x) => `${x.hsHeadCode} ${x.description}`);
   } catch (err) {
     console.error("Failed to get headings:", parseHttpError(err));
     headings.value = [];
@@ -1064,11 +951,9 @@ const selectHeading = async (v) => {
 
   try {
     const { data } = await http.get(
-      `${API_CONFIG.ENDPOINTS.HSCODES}/public/${chapterCode[1]}/${headingCode[1]}`,
+      `${API_CONFIG.ENDPOINTS.HSCODES}/public/${chapterCode[1]}/${headingCode[1]}`
     );
-    subheadings.value = (data ?? []).map(
-      (x) => `${x.hscode.substring(4)} ${x.description}`,
-    );
+    subheadings.value = (data ?? []).map((x) => `${x.hscode.substring(4)} ${x.description}`);
   } catch (err) {
     console.error("Failed to get subheadings:", parseHttpError(err));
     subheadings.value = [];
@@ -1220,8 +1105,7 @@ const comparisonTariff = (index) => {
   return (comparisonSubtotal(index) * rate) / 100;
 };
 
-const comparisonTotal = (index) =>
-  comparisonSubtotal(index) + comparisonTariff(index);
+const comparisonTotal = (index) => comparisonSubtotal(index) + comparisonTariff(index);
 
 const loadComparison = (index) => {
   const source = comparison.value[index].source;
@@ -1280,8 +1164,7 @@ const renderGlobe = () => {
 // #region Watchers
 watch(
   [() => form.chapter, () => form.heading, () => form.subheading],
-  ([chapter, heading, subheading]) =>
-    onHsCodeChange(chapter, heading, subheading),
+  ([chapter, heading, subheading]) => onHsCodeChange(chapter, heading, subheading)
 );
 
 watch(
@@ -1292,7 +1175,7 @@ watch(
     filterDestinationsBySource(sourceIso);
     const destIso = getIso(form.to);
     if (destIso) updateTariffRate(sourceIso, destIso);
-  },
+  }
 );
 
 watch(
@@ -1303,7 +1186,7 @@ watch(
     filterSourcesByDestination(destIso);
     const sourceIso = getIso(form.from);
     if (sourceIso) updateTariffRate(sourceIso, destIso);
-  },
+  }
 );
 
 watch([() => form.from, () => form.to], () => renderGlobe());
@@ -1329,16 +1212,14 @@ onMounted(async () => {
     sourceLocations.value = locationList;
     destinationLocations.value = locationList;
 
-    chapters.value = (chaptersResp ?? []).map(
-      (x) => `${x.catCode} ${x.description}`,
-    );
+    chapters.value = (chaptersResp ?? []).map((x) => `${x.catCode} ${x.description}`);
   } catch (err) {
     console.error("Init fetch failed:", parseHttpError(err));
   }
 
   try {
     const { data } = await httpPublic.get(
-      "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json",
+      "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json"
     );
     worldData.value = data;
     renderGlobe();

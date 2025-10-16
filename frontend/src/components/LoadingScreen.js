@@ -246,9 +246,7 @@ export class LoadingScreen {
       if (parcel.parentNode) {
         parcel.remove();
       }
-      this.parcelElements = this.parcelElements.filter(
-        (p) => p.element !== parcel,
-      );
+      this.parcelElements = this.parcelElements.filter((p) => p.element !== parcel);
     }, duration * 1000);
   }
 
@@ -269,9 +267,7 @@ export class LoadingScreen {
             parcelObj.element.remove();
             this.parcelCount += 1;
             this.parcelCollected.textContent = this.parcelCount;
-            this.parcelElements = this.parcelElements.filter(
-              (p) => p !== parcelObj,
-            );
+            this.parcelElements = this.parcelElements.filter((p) => p !== parcelObj);
           }
         }
       }

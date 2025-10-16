@@ -7,11 +7,7 @@
           {{ isCreate ? "Create Tariff" : "Tariff Details" }}
         </h1>
         <p class="text-slate-500">
-          {{
-            isCreate
-              ? "Add a new tariff record."
-              : "View or update this tariff."
-          }}
+          {{ isCreate ? "Add a new tariff record." : "View or update this tariff." }}
         </p>
       </div>
       <button
@@ -28,16 +24,12 @@
       <!-- Main form -->
       <div class="space-y-6 lg:col-span-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <h2 class="mb-4 text-sm font-semibold text-slate-700">
-            Tariff Information
-          </h2>
+          <h2 class="mb-4 text-sm font-semibold text-slate-700">Tariff Information</h2>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <!-- Rate -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >Rate</label
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Rate</label>
               <input
                 v-model.number="form.rate"
                 type="number"
@@ -55,9 +47,7 @@
 
             <!-- Start Date -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >Start Date</label
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Start Date</label>
               <input
                 v-model="form.startDate"
                 type="date"
@@ -72,9 +62,7 @@
 
             <!-- End Date -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >End Date</label
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-600">End Date</label>
               <input
                 v-model="form.endDate"
                 type="date"
@@ -85,9 +73,7 @@
 
             <!-- HS Code (searchable; disabled on edit) -->
             <div class="md:col-span-2 relative">
-              <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >HS Code</label
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-600">HS Code</label>
               <input
                 v-model="hsQuery"
                 type="text"
@@ -109,10 +95,7 @@
                 @mousedown.prevent
               >
                 <!-- Loading state -->
-                <div
-                  v-if="searchLoading"
-                  class="px-3 py-2 text-sm text-slate-500 text-center"
-                >
+                <div v-if="searchLoading" class="px-3 py-2 text-sm text-slate-500 text-center">
                   Searching...
                 </div>
 
@@ -250,10 +233,7 @@
                   <span class="text-slate-400">({{ c.isocode }})</span>
                 </li>
               </ul>
-              <p
-                v-if="errors.destinationCountry"
-                class="mt-1 text-xs text-warning"
-              >
+              <p v-if="errors.destinationCountry" class="mt-1 text-xs text-warning">
                 {{ errors.destinationCountry }}
               </p>
               <!-- Chosen pill -->
@@ -261,9 +241,7 @@
                 v-if="form.destinationCountry"
                 class="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-800"
               >
-                {{ form.destinationCountry.name }} ({{
-                  form.destinationCountry.isocode
-                }})
+                {{ form.destinationCountry.name }} ({{ form.destinationCountry.isocode }})
                 <button
                   class="text-slate-500 hover:text-slate-700"
                   type="button"
@@ -277,9 +255,7 @@
 
             <!-- Description -->
             <div class="md:col-span-2">
-              <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >Description</label
-              >
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Description</label>
               <textarea
                 v-model="form.description"
                 rows="3"
@@ -304,26 +280,18 @@
               {{ isCreate ? "New Tariff" : "Tariff #" + id }}
             </div>
             <div class="text-xs text-slate-500">
-              {{
-                form.hsCode?.hscode
-                  ? `HS ${form.hsCode.hscode}`
-                  : "No HS code selected"
-              }}
+              {{ form.hsCode?.hscode ? `HS ${form.hsCode.hscode}` : "No HS code selected" }}
             </div>
             <div class="mt-2 text-slate-600">
               Rate: <span class="font-medium">{{ form.rate ?? "—" }}</span>
             </div>
             <div class="text-slate-600">
               Origin:
-              <span class="font-medium">{{
-                form.originCountry?.name || "—"
-              }}</span>
+              <span class="font-medium">{{ form.originCountry?.name || "—" }}</span>
             </div>
             <div class="text-slate-600">
               Destination:
-              <span class="font-medium">{{
-                form.destinationCountry?.name || "—"
-              }}</span>
+              <span class="font-medium">{{ form.destinationCountry?.name || "—" }}</span>
             </div>
           </div>
 
@@ -359,9 +327,7 @@
         <p class="text-sm text-slate-600 mb-4">{{ conflictMessage }}</p>
 
         <div class="rounded-2xl border border-slate-200 p-4 text-sm space-y-1">
-          <div>
-            <strong>HS Code:</strong> {{ conflictOldTariff.hsCode?.hscode }}
-          </div>
+          <div><strong>HS Code:</strong> {{ conflictOldTariff.hsCode?.hscode }}</div>
           <div><strong>Rate:</strong> {{ conflictOldTariff.rate }}</div>
           <div>
             <strong>Origin:</strong>
@@ -383,22 +349,14 @@
             <strong>End:</strong>
             {{ prettyDate(conflictOldTariff.endDate) || "—" }}
           </div>
-          <div>
-            <strong>Description:</strong> {{ conflictOldTariff.description }}
-          </div>
+          <div><strong>Description:</strong> {{ conflictOldTariff.description }}</div>
         </div>
 
         <div class="mt-5 flex justify-end gap-2">
-          <button
-            class="px-4 py-2 rounded-md border"
-            @click="showConflictModal = false"
-          >
+          <button class="px-4 py-2 rounded-md border" @click="showConflictModal = false">
             Cancel
           </button>
-          <button
-            class="px-4 py-2 rounded-md bg-warning text-background"
-            @click="confirmOverwrite"
-          >
+          <button class="px-4 py-2 rounded-md bg-warning text-background" @click="confirmOverwrite">
             Overwrite
           </button>
         </div>
@@ -456,16 +414,12 @@ const filteredHsCodes = computed(() => {
 const filteredOrigins = computed(() => {
   const q = originQuery.value.trim().toLowerCase();
   if (!q) return [];
-  return countries.value.filter((c) =>
-    `${c.name} ${c.isocode}`.toLowerCase().includes(q),
-  );
+  return countries.value.filter((c) => `${c.name} ${c.isocode}`.toLowerCase().includes(q));
 });
 const filteredDestinations = computed(() => {
   const q = destQuery.value.trim().toLowerCase();
   if (!q) return [];
-  return countries.value.filter((c) =>
-    `${c.name} ${c.isocode}`.toLowerCase().includes(q),
-  );
+  return countries.value.filter((c) => `${c.name} ${c.isocode}`.toLowerCase().includes(q));
 });
 
 /** Errors / validation */
@@ -478,13 +432,8 @@ const errors = reactive({
 });
 const fieldClass = (k) => (errors[k] ? "border-warning" : "border-slate-300");
 function validate() {
-  errors.rate =
-    form.rate == null || Number.isNaN(Number(form.rate))
-      ? "Rate is required."
-      : "";
-  errors.description = form.description?.trim()
-    ? ""
-    : "Description is required.";
+  errors.rate = form.rate == null || Number.isNaN(Number(form.rate)) ? "Rate is required." : "";
+  errors.description = form.description?.trim() ? "" : "Description is required.";
   errors.startDate = form.startDate ? "" : "Start date is required.";
   errors.hsCode = form.hsCode?.hscode ? "" : "HS Code is required.";
   // originCountry is optional
@@ -541,8 +490,7 @@ async function loadCountries() {
       { id: 24, name: "Hungary", isocode: "HU" },
       { id: 1, name: "Singapore", isocode: "SG" },
     ];
-    showMessage &&
-      showMessage("warning", "Failed to load countries, using fallback.");
+    showMessage && showMessage("warning", "Failed to load countries, using fallback.");
   }
 }
 
@@ -569,18 +517,14 @@ async function loadTariff() {
 
     // Origin
     if (data.originCountry) {
-      const m = countries.value.find(
-        (c) => c.isocode === data.originCountry.isocode,
-      );
+      const m = countries.value.find((c) => c.isocode === data.originCountry.isocode);
       form.originCountry = m || data.originCountry;
       originQuery.value = `${form.originCountry.name} (${form.originCountry.isocode})`;
     }
 
     // Destination
     if (data.destinationCountry) {
-      const m = countries.value.find(
-        (c) => c.isocode === data.destinationCountry.isocode,
-      );
+      const m = countries.value.find((c) => c.isocode === data.destinationCountry.isocode);
       form.destinationCountry = m || data.destinationCountry;
       destQuery.value = `${form.destinationCountry.name} (${form.destinationCountry.isocode})`;
     }
@@ -743,8 +687,7 @@ function clearHs() {
 function moveHs(step) {
   if (!filteredHsCodes.value.length) return;
   activeHsIndex.value =
-    (activeHsIndex.value + step + filteredHsCodes.value.length) %
-    filteredHsCodes.value.length;
+    (activeHsIndex.value + step + filteredHsCodes.value.length) % filteredHsCodes.value.length;
 }
 
 function chooseHs(i) {
@@ -766,8 +709,7 @@ function clearOrigin() {
 function moveOrigin(step) {
   if (!filteredOrigins.value.length) return;
   activeOriginIndex.value =
-    (activeOriginIndex.value + step + filteredOrigins.value.length) %
-    filteredOrigins.value.length;
+    (activeOriginIndex.value + step + filteredOrigins.value.length) % filteredOrigins.value.length;
 }
 function chooseOrigin(i) {
   if (i < 0 || i >= filteredOrigins.value.length) return;

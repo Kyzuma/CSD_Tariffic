@@ -9,18 +9,12 @@
     @mouseleave="!isMobile && setIsHovered(false)"
   >
     <!-- Header -->
-    <div
-      class="flex items-center justify-between gap-2 p-4 border-b border-slate-100 shrink-0"
-    >
+    <div class="flex items-center justify-between gap-2 p-4 border-b border-slate-100 shrink-0">
       <div class="flex items-center gap-2 font-semibold">
         <div class="h-8 w-8 rounded-xl bg-brand-600"></div>
         <span
           class="truncate transition-opacity duration-200"
-          :class="
-            isExpanded
-              ? 'opacity-100'
-              : 'opacity-0 pointer-events-none select-none'
-          "
+          :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
         >
           Tarriffic
         </span>
@@ -40,11 +34,7 @@
           stroke="currentColor"
           stroke-width="2"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M6 18L18 6M6 6l12 12"
-          />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
@@ -80,11 +70,7 @@
 
             <span
               class="truncate transition-opacity duration-200"
-              :class="
-                isExpanded
-                  ? 'opacity-100'
-                  : 'opacity-0 pointer-events-none select-none'
-              "
+              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
             >
               {{ item.title }}
             </span>
@@ -114,11 +100,7 @@
 
             <span
               class="flex-1 text-left truncate transition-opacity duration-200"
-              :class="
-                isExpanded
-                  ? 'opacity-100'
-                  : 'opacity-0 pointer-events-none select-none'
-              "
+              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
             >
               {{ item.title }}
             </span>
@@ -174,11 +156,7 @@
     <div class="p-3 border-t border-slate-100 shrink-0">
       <div
         class="text-xs text-slate-400 truncate transition-opacity duration-200"
-        :class="
-          isExpanded
-            ? 'opacity-100'
-            : 'opacity-0 pointer-events-none select-none'
-        "
+        :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
       >
         v1.0.0
       </div>
@@ -224,14 +202,11 @@ function toMenu(node) {
 function buildMenuFromRoutes() {
   const all = router.getRoutes();
   const me = JSON.parse(sessionStorage.getItem("me") || "null");
-  const groups = Array.isArray(me?.["cognito:groups"])
-    ? me["cognito:groups"]
-    : [];
+  const groups = Array.isArray(me?.["cognito:groups"]) ? me["cognito:groups"] : [];
 
   const hasAccess = (meta) => {
     const required = meta?.requiredRole;
-    if (!required || (Array.isArray(required) && required.length === 0))
-      return true;
+    if (!required || (Array.isArray(required) && required.length === 0)) return true;
     const needed = Array.isArray(required) ? required : [required];
     return needed.some((r) => groups.includes(r));
   };
@@ -267,9 +242,7 @@ function useSidebarProvider() {
     window.addEventListener("resize", handleResize);
     activeItem.value = route.name || route.path;
     const parent = menuItems.value.find((p) =>
-      (p.children || []).some(
-        (c) => c.to?.name === route.name || c.to?.path === route.path,
-      ),
+      (p.children || []).some((c) => c.to?.name === route.name || c.to?.path === route.path)
     );
     if (parent) openSubmenu.value = parent.title;
   });
@@ -302,9 +275,7 @@ function useSidebarProvider() {
     openSubmenu.value = openSubmenu.value === title ? null : title;
   };
 
-  const isExpanded = computed(() =>
-    isMobile.value ? true : isExpandedRaw.value,
-  );
+  const isExpanded = computed(() => (isMobile.value ? true : isExpandedRaw.value));
   const menuItems = computed(() => buildMenuFromRoutes());
 
   const context = {
@@ -352,8 +323,7 @@ const {
 
 const route = useRoute();
 
-const hasChildren = (item) =>
-  Array.isArray(item?.children) && item.children.length > 0;
+const hasChildren = (item) => Array.isArray(item?.children) && item.children.length > 0;
 const getName = (item) => item?.to?.name ?? item?.to?.path ?? item.title;
 const linkActive = (item) => {
   const name = getName(item);
@@ -377,7 +347,7 @@ const closeMobile = () => {
 
 onMounted(() => {
   const open = menuItems.value.find(
-    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name),
+    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name)
   );
   if (open) toggleSubmenu(open.title);
 });

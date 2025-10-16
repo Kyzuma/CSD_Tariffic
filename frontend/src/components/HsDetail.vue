@@ -1,10 +1,7 @@
 <template>
   <section class="p-6">
     <div class="mb-6">
-      <RouterLink
-        to="/hs"
-        class="text-sm text-slate-600 hover:text-slate-900 mb-2 inline-block"
-      >
+      <RouterLink to="/hs" class="text-sm text-slate-600 hover:text-slate-900 mb-2 inline-block">
         ← Back to HS Codes
       </RouterLink>
       <h1 class="text-2xl font-bold text-slate-900">HS Code Detail</h1>

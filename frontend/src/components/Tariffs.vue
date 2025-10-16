@@ -21,9 +21,7 @@
     <div class="mb-8 grid grid-cols-6 gap-3">
       <!-- Search -->
       <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Search</label
-        >
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
         <div class="relative">
           <input
             v-model="searchInput"
@@ -48,9 +46,7 @@
 
       <!-- Origin ISO -->
       <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Origin (ISO)</label
-        >
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Origin (ISO)</label>
         <input
           v-model="filters.originIso"
           type="text"
@@ -61,9 +57,7 @@
 
       <!-- Destination ISO -->
       <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Destination (ISO)</label
-        >
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Destination (ISO)</label>
         <input
           v-model="filters.destIso"
           type="text"
@@ -74,9 +68,7 @@
 
       <!-- From Date -->
       <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >From</label
-        >
+        <label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
         <input
           v-model="filters.from"
           type="date"
@@ -86,9 +78,7 @@
 
       <!-- To Date -->
       <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >To</label
-        >
+        <label class="mb-1 block text-xs font-semibold text-slate-600">To</label>
         <input
           v-model="filters.to"
           type="date"
@@ -98,9 +88,7 @@
 
       <!-- Status -->
       <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Status</label
-        >
+        <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
         <select
           v-model="filters.status"
           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
@@ -119,9 +107,7 @@
         Showing
         <span class="font-medium text-slate-800">{{ paged.items.length }}</span>
         of
-        <span class="font-medium text-slate-800">{{
-          filteredAndSorted.length
-        }}</span>
+        <span class="font-medium text-slate-800">{{ filteredAndSorted.length }}</span>
         tariffs
       </div>
 
@@ -269,16 +255,10 @@
             ]"
           >
             <td class="px-4 py-3">
-              <RouterLink
-                :to="`/Tariffs/${t._id}`"
-                class="text-brand-800 hover:underline"
-              >
+              <RouterLink :to="`/Tariffs/${t._id}`" class="text-brand-800 hover:underline">
                 {{ hs(t) || "—" }}
               </RouterLink>
-              <div
-                v-if="t.hsCode?.description"
-                class="text-xs text-slate-400 mt-0.5"
-              >
+              <div v-if="t.hsCode?.description" class="text-xs text-slate-400 mt-0.5">
                 {{ t.hsCode.description }}
               </div>
             </td>
@@ -292,10 +272,7 @@
 
             <td class="px-4 py-3 text-slate-700">
               {{ destIso(t) || "—" }}
-              <div
-                v-if="t.destinationCountry?.name"
-                class="text-xs text-slate-500"
-              >
+              <div v-if="t.destinationCountry?.name" class="text-xs text-slate-500">
                 {{ t.destinationCountry.name }}
               </div>
             </td>
@@ -314,9 +291,7 @@
             </td>
 
             <td class="px-4 py-3 text-slate-700">
-              <span :title="t.description">{{
-                truncate(t.description, 64)
-              }}</span>
+              <span :title="t.description">{{ truncate(t.description, 64) }}</span>
             </td>
 
             <td class="px-4 py-3 text-right">
@@ -345,9 +320,7 @@
           </tr>
 
           <tr v-if="!paged.items.length">
-            <td colspan="9" class="px-4 py-10 text-center text-slate-500">
-              No tariffs found.
-            </td>
+            <td colspan="9" class="px-4 py-10 text-center text-slate-500">No tariffs found.</td>
           </tr>
         </tbody>
       </table>
@@ -527,21 +500,15 @@ const filteredAndSorted = computed(() => {
 
   // filters (compare ISO codes)
   if (filters.originIso) {
-    list = list.filter(
-      (r) => originIso(r).toLowerCase() === filters.originIso.toLowerCase(),
-    );
+    list = list.filter((r) => originIso(r).toLowerCase() === filters.originIso.toLowerCase());
   }
   if (filters.destIso) {
-    list = list.filter(
-      (r) => destIso(r).toLowerCase() === filters.destIso.toLowerCase(),
-    );
+    list = list.filter((r) => destIso(r).toLowerCase() === filters.destIso.toLowerCase());
   }
 
   // date range on startDate
   if (filters.from) {
-    list = list.filter(
-      (r) => r.startDate && new Date(r.startDate) >= new Date(filters.from),
-    );
+    list = list.filter((r) => r.startDate && new Date(r.startDate) >= new Date(filters.from));
   }
   if (filters.to) {
     const end = new Date(filters.to);
@@ -626,14 +593,13 @@ watch(
   ],
   () => {
     page.index = 0;
-  },
+  }
 );
 
 /** Helpers */
 const rowKey = (r) =>
   `${hs(r) || "NA"}-${originIso(r) || "NA"}-${destIso(r) || "NA"}-${r.startDate || "NA"}`;
-const truncate = (s, n) =>
-  s && s.length > n ? s.slice(0, n - 1) + "…" : s || "";
+const truncate = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + "…" : s || "");
 const formatDate = (iso) =>
   iso
     ? new Date(iso).toLocaleDateString(undefined, {
@@ -643,9 +609,7 @@ const formatDate = (iso) =>
       })
     : "";
 const formatRate = (val) =>
-  val == null
-    ? "—"
-    : `${(Number(val) <= 1 ? Number(val) * 100 : Number(val)).toFixed(2)}%`;
+  val == null ? "—" : `${(Number(val) <= 1 ? Number(val) * 100 : Number(val)).toFixed(2)}%`;
 
 const nextPage = () => {
   if (page.index < paged.value.totalPages - 1) page.index++;

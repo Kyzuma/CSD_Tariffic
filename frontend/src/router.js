@@ -142,9 +142,7 @@ function hasRequiredRole(claims, to) {
   const needed = to.meta && to.meta.requiredRole;
   if (!needed) return true;
   const groups = (claims && claims["cognito:groups"]) || [];
-  return groups
-    .map((g) => (g || "").toLowerCase())
-    .includes(needed.toLowerCase());
+  return groups.map((g) => (g || "").toLowerCase()).includes(needed.toLowerCase());
 }
 
 /** ----------------- Global guard ----------------- **/

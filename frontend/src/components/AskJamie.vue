@@ -1,12 +1,7 @@
 <template>
   <div>
     <!-- Chat Button -->
-    <button
-      v-if="!isOpen"
-      class="chat-toggle-btn"
-      aria-label="Open chat"
-      @click="toggleChat"
-    >
+    <button v-if="!isOpen" class="chat-toggle-btn" aria-label="Open chat" @click="toggleChat">
       <svg
         width="24"
         height="24"
@@ -15,9 +10,7 @@
         stroke="currentColor"
         stroke-width="2"
       >
-        <path
-          d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-        ></path>
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
       </svg>
     </button>
 
@@ -52,16 +45,10 @@
             <p>How can I help you today?</p>
           </div>
 
-          <div
-            v-for="(message, index) in messages"
-            :key="index"
-            :class="['message', message.type]"
-          >
+          <div v-for="(message, index) in messages" :key="index" :class="['message', message.type]">
             <div class="message-content">
               <p v-if="message.text">
-                <strong v-if="message.type === 'assistant'"
-                  >Suggested HS Code:
-                </strong>
+                <strong v-if="message.type === 'assistant'">Suggested HS Code: </strong>
                 {{ message.text }}
               </p>
             </div>

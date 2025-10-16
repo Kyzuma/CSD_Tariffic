@@ -4,9 +4,7 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">HS Codes</h1>
-        <p class="text-slate-500">
-          Browse chapters, headings, and subheadings.
-        </p>
+        <p class="text-slate-500">Browse chapters, headings, and subheadings.</p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -55,9 +53,7 @@
                   type="button"
                   @click="toggle('chapter', ch.code)"
                 >
-                  <span v-if="isOpen('chapter', ch.code)" class="text-xs"
-                    >−</span
-                  >
+                  <span v-if="isOpen('chapter', ch.code)" class="text-xs">−</span>
                   <span v-else class="text-xs">+</span>
                 </button>
               </td>
@@ -85,13 +81,8 @@
               <td colspan="3" class="px-2 pb-2">
                 <table class="w-full text-sm">
                   <tbody>
-                    <template
-                      v-for="hd in ch.headings"
-                      :key="`heading-${ch.code}-${hd.code}`"
-                    >
-                      <tr
-                        class="border-t border-slate-100 hover:bg-slate-50/40"
-                      >
+                    <template v-for="hd in ch.headings" :key="`heading-${ch.code}-${hd.code}`">
+                      <tr class="border-t border-slate-100 hover:bg-slate-50/40">
                         <td class="px-2 py-2 w-10">
                           <button
                             class="h-6 w-6 grid place-items-center rounded-lg border border-slate-300 hover:bg-slate-100"
@@ -135,9 +126,7 @@
                                 :key="`subheading-${ch.code}-${hd.code}-${sh.code}`"
                                 class="border-t border-slate-100 hover:bg-slate-50/30"
                               >
-                                <td
-                                  class="px-4 py-2 w-36 font-medium text-slate-900"
-                                >
+                                <td class="px-4 py-2 w-36 font-medium text-slate-900">
                                   {{ sh.code }}
                                 </td>
                                 <td class="px-4 py-2 text-slate-800">
@@ -238,9 +227,7 @@ const filteredChapters = computed(() => {
       const headings = (ch.headings || [])
         .map((hd) => {
           const hdMatch = match(hd, q);
-          const subheadings = (hd.subheadings || []).filter((sh) =>
-            match(sh, q),
-          );
+          const subheadings = (hd.subheadings || []).filter((sh) => match(sh, q));
           if (hdMatch || subheadings.length) return { ...hd, subheadings };
           return null;
         })
@@ -253,8 +240,7 @@ const filteredChapters = computed(() => {
 
 function match(node, q) {
   return (
-    String(node.code).toLowerCase().includes(q) ||
-    String(node.title).toLowerCase().includes(q)
+    String(node.code).toLowerCase().includes(q) || String(node.title).toLowerCase().includes(q)
   );
 }
 
