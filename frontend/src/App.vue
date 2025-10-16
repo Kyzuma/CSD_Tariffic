@@ -16,7 +16,8 @@
       />
       <main class="p-4">
         <RouterView />
-        <ChatbotPopup />  <!-- ✅ always visible inside shell -->
+        <ChatbotPopup />
+        <!-- ✅ always visible inside shell -->
       </main>
     </div>
     <div id="snackbar"></div>
@@ -24,21 +25,21 @@
 </template>
 
 <script setup>
-import { ref, provide, computed } from 'vue'
-import { useRoute, RouterView } from 'vue-router'
-import Sidebar from '@/components/Sidebar.vue'
-import TopBar from '@/components/TopBar.vue'
-import ChatbotPopup from './components/AskJamie.vue'
-import { showMessage } from '@/lib/snackbar'
+import { ref, provide, computed } from "vue";
+import { useRoute, RouterView } from "vue-router";
+import Sidebar from "@/components/Sidebar.vue";
+import TopBar from "@/components/TopBar.vue";
+import ChatbotPopup from "./components/AskJamie.vue";
+import { showMessage } from "@/lib/snackbar";
 
-const route = useRoute()
-const sidebarRef = ref(null)
-provide('showMessage', showMessage)
+const route = useRoute();
+const sidebarRef = ref(null);
+provide("showMessage", showMessage);
 
-const isAuthLayout = computed(() => route.meta.layout === 'auth')
+const isAuthLayout = computed(() => route.meta.layout === "auth");
 
 const onToggleSidebar = () => {
-  sidebarRef.value?.toggleSidebar()
-}
-const onOpenProfile = () => {}
+  sidebarRef.value?.toggleSidebar();
+};
+const onOpenProfile = () => {};
 </script>
