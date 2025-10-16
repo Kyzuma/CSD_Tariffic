@@ -1,286 +1,209 @@
 <template>
-    <section class="p-6">
-      <!-- Header -->
-      <div class="mb-6 flex items-end justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">Tariff Comparison</h1>
-          <p class="text-slate-500">Compare tariff calculations side by side.</p>
-        </div>
+  <section class="p-6">
+    <!-- Header -->
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Tariff Comparison</h1>
+        <p class="text-slate-500">Compare tariff calculations side by side.</p>
       </div>
-      <!-- Comparison Section -->
-      <div class="mt-2 pt-8 ">
-        <div class="mb-8 text-center">
-          <h2 class="text-3xl font-bold text-slate-900 mb-2">Compare tariff calculations</h2>
-          <p class="text-slate-500">See the differences at a glance</p>
-        </div>
-  
-        <div class="max-w-7xl mx-auto">
-          <!-- Comparison Header -->
-          <div class="grid grid-cols-4 gap-4 mb-6">
-            <div class="col-span-1"></div>
-            <div v-for="i in 3" :key="i" class="col-span-1">
-              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                <input
-                  v-model="comparison[i-1].name"
-                  type="text"
-                  :placeholder="`Tariff ${i}`"
-                  class="w-full text-center text-lg font-bold text-slate-900 mb-3 border-0 border-b-2 border-transparent hover:border-slate-300 focus:border-slate-400 focus:outline-none transition-colors placeholder:text-slate-400"
-                />
-                <select
-                  v-model="comparison[i-1].source"
-                  class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-700 focus:ring-2 focus:ring-slate-400 focus:border-transparent transition-all"
-                  @change="loadComparison(i-1)"
-                >
-                  <option value="">Load saved or enter manually</option>
-                  <option v-for="tariff in tariffs" :key="tariff.id" :value="tariff.id">{{ tariff.name }}</option>
-                </select>
-                <button
-                  v-if="comparison[i-1].source || comparison[i-1].productPrice || comparison[i-1].importPrice"
-                  @click="clearComparison(i-1)"
-                  class="mt-3 w-full text-xs text-slate-500 hover:text-slate-700 transition-colors"
-                >
-                  Clear all
-                </button>
-              </div>
+    </div>
+    <!-- Comparison Section -->
+    <div class="mt-2 pt-8 ">
+      <div class="mb-8 text-center">
+        <h2 class="text-3xl font-bold text-slate-900 mb-2">Compare tariff calculations</h2>
+        <p class="text-slate-500">See the differences at a glance</p>
+      </div>
+
+      <div class="max-w-7xl mx-auto">
+        <!-- Comparison Section -->
+        <div class="flex gap-4">
+          <!-- Row Headers -->
+          <div class="w-1/4 space-y-1">
+            <!-- Header Spacer - matches the exact structure of the header card -->
+            <div class="bg-transparent rounded-2xl border border-transparent p-6 h-32"></div>
+            
+            <!-- Row Labels -->
+            <div class="py-4 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-semibold text-slate-900">Product Price</h3>
             </div>
-          </div>
-  
-          <!-- Comparison Rows -->
-          <div class="space-y-1">
-            <!-- Product Price -->
-            <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-semibold text-slate-900">Product Price</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4">
-                <input
-                  v-model="comparison[i-1].productPrice"
-                  type="text"
-                  placeholder="$0.00"
-                  :disabled="comparison[i-1].source !== 'manual'"
-                  class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
-                />
-              </div>
+            <div class="py-4 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-semibold text-slate-900">Import Price</h3>
             </div>
-  
-            <!-- Import Price -->
-            <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-semibold text-slate-900">Import Price</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4">
-                <input
-                  v-model="comparison[i-1].importPrice"
-                  type="text"
-                  placeholder="$0.00"
-                  :disabled="comparison[i-1].source !== 'manual'"
-                  class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
-                />
-              </div>
+            <div class="py-4 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-semibold text-slate-900">HS Code</h3>
             </div>
-  
-            <!-- HS Code -->
-            <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-semibold text-slate-900">HS Code</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4">
-                <input
-                  v-model="comparison[i-1].hsCode"
-                  type="text"
-                  placeholder="e.g., 010121"
-                  :disabled="comparison[i-1].source !== 'manual'"
-                  class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
-                />
-              </div>
+            <div class="py-4 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-semibold text-slate-900">Origin</h3>
             </div>
-  
-            <!-- Origin -->
-            <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-semibold text-slate-900">Origin</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4">
-                <input
-                  v-model="comparison[i-1].from"
-                  type="text"
-                  placeholder="From country"
-                  :disabled="comparison[i-1].source !== 'manual'"
-                  class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
-                />
-              </div>
+            <div class="py-4 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
             </div>
-  
-            <!-- Destination -->
-            <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4">
-                <input
-                  v-model="comparison[i-1].to"
-                  type="text"
-                  placeholder="To country"
-                  :disabled="comparison[i-1].source !== 'manual'"
-                  class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
-                />
-              </div>
+            <div class="py-4 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-semibold text-slate-900">Tariff Rate</h3>
             </div>
-  
-            <!-- Tariff Rate -->
-            <div class="grid grid-cols-4 gap-4 items-center py-4 hover:bg-slate-50 rounded-lg transition-colors">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-semibold text-slate-900">Tariff Rate</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4">
-                <input
-                  v-model="comparison[i-1].rate"
-                  type="text"
-                  placeholder="0%"
-                  :disabled="comparison[i-1].source !== 'manual'"
-                  class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 cursor-not-allowed"
-                />
-              </div>
-            </div>
-  
+            
             <!-- Divider -->
             <div class="h-px bg-slate-200 my-6"></div>
-  
-            <!-- Subtotal -->
-            <div class="grid grid-cols-4 gap-4 items-center py-3">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-medium text-slate-600">Subtotal</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
-                <p class="text-base font-semibold text-slate-900">{{ currency(comparisonSubtotal(i-1)) }}</p>
-              </div>
+            
+            <div class="py-3 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-medium text-slate-600">Subtotal</h3>
             </div>
-  
-            <!-- Tariff Amount -->
-            <div class="grid grid-cols-4 gap-4 items-center py-3">
-              <div class="col-span-1 px-4">
-                <h3 class="text-sm font-medium text-slate-600">Tariff Amount</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
-                <p class="text-base font-semibold text-slate-900">{{ currency(comparisonTariff(i-1)) }}</p>
-              </div>
+            <div class="py-3 px-4 h-16 flex items-center">
+              <h3 class="text-sm font-medium text-slate-600">Tariff Amount</h3>
             </div>
-  
-            <!-- Total -->
-            <div class="grid grid-cols-4 gap-4 items-center py-6 bg-slate-50 rounded-2xl mt-4">
-              <div class="col-span-1 px-4">
-                <h3 class="text-base font-bold text-slate-900">Total</h3>
-              </div>
-              <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
-                <p class="text-2xl font-bold text-slate-900">{{ currency(comparisonTotal(i-1)) }}</p>
-              </div>
+            <div class="py-6 px-4 bg-slate-50 rounded-2xl mt-4 h-20 flex items-center">
+              <h3 class="text-base font-bold text-slate-900">Total</h3>
             </div>
+          </div>
+
+          <!-- Comparison Components -->
+          <div class="flex gap-4 flex-1">
+            <ComparisonComponent 
+              v-for="i in comparison.length" 
+              :key="i"
+              :comparison-data="comparison[i - 1]"
+              :tariffs="tariffs"
+              :index="i - 1"
+              @load-comparison="loadComparison"
+              @clear-comparison="clearComparison"
+              @remove-comparison="removeComparison"
+            />
+            <!-- Create a add button for a 3rd comparison if needed -->
+            <button v-if="comparison.length < 3" class="bg-gray-100 hover:bg-gray-200 border-2 border-dashed border-gray-300 text-black px-4 py-2 rounded-md text-sm font-medium" @click="addComparison">Add +</button>
           </div>
         </div>
       </div>
-    </section>
-  </template>
-  
-  <script setup>
-  import { ref, onMounted } from 'vue'
-  
-  // Tariffs data fetched from API
-  const tariffs = ref([]);
-  
-  // Load tariffs from your backend API
-  const loadTariffs = async () => {
-    try {
-      // const response = await fetch('/api/tariffs')
-      // tariffs.value = await response.json()
-  
-      // Use mock data for now (remove when database is done)
-      tariffs.value = [
-        { id: 1, name: 'Tariff 1', description: 'Tariff 1 description', rate: 10 },
-        { id: 2, name: 'Tariff 2', description: 'Tariff 2 description', rate: 20 },
-        { id: 3, name: 'Tariff 3', description: 'Tariff 3 description', rate: 30 },
-      ]
-  
-  
-    } catch (error) {
-      console.error('Failed to load tariffs:', error);
-    }
-  };
-  
-  onMounted(loadTariffs);
-  
-  /* ---------- Comparison State ---------- */
-  const comparison = ref([
-    { name: '', source: '', productPrice: '', importPrice: '', hsCode: '', from: '', to: '', rate: '' },
-    { name: '', source: '', productPrice: '', importPrice: '', hsCode: '', from: '', to: '', rate: '' },
-    { name: '', source: '', productPrice: '', importPrice: '', hsCode: '', from: '', to: '', rate: '' }
-  ])
-  
-  /* ---------- Utils ---------- */
-  const currency = (n) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
-      .format(Number(n || 0))
-  
-  /* ---------- Comparison Functions ---------- */
-  const formatComparisonPrice = (index, field) => {
-    const value = comparison.value[index][field];
-    const numericValue = parseFloat(String(value).replace(/[^0-9.]/g, '')) || 0;
-    comparison.value[index][field] = currency(numericValue);
-  };
-  
-  const comparisonSubtotal = (index) => {
-    const item = comparison.value[index];
-    const product = parseFloat(String(item.productPrice).replace(/[^0-9.]/g, '')) || 0;
-    const importVal = parseFloat(String(item.importPrice).replace(/[^0-9.]/g, '')) || 0;
-    return product + importVal;
-  };
-  
-  const comparisonTariff = (index) => {
-    const item = comparison.value[index];
-    const subtotal = comparisonSubtotal(index);
-    const rate = parseFloat(item.rate) || 0;
-    return (subtotal * rate / 100);
-  };
-  
-  const comparisonTotal = (index) => {
-    const subtotal = comparisonSubtotal(index);
-    const tariff = comparisonTariff(index);
-    return subtotal + tariff;
-  };
-  
-  const loadComparison = (index) => {
-    const source = comparison.value[index].source;
-    
-    if (source === 'manual') {
-      // Clear fields for manual entry
-      comparison.value[index] = {
-        name: comparison.value[index].name,
-        source: 'manual',
-        productPrice: '',
-        importPrice: '',
-        hsCode: '',
-        from: '',
-        to: '',
-        rate: ''
-      };
-    } else if (source) {
-      // TODO: Load from saved tariffs database
-      console.log('Loading saved tariff:', source);
-    }
-  };
-  
-  const clearComparison = (index) => {
+    </div>
+  </section>
+</template>
+
+<script setup>
+import { ref, onMounted } from 'vue'
+import ComparisonComponent from './ComparisonComponent.vue'
+
+// Tariffs data fetched from API
+const tariffs = ref([]);
+
+// Load tariffs from your backend API
+const loadTariffs = async () => {
+  try {
+    // const response = await fetch('/api/tariffs')
+    // tariffs.value = await response.json()
+
+    // Use mock data for now (remove when database is done)
+    tariffs.value = [
+      {
+        "id": 1,
+        "name": "tarriff 1",
+        "product_price": 100,
+        "import_price": 90,
+        "hs_chapter": "01",
+        "hs_heading": "0101",
+        "hs_subheading": "0101.21",
+        "from_location": "USA",
+        "to_location": "China",
+        "tariff_rate": "5%",
+        "tariff_description": "Basic agricultural products"
+      },
+      {
+        "id": 2,
+        "name": "tarriff 2",
+        "product_price": 250,
+        "import_price": 200,
+        "hs_chapter": "27",
+        "hs_heading": "2709",
+        "hs_subheading": "2709.00",
+        "from_location": "Germany",
+        "to_location": "Japan",
+        "tariff_rate": "10%",
+        "tariff_description": "Crude petroleum oils"
+      },
+      {
+        "id": 3,
+        "name": "tarriff 3",
+        "product_price": 50,
+        "import_price": 45,
+        "hs_chapter": "85",
+        "hs_heading": "8528",
+        "hs_subheading": "8528.72",
+        "from_location": "UK",
+        "to_location": "India",
+        "tariff_rate": "7%",
+        "tariff_description": "Television receivers"
+      }
+    ]
+
+
+
+  } catch (error) {
+    console.error('Failed to load tariffs:', error);
+  }
+};
+
+onMounted(loadTariffs);
+
+/* ---------- Comparison State ---------- */
+const comparison = ref([
+  { name: '', product_price: '', import_price: '', hs_chapter: '', hs_heading: '', hs_subheading: '', from_location: '', to_location: '', tariff_rate: '' },
+  { name: '', product_price: '', import_price: '', hs_chapter: '', hs_heading: '', hs_subheading: '', from_location: '', to_location: '', tariff_rate: '' },
+])
+
+/* ---------- Comparison Functions ---------- */
+
+const loadComparison = (index, tariffId) => {
+  // Load from selected tariff
+  const selectedTariff = tariffs.value.find(tariff => tariff.id == tariffId);
+  if (selectedTariff) {
     comparison.value[index] = {
-      name: '',
-      source: '',
-      productPrice: '',
-      importPrice: '',
-      hsCode: '',
-      from: '',
-      to: '',
-      rate: ''
+      name: selectedTariff.name,
+      product_price: selectedTariff.product_price,
+      import_price: selectedTariff.import_price,
+      hs_chapter: selectedTariff.hs_chapter,
+      hs_heading: selectedTariff.hs_heading,
+      hs_subheading: selectedTariff.hs_subheading,
+      from_location: selectedTariff.from_location,
+      to_location: selectedTariff.to_location,
+      tariff_rate: selectedTariff.tariff_rate
     };
+  }
+};
+
+const addComparison = () => {
+
+  // Check to make sure not more than 3 comparisons
+  if (comparison.value.length >= 3) {
+    return;
+  }
+
+  // Add a new comparison
+  comparison.value.push({
+    name: '',
+    product_price: '',
+    import_price: '',
+    hs_chapter: '',
+    hs_heading: '',
+    hs_subheading: '',
+    from_location: '',
+    to_location: '',
+    tariff_rate: ''
+  });
+}
+
+const clearComparison = (index) => {
+  comparison.value[index] = {
+    name: '',
+    product_price: '',
+    import_price: '',
+    hs_chapter: '',
+    hs_heading: '',
+    hs_subheading: '',
+    from_location: '',
+    to_location: '',
+    tariff_rate: ''
   };
-  
-  </script>
-  
-  
+};
+
+const removeComparison = (index) => {
+  comparison.value.splice(index, 1);
+};
+</script>
