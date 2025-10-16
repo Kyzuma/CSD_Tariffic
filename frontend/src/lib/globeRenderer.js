@@ -1,6 +1,6 @@
 // src/utils/globeRenderer.js
-import * as d3 from 'd3';
-import * as topojson from 'topojson-client';
+import * as d3 from "d3";
+import * as topojson from "topojson-client";
 
 /**
  * Render an orthographic globe with optional source/destination highlight and arc.
@@ -27,7 +27,8 @@ export function renderGlobeLib({
   sensitivity = 5,
 } = {}) {
   // --- helpers ---------------------------------------------------------------
-  const unwrap = (v) => (v && typeof v === 'object' && 'value' in v ? v.value : v);
+  const unwrap = (v) =>
+    v && typeof v === "object" && "value" in v ? v.value : v;
   const svgEl = unwrap(globeSvg);
   const topo = unwrap(worldData);
   const isoMap = unwrap(isoToIdMapping);
@@ -35,7 +36,8 @@ export function renderGlobeLib({
 
   if (!svgEl || !topo) return { destroy() {} };
 
-  const getIsoCode = (location) => (location ? String(location).split(' ')[0] : null);
+  const getIsoCode = (location) =>
+    location ? String(location).split(" ")[0] : null;
   const sourceIso = getIsoCode(theForm.from);
   const destIso = getIsoCode(theForm.to);
 
@@ -47,7 +49,7 @@ export function renderGlobeLib({
 
   // --- bootstrap -------------------------------------------------------------
   const svg = d3.select(svgEl);
-  svg.selectAll('*').remove();
+  svg.selectAll("*").remove();
 
   const countries = topojson.feature(topo, topo.objects.countries);
 
@@ -75,7 +77,8 @@ export function renderGlobeLib({
     }
   }
 
-  const projection = d3.geoOrthographic()
+  const projection = d3
+    .geoOrthographic()
     .scale(180)
     .center([0, 0])
     .rotate(initialRotation)
@@ -85,44 +88,46 @@ export function renderGlobeLib({
   const initialScale = projection.scale();
 
   // SVG size (optional if set via CSS)
-  svg.attr('viewBox', `0 0 ${width} ${height}`);
+  svg.attr("viewBox", `0 0 ${width} ${height}`);
 
   // Globe background
-  svg.append('circle')
-    .attr('cx', width / 2)
-    .attr('cy', height / 2)
-    .attr('r', initialScale)
-    .attr('fill', '#e0f2fe')
-    .attr('stroke', '#0284c7')
-    .attr('stroke-width', 1.5);
+  svg
+    .append("circle")
+    .attr("cx", width / 2)
+    .attr("cy", height / 2)
+    .attr("r", initialScale)
+    .attr("fill", "#e0f2fe")
+    .attr("stroke", "#0284c7")
+    .attr("stroke-width", 1.5);
 
   // Graticule
   const graticuleGenerator = d3.geoGraticule();
-  const graticulePath = svg.append('path')
+  const graticulePath = svg
+    .append("path")
     .datum(graticuleGenerator)
-    .attr('class', 'graticule')
-    .attr('d', path)
-    .attr('fill', 'none')
-    .attr('stroke', '#cbd5e1')
-    .attr('stroke-width', 0.5);
+    .attr("class", "graticule")
+    .attr("d", path)
+    .attr("fill", "none")
+    .attr("stroke", "#cbd5e1")
+    .attr("stroke-width", 0.5);
 
   // Countries
-  const countryGroup = svg.append('g').attr('class', 'countries');
+  const countryGroup = svg.append("g").attr("class", "countries");
   const countryPaths = countryGroup
-    .selectAll('path')
+    .selectAll("path")
     .data(countries.features)
     .enter()
-    .append('path')
-    .attr('d', path)
-    .attr('fill', (d) => {
+    .append("path")
+    .attr("d", path)
+    .attr("fill", (d) => {
       const id = d.id;
-      if (sourceIso && isoMap[sourceIso] === id) return '#10b981'; // source = green
-      if (destIso && isoMap[destIso] === id)   return '#3b82f6'; // dest   = blue
-      return '#f1f5f9';
+      if (sourceIso && isoMap[sourceIso] === id) return "#10b981"; // source = green
+      if (destIso && isoMap[destIso] === id) return "#3b82f6"; // dest   = blue
+      return "#f1f5f9";
     })
-    .attr('stroke', '#94a3b8')
-    .attr('stroke-width', 0.5)
-    .style('opacity', (d) => {
+    .attr("stroke", "#94a3b8")
+    .attr("stroke-width", 0.5)
+    .style("opacity", (d) => {
       const id = d.id;
       if (sourceIso && isoMap[sourceIso] === id) return 1;
       if (destIso && isoMap[destIso] === id) return 1;
@@ -143,18 +148,19 @@ export function renderGlobeLib({
       const coords = [];
       for (let i = 0; i <= 100; i++) coords.push(interpolate(i / 100));
 
-      const arcLine = { type: 'LineString', coordinates: coords };
+      const arcLine = { type: "LineString", coordinates: coords };
 
-      arcPath = svg.append('path')
+      arcPath = svg
+        .append("path")
         .datum(arcLine)
-        .attr('class', 'trade-route')
-        .attr('d', path)
-        .attr('fill', 'none')
-        .attr('stroke', '#f59e0b')
-        .attr('stroke-width', 3)
-        .attr('stroke-dasharray', '8,4')
-        .attr('stroke-linecap', 'round')
-        .style('opacity', 0.9);
+        .attr("class", "trade-route")
+        .attr("d", path)
+        .attr("fill", "none")
+        .attr("stroke", "#f59e0b")
+        .attr("stroke-width", 3)
+        .attr("stroke-dasharray", "8,4")
+        .attr("stroke-linecap", "round")
+        .style("opacity", 0.9);
     }
   }
 
@@ -164,9 +170,9 @@ export function renderGlobeLib({
 
   const updatePaths = () => {
     projection.rotate(currentRotation);
-    graticulePath.attr('d', path);
-    countryPaths.attr('d', path);
-    if (arcPath) arcPath.attr('d', path);
+    graticulePath.attr("d", path);
+    countryPaths.attr("d", path);
+    if (arcPath) arcPath.attr("d", path);
   };
 
   // Auto-rotate only if no countries selected
@@ -178,14 +184,15 @@ export function renderGlobeLib({
   }
 
   // Drag behavior
-  const dragBehavior = d3.drag()
-    .on('start', () => {
+  const dragBehavior = d3
+    .drag()
+    .on("start", () => {
       if (rotationTimer) {
         rotationTimer.stop();
         rotationTimer = null;
       }
     })
-    .on('drag', (event) => {
+    .on("drag", (event) => {
       currentRotation[0] += event.dx / sensitivity;
       currentRotation[1] -= event.dy / sensitivity;
       currentRotation[1] = Math.max(-90, Math.min(90, currentRotation[1]));
@@ -198,8 +205,8 @@ export function renderGlobeLib({
   function destroy() {
     try {
       if (rotationTimer) rotationTimer.stop();
-      svg.on('.drag', null); // remove drag listeners
-      svg.selectAll('*').remove();
+      svg.on(".drag", null); // remove drag listeners
+      svg.selectAll("*").remove();
     } catch (e) {
       // no-op
     }

@@ -699,12 +699,20 @@
 </template>
 
 <script setup>
-import { reactive, computed, onMounted, onBeforeUnmount, ref, nextTick, watch } from 'vue'
-import { API_CONFIG } from '@/config/api.js'
-import { http, parseHttpError,httpPublic } from '@/lib/http'
-import { renderGlobeLib } from '@/lib/globeRenderer';
-import { exportTariffExcel } from '@/lib/excelExport'
-import { isoToIdMappingData } from '@/lib/isoToIdMapping.js'
+import {
+  reactive,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  ref,
+  nextTick,
+  watch,
+} from "vue";
+import { API_CONFIG } from "@/config/api.js";
+import { http, parseHttpError, httpPublic } from "@/lib/http";
+import { renderGlobeLib } from "@/lib/globeRenderer";
+import { exportTariffExcel } from "@/lib/excelExport";
+import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
 
 const emit = defineEmits(["save"]);
 
@@ -736,9 +744,9 @@ const headings = ref([]);
 const subheadings = ref([]);
 
 // Globe related
-const globeSvg = ref(null)
-const worldData = ref(null)
-const isoToIdMapping = ref(isoToIdMappingData)
+const globeSvg = ref(null);
+const worldData = ref(null);
+const isoToIdMapping = ref(isoToIdMappingData);
 let globeCleanup = null;
 
 /* ---------- Save Modal State ---------- */
@@ -1282,13 +1290,13 @@ const renderGlobe = () => {
   if (globeCleanup) {
     globeCleanup.destroy();
     globeCleanup = null;
-  }   
+  }
 
   globeCleanup = renderGlobeLib({
-    globeSvg,           // ref to <svg>
-    worldData,          // ref to TopoJSON
-    isoToIdMapping,     // ref to { ISO2 -> topo id }
-    form,               // ref to { from, to, ... }
+    globeSvg, // ref to <svg>
+    worldData, // ref to TopoJSON
+    isoToIdMapping, // ref to { ISO2 -> topo id }
+    form, // ref to { from, to, ... }
     width: 400,
     height: 400,
     sensitivity: 5,
@@ -1307,23 +1315,23 @@ watch([() => form.from, () => form.to], () => {
 /* ---------- Download Excel Function ---------- */
 const downloadExcel = () => {
   const data = [
-    ['TARIFF CALCULATION REPORT'],
-    ['Generated:', new Date().toLocaleString()],
-    ['HS CODE INFORMATION'],
-    ['Chapter:', form.chapter],
-    ['Heading:', form.heading],
-    ['Subheading:', form.subheading],
-    ['TRADE ROUTE'],
-    ['Origin:', form.from],
-    ['Destination:', form.to],
-    ['PRICING DETAILS'],
-    ['Product Price:', productPrice.value],
-    ['Import Price:', importPrice.value],
-    ['Subtotal (Before Tariff):', beforeTariff.value],
-    ['TARIFF CALCULATION'],
-    ['Tariff Rate:', `${displayRate.value}%`],
-    ['Tariff Amount:', tariffAmount.value],
-    ['Total (Including Tariff):', total.value],
+    ["TARIFF CALCULATION REPORT"],
+    ["Generated:", new Date().toLocaleString()],
+    ["HS CODE INFORMATION"],
+    ["Chapter:", form.chapter],
+    ["Heading:", form.heading],
+    ["Subheading:", form.subheading],
+    ["TRADE ROUTE"],
+    ["Origin:", form.from],
+    ["Destination:", form.to],
+    ["PRICING DETAILS"],
+    ["Product Price:", productPrice.value],
+    ["Import Price:", importPrice.value],
+    ["Subtotal (Before Tariff):", beforeTariff.value],
+    ["TARIFF CALCULATION"],
+    ["Tariff Rate:", `${displayRate.value}%`],
+    ["Tariff Amount:", tariffAmount.value],
+    ["Total (Including Tariff):", total.value],
   ];
   exportTariffExcel(data);
 };
