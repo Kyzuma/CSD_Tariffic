@@ -721,11 +721,11 @@ import { exportTariffExcel } from "@/lib/excelExport";
 import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
 // #endregion
 
-// #region Emits 
+// #region Emits
 const emit = defineEmits(["save"]);
-// #endregion 
+// #endregion
 
-// #region Constants & Utils 
+// #region Constants & Utils
 const CURRENCY = "USD";
 
 const toCurrency = (n) =>
@@ -747,9 +747,9 @@ const buildHsCode = (chapter, heading, subheading) =>
 
 const filterLocationsByIso = (all, isoSet) =>
   all.filter((loc) => isoSet.has(getIso(loc)));
-// #endregion 
+// #endregion
 
-// #region Core State 
+// #region Core State
 const form = reactive({
   chapter: "",
   heading: "",
@@ -805,9 +805,9 @@ const comparison = ref(
     rate: "",
   })),
 );
-// #endregion 
+// #endregion
 
-// #region Filtering + Keyboard Navigation 
+// #region Filtering + Keyboard Navigation
 const filtered = {
   get chapters() {
     const q = search.chapter.trim().toLowerCase();
@@ -909,9 +909,9 @@ watch(
   },
   { deep: true },
 );
-// #endregion 
+// #endregion
 
-// #region Computed: Pricing & Tariff 
+// #region Computed: Pricing & Tariff
 const displayRate = computed(() =>
   selectedTariff.value?.rate != null
     ? Number(selectedTariff.value.rate) * 100
@@ -936,9 +936,9 @@ const tariffAmount = computed(
 const total = computed(
   () => +(beforeTariff.value + tariffAmount.value).toFixed(2),
 );
-// #endregion 
+// #endregion
 
-// #region HS Code & Tariff Logic 
+// #region HS Code & Tariff Logic
 const setAvailableLocationsFromTariffs = (tariffs) => {
   const validSource = new Set();
   const validDest = new Set();
@@ -1020,9 +1020,9 @@ const updateTariffRate = (sourceIso, destIso) => {
         t.destinationCountry?.isocode === destIso,
     ) || null;
 };
-// #endregion 
+// #endregion
 
-// #region Select Helpers 
+// #region Select Helpers
 const selectChapter = async (v) => {
   form.chapter = v;
   search.chapter = "";
@@ -1109,9 +1109,9 @@ const clearCountries = () => {
     destinationLocations.value = allLocations.value;
   }
 };
-// #endregion 
+// #endregion
 
-// #region Outside Click Close 
+// #region Outside Click Close
 const chapterRef = ref(null);
 const headingRef = ref(null);
 const subheadingRef = ref(null);
@@ -1122,9 +1122,9 @@ const onDocClick = (e) => {
   if (!headingRef.value?.contains(t)) open.heading = false;
   if (!subheadingRef.value?.contains(t)) open.subheading = false;
 };
-// #endregion 
+// #endregion
 
-// #region Price Formatting 
+// #region Price Formatting
 const formatDisplayedProductPrice = () => {
   const numeric = parseMoney(displayedProductPriceInput.value);
   internalDisplayedProductPrice.value = numeric;
@@ -1136,9 +1136,9 @@ const formatImportPrice = () => {
   form.userPrice = numeric;
   importPriceInput.value = toCurrency(numeric);
 };
-// #endregion 
+// #endregion
 
-// #region Emit & Actions 
+// #region Emit & Actions
 const emitSave = () => {
   emit("save", {
     hs: {
@@ -1202,9 +1202,9 @@ const saveTariff = () => {
   saveName.value = "";
   alert("Tariff saved successfully!");
 };
-// #endregion 
+// #endregion
 
-// #region Comparison Helpers 
+// #region Comparison Helpers
 const formatComparisonPrice = (index, field) => {
   const numeric = parseMoney(comparison.value[index][field]);
   comparison.value[index][field] = toCurrency(numeric);
@@ -1253,9 +1253,9 @@ const clearComparison = (index) => {
     rate: "",
   };
 };
-// #endregion 
+// #endregion
 
-// #region Globe Rendering 
+// #region Globe Rendering
 const renderGlobe = () => {
   if (!globeSvg.value || !worldData.value) return;
 
@@ -1275,9 +1275,9 @@ const renderGlobe = () => {
     sensitivity: 5,
   });
 };
-// #endregion 
+// #endregion
 
-// #region Watchers 
+// #region Watchers
 watch(
   [() => form.chapter, () => form.heading, () => form.subheading],
   ([chapter, heading, subheading]) =>
@@ -1307,9 +1307,9 @@ watch(
 );
 
 watch([() => form.from, () => form.to], () => renderGlobe());
-// #endregion 
+// #endregion
 
-// #region Lifecycle 
+// #region Lifecycle
 const onDocClickBound = (e) => onDocClick(e);
 
 onMounted(async () => {
@@ -1351,5 +1351,5 @@ onBeforeUnmount(() => {
   document.removeEventListener("click", onDocClickBound);
   if (globeCleanup) globeCleanup.destroy();
 });
-// #endregion 
+// #endregion
 </script>
