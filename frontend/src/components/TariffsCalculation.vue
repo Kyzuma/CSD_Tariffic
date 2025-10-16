@@ -360,9 +360,16 @@
                 toCurrency(total)
               }}</span>
             </div>
+            <!-- Save Tariff Name -->
+            <input
+              v-model="saveName"
+              type="text"
+              placeholder="Enter tariff name…"
+              class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+            />
             <button
-              class="mt-4 w-full rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-slate-800 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
-              @click="showSaveModal = true"
+              class="mt-4 w-full rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-slate-800 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              @click="saveTariff"
             >
               Save Tariff
             </button>
@@ -372,94 +379,6 @@
     </div>
 
 
-    <!-- Save Modal -->
-    <div
-      v-if="showSaveModal"
-      class="fixed inset-0 z-50 flex items-center justify-center"
-      @click.self="showSaveModal = false"
-    >
-      <!-- Backdrop -->
-      <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"></div>
-
-      <!-- Modal -->
-      <div
-        class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6"
-      >
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-bold text-slate-900">
-            Save Tariff Calculation
-          </h3>
-          <button
-            class="text-slate-400 hover:text-slate-600 transition-colors"
-            @click="showSaveModal = false"
-          >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2"
-              >Tariff Name</label
-            >
-            <input
-              v-model="saveName"
-              type="text"
-              placeholder="e.g., China to US Electronics"
-              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-              @keyup.enter="saveTariff"
-            />
-          </div>
-
-          <div class="rounded-lg bg-slate-50 p-4 space-y-2 text-sm">
-            <div class="flex justify-between">
-              <span class="text-slate-600">Product Price:</span>
-              <span class="font-medium">{{ currency(productPrice) }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-600">Import Price:</span>
-              <span class="font-medium">{{ currency(importPrice) }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-600">Tariff Rate:</span>
-              <span class="font-medium">{{ displayRate }}%</span>
-            </div>
-            <div class="flex justify-between pt-2 border-t border-slate-200">
-              <span class="text-slate-700 font-semibold">Total:</span>
-              <span class="font-bold">{{ currency(total) }}</span>
-            </div>
-          </div>
-
-          <div class="flex gap-3 pt-2">
-            <button
-              class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-              @click="showSaveModal = false"
-            >
-              Cancel
-            </button>
-            <button
-              :disabled="!saveName.trim()"
-              class="flex-1 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              @click="saveTariff"
-            >
-              Save
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
   </section>
 </template>
 
@@ -529,8 +448,8 @@ const search = reactive({ chapter: "", heading: "", subheading: "" });
 const open = reactive({ chapter: false, heading: false, subheading: false });
 
 const internalDisplayedProductPrice = ref(); // numeric
-const displayedProductPriceInput = ref(); // masked string
-const importPriceInput = ref(); // masked string
+const displayedProductPriceInput = ref(toCurrency(0)); // masked string
+const importPriceInput = ref(toCurrency(0)); // masked string
 
 // Country/Location
 const allLocations = ref([]);
@@ -553,8 +472,7 @@ const worldData = ref(null);
 const isoToIdMapping = ref(isoToIdMappingData);
 let globeCleanup = null;
 
-// Save modal
-const showSaveModal = ref(false);
+// Save functionality
 const saveName = ref("");
 
 // #endregion
@@ -950,7 +868,6 @@ const saveTariff = () => {
     total: total.value,
   });
 
-  showSaveModal.value = false;
   saveName.value = "";
   alert("Tariff saved successfully!");
 };
