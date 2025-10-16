@@ -29,7 +29,7 @@ public class CountryController {
         return ResponseEntity.status(201).body(created);
     }
 
-    @GetMapping
+    @GetMapping("/public")
     public ResponseEntity<List<Country>> getAllCountries() {
         return ResponseEntity.ok(countryService.getAll());
     }

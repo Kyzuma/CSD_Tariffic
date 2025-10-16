@@ -1,14 +1,23 @@
 <template>
   <div>
     <!-- Chat Button -->
-    <button 
-      v-if="!isOpen" 
-      @click="toggleChat" 
+    <button
+      v-if="!isOpen"
       class="chat-toggle-btn"
       aria-label="Open chat"
+      @click="toggleChat"
     >
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
+        <path
+          d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+        ></path>
       </svg>
     </button>
 
@@ -21,8 +30,15 @@
             <div class="status-indicator"></div>
             <span>Ask Jamie</span>
           </div>
-          <button @click="toggleChat" class="close-btn" aria-label="Close chat">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button class="close-btn" aria-label="Close chat" @click="toggleChat">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -30,23 +46,25 @@
         </div>
 
         <!-- Messages Area -->
-        <div class="chat-messages" ref="messagesContainer">
+        <div ref="messagesContainer" class="chat-messages">
           <div v-if="messages.length === 0" class="welcome-message">
             <h3>👋 Hello!</h3>
             <p>How can I help you today?</p>
           </div>
-          
-          <div 
-            v-for="(message, index) in messages" 
-            :key="index" 
+
+          <div
+            v-for="(message, index) in messages"
+            :key="index"
             :class="['message', message.type]"
           >
             <div class="message-content">
-    <p v-if="message.text">
-      <strong v-if="message.type === 'assistant'">Suggested HS Code: </strong>
-      {{ message.text }}
-    </p>
-  </div>
+              <p v-if="message.text">
+                <strong v-if="message.type === 'assistant'"
+                  >Suggested HS Code:
+                </strong>
+                {{ message.text }}
+              </p>
+            </div>
           </div>
 
           <div v-if="loading" class="message assistant">
@@ -63,22 +81,29 @@
           <div v-if="error" class="error-banner">
             {{ error }}
           </div>
-          <form @submit.prevent="submitRequest" class="chat-form">
+          <form class="chat-form" @submit.prevent="submitRequest">
             <input
+              ref="chatInput"
               v-model="searchQuery"
               type="text"
               placeholder="Type your message..."
               class="chat-input"
               :disabled="loading"
-              ref="chatInput"
             />
-            <button 
-              type="submit" 
-              class="send-btn" 
+            <button
+              type="submit"
+              class="send-btn"
               :disabled="loading || !searchQuery.trim()"
               aria-label="Send message"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
               </svg>
@@ -92,15 +117,15 @@
 
 <script>
 export default {
-  name: 'ChatbotPopup',
+  name: "ChatbotPopup",
   data() {
     return {
       isOpen: false,
-      searchQuery: '',
+      searchQuery: "",
       messages: [],
       loading: false,
-      error: null
-    }
+      error: null,
+    };
   },
   methods: {
     toggleChat() {
@@ -116,11 +141,11 @@ export default {
 
       const userMessage = this.searchQuery;
       this.messages.push({
-        type: 'user',
-        text: userMessage
+        type: "user",
+        text: userMessage,
       });
 
-      this.searchQuery = '';
+      this.searchQuery = "";
       this.loading = true;
       this.error = null;
 
@@ -130,14 +155,14 @@ export default {
 
       try {
         // Update this URL to your actual endpoint
-        const response = await fetch('http://3.0.56.129:5000/predict', {
-          method: 'POST',
+        const response = await fetch("http://3.0.56.129:5000/predict", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            request: userMessage
-          })
+            request: userMessage,
+          }),
         });
 
         if (!response.ok) {
@@ -146,15 +171,14 @@ export default {
 
         const data = await response.json();
         this.messages.push({
-          type: 'assistant',
-          text: data.hscode   // ✅ Only keep the hscode field
+          type: "assistant",
+          text: data.hscode, // ✅ Only keep the hscode field
         });
-
       } catch (err) {
         this.error = err.message;
         this.messages.push({
-          type: 'assistant',
-          text: `Sorry, I encountered an error: ${err.message}`
+          type: "assistant",
+          text: `Sorry, I encountered an error: ${err.message}`,
         });
       } finally {
         this.loading = false;
@@ -168,9 +192,9 @@ export default {
       if (container) {
         container.scrollTop = container.scrollHeight;
       }
-    }
-  }
-}
+    },
+  },
+};
 </script>
 
 <style scoped>
@@ -178,11 +202,11 @@ export default {
 .chat-toggle-btn {
   position: fixed;
   bottom: 24px;
-  right: 24px;
+  left: 24px;
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #c46b2c;
   border: none;
   color: white;
   cursor: pointer;
@@ -190,7 +214,9 @@ export default {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   z-index: 1000;
 }
 
@@ -203,7 +229,7 @@ export default {
 .chat-window {
   position: fixed;
   bottom: 24px;
-  right: 24px;
+  left: 24px;
   width: 380px;
   height: 600px;
   background: white;
@@ -242,8 +268,13 @@ export default {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 .close-btn {
@@ -351,7 +382,7 @@ export default {
 
 .response-data pre {
   margin: 0;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
   white-space: pre-wrap;
   word-wrap: break-word;
   color: #333;
@@ -381,8 +412,14 @@ export default {
 }
 
 @keyframes typing {
-  0%, 60%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-10px); }
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-10px);
+  }
 }
 
 /* Input Area */
@@ -436,7 +473,9 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s, opacity 0.2s;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
   flex-shrink: 0;
 }
 
@@ -471,12 +510,12 @@ export default {
     width: calc(100vw - 32px);
     height: calc(100vh - 100px);
     bottom: 16px;
-    right: 16px;
+    left: 16px;
   }
 
   .chat-toggle-btn {
     bottom: 16px;
-    right: 16px;
+    left: 16px;
   }
 }
 

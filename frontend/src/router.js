@@ -1,26 +1,37 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { http } from "@/lib/http";
 
+/** ----------------- Routes ----------------- **/
 const routes = [
   {
     path: "/",
     name: "Dashboard",
     component: () => import("@/components/Home.vue"),
+    meta: { public: true },
+  },
+  {
+    path: "/login",
+    name: "Login",
+    component: () => import("@/components/Login.vue"),
+    meta: { public: true, inmenu: false, layout: "auth" },
   },
   {
     path: "/TariffsCalculation",
     name: "Tariffs Calculation",
     component: () => import("@/components/TariffsCalculation.vue"),
+    meta: { public: true },
   },
   {
     path: "/Tariffs",
     name: "Tariffs",
     component: () => import("@/components/Tariffs.vue"),
+    meta: { public: true },
   },
   {
     path: "/Tariffs/:id",
     name: "Tariffs Details",
     component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false },
+    meta: { inmenu: false, public: true },
   },
   {
     path: "/Tariffs/add",
@@ -32,7 +43,7 @@ const routes = [
     path: "/auth/callback",
     name: "auth-callback",
     component: () => import("@/components/AuthCallback.vue"),
-    meta: { menu: "none", inmenu: false },
+    meta: { menu: "none", inmenu: false, public: true, layout: "auth" },
   },
   {
     path: "/Profile",
@@ -52,7 +63,7 @@ const routes = [
     path: "/admin/users/:uuid",
     name: "User Detail",
     component: () => import("@/components/Admin/AdminUserDetail.vue"),
-    props: true, // pass :uuid as a prop
+    props: true,
     meta: { requiredRole: "admin", inmenu: false },
   },
   {
@@ -61,32 +72,34 @@ const routes = [
     component: () => import("@/components/Admin/AdminUserDetail.vue"),
     meta: { requiredRole: "admin", inmenu: false },
   },
-  { path: "/:pathMatch(.*)*", redirect: "/", meta: { inmenu: false } },
 
+  // Public HS routes
   {
     path: "/hs",
     name: "HS Codes",
     component: () => import("@/components/HSCodes.vue"),
-    meta: { public: true }, // public
+    meta: { public: true },
   },
   {
     path: "/hs/chapter/:code",
     name: "hs-chapter",
     component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false },
+    meta: { inmenu: false, public: true },
   },
   {
     path: "/hs/heading/:code",
     name: "hs-heading",
     component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false },
+    meta: { inmenu: false, public: true },
   },
   {
     path: "/hs/subheading/:code",
     name: "hs-subheading",
     component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false },
+    meta: { inmenu: false, public: true },
   },
+
+  { path: "/:pathMatch(.*)*", redirect: "/", meta: { inmenu: false } },
 ];
 
 const router = createRouter({
@@ -94,40 +107,64 @@ const router = createRouter({
   routes,
 });
 
-/**
- * Global navigation guard:
- * 1. Fetch the user's role from localStorage.
- * 2. Allow access to public routes such as login, reset-password, or home.
- * 3. If the route has a meta.requiredRole, check if the user role is allowed.
- * 4. Redirect unauthorized users to their respective dashboard.
- */
-router.beforeEach(async (to, from, next) => {
-  //   // Retrieve user role from localStorage
-  //   const userRole = localStorage.getItem('user_role');
+/** ----------------- Auth helpers ----------------- **/
 
-  // Define public routes that do not require authentication or role checking.
-  if (to.meta.public) return next();
+// GET /auth/me — returns JWT claims when authenticated
+async function fetchMe() {
+  const { data } = await http.get("/auth/me"); // cookies sent automatically
+  sessionStorage.setItem("me", JSON.stringify(data));
+  return data; // claims object
+}
 
-  //   // If no userRole is found, redirect to login.
-  //   if (!userRole) {
-  //     //return next("/login");
-  //   }
+// Try /auth/me; if 401, try /auth/refresh once, then re-check /auth/me.
+async function ensureAuth() {
+  try {
+    return await fetchMe();
+  } catch (err) {
+    if (err && err.response && err.response.status === 401) {
+      try {
+        await http.post("/auth/refresh", {}); // silent refresh via cookie
+        return await fetchMe();
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  }
+}
 
-  //   // If the route defines a requiredRole in its meta, perform the check.
-  //   if (to.meta.requiredRole) {
-  //     // Normalize to array for easier checking.
-  //     const requiredRoles = Array.isArray(to.meta.requiredRole)
-  //       ? to.meta.requiredRole
-  //       : [to.meta.requiredRole];
+// Role check using Cognito groups (e.g., meta.requiredRole: 'admin')
+function hasRequiredRole(claims, to) {
+  const needed = to.meta && to.meta.requiredRole;
+  if (!needed) return true;
+  const groups = (claims && claims["cognito:groups"]) || [];
+  return groups
+    .map((g) => (g || "").toLowerCase())
+    .includes(needed.toLowerCase());
+}
 
-  //     if (!requiredRoles.includes(userRole)) {
-  //       // Redirect unauthorized access to the appropriate dashboard.
-  //       const dashboardRoute = userRole === 'agent' ? '/agent-dashboard' : '/admin-dashboard';
-  //       return next(dashboardRoute);
-  //     }
-  //   }
-  // If there is no role restriction, or the user has the proper role, allow navigation.
-  return next();
+/** ----------------- Global guard ----------------- **/
+router.beforeEach(async (to) => {
+  // ✅ Allow all public routes to pass through without authentication
+  if (to.meta?.public === true) {
+    return true;
+  }
+
+  // Check authentication
+  const claims = await ensureAuth();
+  if (!claims) {
+    // Not logged in → redirect to login page, preserve intended route
+    return { path: "/login", query: { redirect: to.fullPath } };
+  }
+
+  // Check authorization (role)
+  if (!hasRequiredRole(claims, to)) {
+    // Logged in but missing permission → redirect to home
+    return { path: "/", query: { denied: "1" } };
+  }
+
+  // Otherwise allow navigation
+  return true;
 });
 
 export default router;

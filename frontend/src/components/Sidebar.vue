@@ -1,39 +1,43 @@
 <template>
   <!-- Mobile overlay -->
   <div
-    class="fixed inset-0 z-40 bg-black/40 lg:hidden"
     v-if="isMobileOpen"
+    class="fixed inset-0 z-40 bg-black/40 lg:hidden"
     @click="toggleMobileSidebar"
   />
 
-<aside
-  class="fixed z-50 lg:static top-0 left-0 h-screen bg-white border-r border-slate-200
-         transition-[width,transform] duration-300 ease-out flex flex-col
-         transform lg:transform-none"
-  :class="[
-    isExpanded ? 'w-64' : 'w-20',
-    // slide behavior on mobile; force visible on lg
-    isMobileOpen ? 'translate-x-0' : '-translate-x-full',
-    'lg:translate-x-0'
-  ]"
-  @mouseenter="setIsHovered(true)"
-  @mouseleave="setIsHovered(false)"
->
+  <aside
+    class="fixed z-50 lg:static top-0 left-0 h-screen bg-white border-r border-slate-200 transition-[width,transform] duration-300 ease-out flex flex-col transform lg:transform-none"
+    :class="[
+      isExpanded ? 'w-64' : 'w-20',
+      // slide behavior on mobile; force visible on lg
+      isMobileOpen ? 'translate-x-0' : '-translate-x-full',
+      'lg:translate-x-0',
+    ]"
+    @mouseenter="setIsHovered(true)"
+    @mouseleave="setIsHovered(false)"
+  >
     <!-- Header -->
-    <div class="flex items-center justify-between gap-2 p-4 border-b border-slate-100">
+    <div
+      class="flex items-center justify-between gap-2 p-4 border-b border-slate-100"
+    >
       <div class="flex items-center gap-2 font-semibold">
         <div class="h-8 w-8 rounded-xl bg-brand-600"></div>
         <span
           class="truncate transition-opacity"
-          :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
+          :class="
+            isExpanded
+              ? 'opacity-100'
+              : 'opacity-0 pointer-events-none select-none'
+          "
         >
           Tarriffic
         </span>
-    </div>
+      </div>
 
       <!-- Mobile close -->
       <button
-        class="lg:hidden p-2 rounded-lg hover:bg-brand-50 text-slate-600 hover:text-brand-700 transition-colors"
+        class="lg:hidden z-50 p-2 rounded-lg hover:bg-brand-50 text-slate-600 hover:text-brand-700 transition-colors"
         @click="toggleMobileSidebar"
       >
         <span class="sr-only">Close</span>
@@ -50,9 +54,11 @@
             v-if="!hasChildren(item)"
             :to="item.to"
             class="group relative flex items-center gap-3 rounded-xl px-3 py-2 transition-colors"
-            :class="linkActive(item)
-              ? 'bg-brand-100 text-brand-800'
-              : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'"
+            :class="
+              linkActive(item)
+                ? 'bg-brand-100 text-brand-800'
+                : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'
+            "
             @click="setActiveItem(getName(item))"
           >
             <!-- Active accent -->
@@ -62,16 +68,19 @@
             />
             <!-- Icon chip -->
             <span
-              class="grid place-items-center w-8 h-8 rounded-lg transition-colors
-                     bg-brand-50 group-hover:bg-brand-100"
+              class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="linkActive(item) ? 'bg-brand-200' : ''"
             >
-              <span class="text-sm">🏷️</span>
+              <span class="text-lg">🏷️</span>
             </span>
 
             <span
               class="truncate transition-opacity"
-              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
+              :class="
+                isExpanded
+                  ? 'opacity-100'
+                  : 'opacity-0 pointer-events-none select-none'
+              "
             >
               {{ item.title }}
             </span>
@@ -81,9 +90,11 @@
           <button
             v-else
             class="relative w-full group flex items-center gap-3 rounded-xl px-3 py-2 transition-colors"
-            :class="openSubmenu === item.title
-              ? 'bg-brand-100 text-brand-800'
-              : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'"
+            :class="
+              openSubmenu === item.title
+                ? 'bg-brand-100 text-brand-800'
+                : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'
+            "
             @click="toggleSubmenu(item.title)"
           >
             <span
@@ -92,24 +103,27 @@
             />
 
             <span
-              class="grid place-items-center w-8 h-8 rounded-lg transition-colors
-                     bg-brand-50 group-hover:bg-brand-100"
+              class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="openSubmenu === item.title ? 'bg-brand-200' : ''"
             >
-              <span class="text-sm">📁</span>
+              <span class="text-lg">📁</span>
             </span>
 
             <span
               class="flex-1 text-left truncate transition-opacity"
-              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
+              :class="
+                isExpanded
+                  ? 'opacity-100'
+                  : 'opacity-0 pointer-events-none select-none'
+              "
             >
               {{ item.title }}
             </span>
 
             <span
+              v-show="isExpanded"
               class="transition-transform text-slate-400 group-hover:text-brand-700"
               :class="openSubmenu === item.title ? 'rotate-90' : ''"
-              v-show="isExpanded"
             >
               ▶
             </span>
@@ -119,16 +133,18 @@
           <transition name="fade" mode="out-in">
             <ul
               v-if="hasChildren(item)"
-              class="mt-1 ml-2 space-y-1"
               v-show="isExpanded && openSubmenu === item.title"
+              class="mt-1 ml-2 space-y-1"
             >
               <li v-for="(c, i) in item.children" :key="c.title + i">
                 <RouterLink
                   :to="c.to"
                   class="group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors"
-                  :class="linkActive(c)
-                    ? 'bg-brand-100 text-brand-800'
-                    : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'"
+                  :class="
+                    linkActive(c)
+                      ? 'bg-brand-100 text-brand-800'
+                      : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
+                  "
                   @click="setActiveItem(getName(c))"
                 >
                   <span
@@ -155,7 +171,11 @@
     <div class="p-3 border-t border-slate-100">
       <div
         class="text-xs text-slate-400 truncate transition-opacity"
-        :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
+        :class="
+          isExpanded
+            ? 'opacity-100'
+            : 'opacity-0 pointer-events-none select-none'
+        "
       >
         v1.0.0
       </div>
@@ -164,114 +184,127 @@
 </template>
 
 <script setup>
-import {
-  ref, computed, onMounted, onUnmounted, provide, inject,
-} from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
-import router from '@/router'
+import { ref, computed, onMounted, onUnmounted, provide, inject } from "vue";
+import { useRoute, RouterLink } from "vue-router";
+import router from "@/router";
 
 /* ========= Composable lives in THIS file ========= */
-const SidebarSymbol = Symbol('SidebarContext')
+const SidebarSymbol = Symbol("SidebarContext");
 
 function toMenu(node) {
-  const meta = node.meta || {}
-  const s = meta.sidebar || {}
+  const meta = node.meta || {};
+  const s = meta.sidebar || {};
 
   // Skip items that shouldn't be in the menu
   if (
-    meta.inmenu === false ||     // your flag
-    s.hidden === true ||         // optional: meta.sidebar.hidden
-    node.redirect ||             // redirects
-    node.path.includes(':') ||   // parametric
-    node.path.includes('*')      // catch-all
+    meta.inmenu === false || // your flag
+    s.hidden === true || // optional: meta.sidebar.hidden
+    node.redirect || // redirects
+    node.path.includes(":") || // parametric
+    node.path.includes("*") // catch-all
   ) {
-    return null
+    return null;
   }
 
-  const title = s.title || node.name || node.path
-  const to = node.name ? { name: String(node.name) } : { path: node.path }
+  const title = s.title || node.name || node.path;
+  const to = node.name ? { name: String(node.name) } : { path: node.path };
 
-  const children = (node.children || [])
-    .map(toMenu)
-    .filter(Boolean)
+  const children = (node.children || []).map(toMenu).filter(Boolean);
 
-  return { title: String(title), icon: s.icon, order: s.order ?? 100, to, children }
+  return {
+    title: String(title),
+    icon: s.icon,
+    order: s.order ?? 100,
+    to,
+    children,
+  };
 }
 
 function buildMenuFromRoutes() {
-  const all = router.getRoutes()
+  const all = router.getRoutes();
 
   // Top-level only: "/" or one segment like "/admin", "/TariffsCalculation"
-  const rootRoutes = all
-//   .filter(r =>
-//     r.path === '/' || r.path.split('/').filter(Boolean).length === 1
-//   )
+  const rootRoutes = all;
+  //   .filter(r =>
+  //     r.path === '/' || r.path.split('/').filter(Boolean).length === 1
+  //   )
 
   const items = rootRoutes
-    .map(r => {
+    .map((r) => {
       const children = all
-        .filter(k =>
-          k.path.startsWith(r.path + '/') &&
-          k.path !== r.path &&
-          k.path.replace(r.path, '').split('/').filter(Boolean).length === 1
+        .filter(
+          (k) =>
+            k.path.startsWith(r.path + "/") &&
+            k.path !== r.path &&
+            k.path.replace(r.path, "").split("/").filter(Boolean).length === 1,
         )
-        .map(k => ({ path: k.path, name: k.name, meta: k.meta }))
+        .map((k) => ({ path: k.path, name: k.name, meta: k.meta }));
 
-      return toMenu({ path: r.path, name: r.name, meta: r.meta, children })
+      return toMenu({ path: r.path, name: r.name, meta: r.meta, children });
     })
-    .filter(Boolean)
+    .filter(Boolean);
 
-  return items
+  return items;
 }
 
 function useSidebarProvider() {
-  const isExpandedRaw = ref(true)
-  const isMobileOpen = ref(false)
-  const isMobile = ref(false)
-  const isHovered = ref(false)
-  const activeItem = ref(null)
-  const openSubmenu = ref(null)
+  const isExpandedRaw = ref(true);
+  const isMobileOpen = ref(false);
+  const isMobile = ref(false);
+  const isHovered = ref(false);
+  const activeItem = ref(null);
+  const openSubmenu = ref(null);
 
-  const route = useRoute()
+  const route = useRoute();
 
   const handleResize = () => {
-    const w = typeof window !== 'undefined' ? window.innerWidth : 1024
-    const mobile = w < 768
-    isMobile.value = mobile
-    if (!mobile) isMobileOpen.value = false
-  }
+    const w = typeof window !== "undefined" ? window.innerWidth : 1024;
+    const mobile = w < 768;
+    isMobile.value = mobile;
+    if (!mobile) isMobileOpen.value = false;
+  };
 
   onMounted(() => {
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    activeItem.value = route.name || route.path
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    activeItem.value = route.name || route.path;
     // auto-open submenu containing current route
-    const parent = menuItems.value.find(p =>
-      (p.children || []).some(c => c.to?.name === route.name || c.to?.path === route.path)
-    )
-    if (parent) openSubmenu.value = parent.title
-  })
+    const parent = menuItems.value.find((p) =>
+      (p.children || []).some(
+        (c) => c.to?.name === route.name || c.to?.path === route.path,
+      ),
+    );
+    if (parent) openSubmenu.value = parent.title;
+  });
 
   onUnmounted(() => {
-    window.removeEventListener('resize', handleResize)
-  })
+    window.removeEventListener("resize", handleResize);
+  });
 
   const toggleSidebar = () => {
     if (isMobile.value) {
-      isMobileOpen.value = !isMobileOpen.value
+      isMobileOpen.value = !isMobileOpen.value;
     } else {
-      isExpandedRaw.value = !isExpandedRaw.value
+      isExpandedRaw.value = !isExpandedRaw.value;
     }
-  }
-  const toggleMobileSidebar = () => { isMobileOpen.value = !isMobileOpen.value }
-  const setIsHovered = (v) => { isHovered.value = v }
-  const setActiveItem = (item) => { activeItem.value = item }
+  };
+  const toggleMobileSidebar = () => {
+    isMobileOpen.value = !isMobileOpen.value;
+  };
+  const setIsHovered = (v) => {
+    isHovered.value = v;
+  };
+  const setActiveItem = (item) => {
+    activeItem.value = item;
+  };
   const toggleSubmenu = (title) => {
-    openSubmenu.value = openSubmenu.value === title ? null : title
-  }
+    openSubmenu.value = openSubmenu.value === title ? null : title;
+  };
 
-  const isExpanded = computed(() => (isMobile.value ? false : isExpandedRaw.value))
-  const menuItems = computed(() => buildMenuFromRoutes())
+  const isExpanded = computed(() =>
+    isMobile.value ? false : isExpandedRaw.value,
+  );
+  const menuItems = computed(() => buildMenuFromRoutes());
 
   const context = {
     isExpanded,
@@ -285,23 +318,23 @@ function useSidebarProvider() {
     setIsHovered,
     setActiveItem,
     toggleSubmenu,
-  }
+  };
 
-  provide(SidebarSymbol, context)
-  return context
+  provide(SidebarSymbol, context);
+  return context;
 }
 
 function useSidebar() {
-  const ctx = inject(SidebarSymbol, null)
-  if (!ctx) throw new Error('No Sidebar provider found')
-  return ctx
+  const ctx = inject(SidebarSymbol, null);
+  if (!ctx) throw new Error("No Sidebar provider found");
+  return ctx;
 }
 
 /* ========= Use it below ========= */
 
 // Try to inject; if absent, self-provide
-let api = inject(SidebarSymbol, null)
-if (!api) api = useSidebarProvider()
+let api = inject(SidebarSymbol, null);
+if (!api) api = useSidebarProvider();
 
 const {
   isExpanded,
@@ -314,33 +347,39 @@ const {
   activeItem,
   setActiveItem,
   menuItems,
-} = api
+} = api;
 
-const route = useRoute()
+const route = useRoute();
 
-const hasChildren = (item) => Array.isArray(item?.children) && item.children.length > 0
-const getName = (item) => item?.to?.name ?? item?.to?.path ?? item.title
+const hasChildren = (item) =>
+  Array.isArray(item?.children) && item.children.length > 0;
+const getName = (item) => item?.to?.name ?? item?.to?.path ?? item.title;
 const linkActive = (item) => {
-  const name = getName(item)
-  return route.name === name || activeItem.value === name
-}
+  const name = getName(item);
+  return route.name === name || activeItem.value === name;
+};
 
 onMounted(() => {
   const open = menuItems.value.find(
-    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name)
-  )
-  if (open) toggleSubmenu(open.title)
-})
+    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name),
+  );
+  if (open) toggleSubmenu(open.title);
+});
 
 defineExpose({
   toggleSidebar,
   toggleMobileSidebar,
-  isExpanded
-})
-
+  isExpanded,
+});
 </script>
 
 <style>
-.fade-enter-active, .fade-leave-active { transition: opacity .15s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
 </style>

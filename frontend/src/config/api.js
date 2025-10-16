@@ -3,10 +3,10 @@ export const API_CONFIG = {
 
   // API endpoints
   ENDPOINTS: {
-    TARIFFS: '/tariffs',
-    COUNTRY: '/country',
-    HSCHAPTER: '/hscategories',
-    HSHEADINGS: '/hsheadings',
-    HSCODES: '/hscodes'
-  }
-}
+    TARIFFS: "/tariffs",
+    COUNTRY: "/country",
+    HSCHAPTER: "/hscategories",
+    HSHEADINGS: "/hsheadings",
+    HSCODES: "/hscodes",
+  },
+};

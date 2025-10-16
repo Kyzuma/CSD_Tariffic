@@ -5,13 +5,13 @@
    Theme Tokens
 ======================================= */
 @theme {
-  --color-primary:   #bb67ff;
+  --color-primary: #bb67ff;
   --color-secondary: #5aa9e6;
-  --color-warning:   #af3800;
-  --color-background:#f9f9f9;
-  --color-header:    #9e9885;
+  --color-warning: #af3800;
+  --color-background: #f9f9f9;
+  --color-header: #9e9885;
 
-  --color-brand-50:  #d4c0fb;
+  --color-brand-50: #d4c0fb;
   --color-brand-100: #c8aefa;
   --color-brand-200: #bb9bf9;
   --color-brand-300: #ae89f8;
@@ -26,13 +26,19 @@
 /* =======================================
    Global Resets / Base
 ======================================= */
-html, body, #app {
+html,
+body,
+#app {
   height: 100%;
   margin: 0;
 }
 
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
 button:disabled:hover {
   background-color: inherit;
   color: inherit;
@@ -42,21 +48,21 @@ button:disabled:hover {
 ======================================= */
 :root {
   /* Aliases (map to your tokens) */
-  --toast-bg-primary:   var(--color-brand-800);
-  --toast-bg-info:      var(--color-secondary);
-  --toast-bg-success:   var(--color-brand-600);
-  --toast-bg-warning:   var(--color-warning);
+  --toast-bg-primary: var(--color-brand-800);
+  --toast-bg-info: var(--color-secondary);
+  --toast-bg-success: var(--color-brand-600);
+  --toast-bg-warning: var(--color-warning);
   /* No explicit danger token given; use warning (rust) as danger */
-  --toast-bg-danger:    var(--color-warning);
+  --toast-bg-danger: var(--color-warning);
 
-  --toast-surface:      #111; /* used only for backdrop filter contrast */
-  --toast-text:         #fff;
-  --toast-shadow:       0 8px 24px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.1);
-  --toast-radius:       14px;
-  --toast-padding:      12px 16px;
-  --toast-gap:          16px;
-  --toast-maxw:         min(560px, 92vw);
-  --toast-z:            2147483000;
+  --toast-surface: #111; /* used only for backdrop filter contrast */
+  --toast-text: #fff;
+  --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.1);
+  --toast-radius: 14px;
+  --toast-padding: 12px 16px;
+  --toast-gap: 16px;
+  --toast-maxw: min(560px, 92vw);
+  --toast-z: 2147483000;
 }
 
 /* =======================================
@@ -88,7 +94,9 @@ button:disabled:hover {
   backdrop-filter: saturate(140%) blur(6px);
   -webkit-backdrop-filter: saturate(140%) blur(6px);
 
-  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
   will-change: opacity, transform;
 }
 
@@ -100,11 +108,21 @@ button:disabled:hover {
 }
 
 /* Variants (match JS classes: 'text-bg-*') */
-#snackbar.text-bg-primary { background: var(--toast-bg-primary); }
-#snackbar.text-bg-danger  { background: var(--toast-bg-danger);  }
-#snackbar.text-bg-success { background: var(--toast-bg-success); }
-#snackbar.text-bg-info    { background: var(--toast-bg-info);    }
-#snackbar.text-bg-warning { background: var(--toast-bg-warning); }
+#snackbar.text-bg-primary {
+  background: var(--toast-bg-primary);
+}
+#snackbar.text-bg-danger {
+  background: var(--toast-bg-danger);
+}
+#snackbar.text-bg-success {
+  background: var(--toast-bg-success);
+}
+#snackbar.text-bg-info {
+  background: var(--toast-bg-info);
+}
+#snackbar.text-bg-warning {
+  background: var(--toast-bg-warning);
+}
 
 /* Subtle border using brand-50 to tie into theme */
 #snackbar::after {
@@ -113,7 +131,8 @@ button:disabled:hover {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brand-50), transparent 60%);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--color-brand-50), transparent 60%);
 }
 
 /* =======================================
@@ -127,10 +146,18 @@ button:disabled:hover {
   vertical-align: middle;
 }
 
-#snackbar.text-bg-success::before { content: "✔"; }
-#snackbar.text-bg-danger::before  { content: "✖"; }
-#snackbar.text-bg-info::before    { content: "ℹ"; }
-#snackbar.text-bg-warning::before { content: "⚠"; }
+#snackbar.text-bg-success::before {
+  content: "✔";
+}
+#snackbar.text-bg-danger::before {
+  content: "✖";
+}
+#snackbar.text-bg-info::before {
+  content: "ℹ";
+}
+#snackbar.text-bg-warning::before {
+  content: "⚠";
+}
 
 /* =======================================
    Media Queries
