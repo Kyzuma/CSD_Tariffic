@@ -26,7 +26,9 @@ export function parseHttpError(err) {
     return {
       kind: "http",
       status,
-      message: detail ? `HTTP ${status}: ${detail}` : `Server returned HTTP ${status}.`,
+      message: detail
+        ? `HTTP ${status}: ${detail}`
+        : `Server returned HTTP ${status}.`,
     };
   }
   return { kind: "unknown", message: err.message || "Unexpected error." };

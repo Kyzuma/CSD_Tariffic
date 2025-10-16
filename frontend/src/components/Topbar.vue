@@ -1,5 +1,7 @@
 <template>
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+  <header
+    class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200"
+  >
     <div class="mx-auto flex h-14 items-center gap-3 px-4">
       <!-- Left: sidebar toggle -->
       <button
@@ -16,12 +18,18 @@
           stroke="currentColor"
           stroke-width="2"
         >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
         </svg>
       </button>
 
       <!-- Title (optional) -->
-      <h1 class="text-sm font-semibold text-slate-800 hidden sm:block truncate">Dashboard</h1>
+      <h1 class="text-sm font-semibold text-slate-800 hidden sm:block truncate">
+        Dashboard
+      </h1>
 
       <div class="ml-auto flex items-center gap-2 sm:gap-3 min-w-0">
         <!-- If no JWT cookie: show Login button -->
@@ -53,10 +61,14 @@
                 </span>
               </div>
               <div class="hidden sm:block text-left min-w-0">
-                <div class="text-sm font-medium text-slate-800 leading-none truncate">
+                <div
+                  class="text-sm font-medium text-slate-800 leading-none truncate"
+                >
                   {{ profileName }}
                 </div>
-                <div class="text-xs text-slate-500 leading-none mt-0.5 truncate">
+                <div
+                  class="text-xs text-slate-500 leading-none mt-0.5 truncate"
+                >
                   {{ profileRole }}
                 </div>
               </div>
@@ -161,14 +173,19 @@ function applyMe(me) {
 
   isLoggedIn.value = true;
   console.log("User info:", me);
-  const fullName = [me?.given_name, me?.family_name].filter(Boolean).join(" ").trim();
+  const fullName = [me?.given_name, me?.family_name]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 
   profileName.value =
     (fullName && fullName !== "" ? fullName : null) ||
     me?.name ||
     (me?.email ? me.email.split("@")[0] : "User");
 
-  const groups = Array.isArray(me["cognito:groups"]) ? me["cognito:groups"] : [];
+  const groups = Array.isArray(me["cognito:groups"])
+    ? me["cognito:groups"]
+    : [];
   profileRole.value = groups[0] || "User";
 }
 
@@ -189,7 +206,9 @@ onBeforeUnmount(() => {
 });
 
 /* ---------------- Computed ---------------- */
-const profileInitial = computed(() => (profileName.value || "G").charAt(0).toUpperCase());
+const profileInitial = computed(() =>
+  (profileName.value || "G").charAt(0).toUpperCase(),
+);
 
 /* ---------------- Actions ---------------- */
 async function handleLogout() {

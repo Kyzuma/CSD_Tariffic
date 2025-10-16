@@ -17,7 +17,8 @@ export function exportTariffExcel(data) {
 
   if (desc) rows.push(["Tariff Description:", desc]);
   if (typeof amount === "number") rows.push(["Tariff Amount:", amount]);
-  if (typeof finalTotal === "number") rows.push([], ["FINAL TOTAL:", finalTotal]);
+  if (typeof finalTotal === "number")
+    rows.push([], ["FINAL TOTAL:", finalTotal]);
 
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -58,7 +59,12 @@ export function exportTariffExcel(data) {
       }
 
       // Section heading heuristic: Col A is ALL CAPS and not row 0
-      if (C === 0 && typeof cell.v === "string" && cell.v === cell.v.toUpperCase() && R !== 0) {
+      if (
+        C === 0 &&
+        typeof cell.v === "string" &&
+        cell.v === cell.v.toUpperCase() &&
+        R !== 0
+      ) {
         cell.s = {
           font: { bold: true, sz: 12, color: { rgb: "1E293B" } },
           fill: { fgColor: { rgb: "F1F5F9" } },

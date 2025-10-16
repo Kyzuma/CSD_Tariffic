@@ -27,7 +27,8 @@ export function renderGlobeLib({
   sensitivity = 5,
 } = {}) {
   // --- helpers ---------------------------------------------------------------
-  const unwrap = (v) => (v && typeof v === "object" && "value" in v ? v.value : v);
+  const unwrap = (v) =>
+    v && typeof v === "object" && "value" in v ? v.value : v;
   const svgEl = unwrap(globeSvg);
   const topo = unwrap(worldData);
   const isoMap = unwrap(isoToIdMapping);
@@ -35,7 +36,8 @@ export function renderGlobeLib({
 
   if (!svgEl || !topo) return { destroy() {} };
 
-  const getIsoCode = (location) => (location ? String(location).split(" ")[0] : null);
+  const getIsoCode = (location) =>
+    location ? String(location).split(" ")[0] : null;
   const sourceIso = getIsoCode(theForm.from);
   const destIso = getIsoCode(theForm.to);
 
@@ -54,7 +56,8 @@ export function renderGlobeLib({
   // Compute initial rotation (center between source & destination if both given)
   let initialRotation = [0, -30];
 
-  const findFeatureByIso = (iso) => countries.features.find((f) => f.id === isoMap[iso]);
+  const findFeatureByIso = (iso) =>
+    countries.features.find((f) => f.id === isoMap[iso]);
 
   if (sourceIso && destIso && isoMap[sourceIso] && isoMap[destIso]) {
     const src = findFeatureByIso(sourceIso);

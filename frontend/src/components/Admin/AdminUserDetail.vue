@@ -51,11 +51,15 @@
       <!-- Main form -->
       <div class="space-y-6 lg:col-span-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <h2 class="mb-4 text-sm font-semibold text-slate-700">Basic Information</h2>
+          <h2 class="mb-4 text-sm font-semibold text-slate-700">
+            Basic Information
+          </h2>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Full name</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Full name</label
+              >
               <input
                 v-model.trim="form.name"
                 type="text"
@@ -70,7 +74,9 @@
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Username</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Username</label
+              >
               <input
                 v-model.trim="form.username"
                 type="text"
@@ -85,7 +91,9 @@
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Email</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Email</label
+              >
               <input
                 v-model.trim="form.email"
                 type="email"
@@ -104,7 +112,9 @@
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Phone</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Phone</label
+              >
               <input
                 v-model.trim="form.phone"
                 type="tel"
@@ -122,7 +132,9 @@
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Role</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Role</label
+              >
               <select
                 v-model="form.role"
                 :disabled="loading"
@@ -135,7 +147,9 @@
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Status</label
+              >
               <select
                 v-model="form.status"
                 :disabled="loading"
@@ -162,11 +176,18 @@
         </div>
 
         <!-- Password (only for create) -->
-        <div v-if="isCreate" class="rounded-2xl border border-slate-200 bg-white p-4">
-          <h2 class="mb-4 text-sm font-semibold text-slate-700">Set Password</h2>
+        <div
+          v-if="isCreate"
+          class="rounded-2xl border border-slate-200 bg-white p-4"
+        >
+          <h2 class="mb-4 text-sm font-semibold text-slate-700">
+            Set Password
+          </h2>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Password</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Password</label
+              >
               <input
                 v-model="createPassword.password"
                 type="password"
@@ -200,14 +221,24 @@
 
         <!-- Connected accounts (optional) -->
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <h2 class="mb-4 text-sm font-semibold text-slate-700">Connected Accounts</h2>
+          <h2 class="mb-4 text-sm font-semibold text-slate-700">
+            Connected Accounts
+          </h2>
           <ul class="space-y-3">
-            <li class="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+            <li
+              class="flex items-center justify-between rounded-xl border border-slate-200 p-3"
+            >
               <div class="flex items-center gap-3">
-                <div class="h-8 w-8 rounded bg-slate-100 grid place-items-center">G</div>
+                <div
+                  class="h-8 w-8 rounded bg-slate-100 grid place-items-center"
+                >
+                  G
+                </div>
                 <div>
                   <div class="text-sm font-medium text-slate-800">Google</div>
-                  <div class="text-xs text-slate-500">Use Google to sign in</div>
+                  <div class="text-xs text-slate-500">
+                    Use Google to sign in
+                  </div>
                 </div>
               </div>
               <button
@@ -220,12 +251,20 @@
               </button>
             </li>
 
-            <li class="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+            <li
+              class="flex items-center justify-between rounded-xl border border-slate-200 p-3"
+            >
               <div class="flex items-center gap-3">
-                <div class="h-8 w-8 rounded bg-slate-100 grid place-items-center">GH</div>
+                <div
+                  class="h-8 w-8 rounded bg-slate-100 grid place-items-center"
+                >
+                  GH
+                </div>
                 <div>
                   <div class="text-sm font-medium text-slate-800">GitHub</div>
-                  <div class="text-xs text-slate-500">Use GitHub to sign in</div>
+                  <div class="text-xs text-slate-500">
+                    Use GitHub to sign in
+                  </div>
                 </div>
               </div>
               <button
@@ -238,12 +277,20 @@
               </button>
             </li>
 
-            <li class="flex items-center justify-between rounded-xl border border-slate-200 p-3">
+            <li
+              class="flex items-center justify-between rounded-xl border border-slate-200 p-3"
+            >
               <div class="flex items-center gap-3">
-                <div class="h-8 w-8 rounded bg-slate-100 grid place-items-center">in</div>
+                <div
+                  class="h-8 w-8 rounded bg-slate-100 grid place-items-center"
+                >
+                  in
+                </div>
                 <div>
                   <div class="text-sm font-medium text-slate-800">LinkedIn</div>
-                  <div class="text-xs text-slate-500">Use LinkedIn to sign in</div>
+                  <div class="text-xs text-slate-500">
+                    Use LinkedIn to sign in
+                  </div>
                 </div>
               </div>
               <button
@@ -266,16 +313,22 @@
             <div class="text-sm font-semibold text-slate-900 mb-1">
               {{ isCreate ? "New user" : form.name || "User" }}
             </div>
-            <div class="text-xs text-slate-500">@{{ form.username || "username" }}</div>
+            <div class="text-xs text-slate-500">
+              @{{ form.username || "username" }}
+            </div>
 
             <div class="mt-3 border-t border-slate-200 pt-3 space-y-1 text-xs">
               <div class="text-slate-600">
                 Email:
-                <span class="font-medium text-slate-800">{{ form.email || "—" }}</span>
+                <span class="font-medium text-slate-800">{{
+                  form.email || "—"
+                }}</span>
               </div>
               <div class="text-slate-600">
                 Phone:
-                <span class="font-medium text-slate-800">{{ form.phone || "—" }}</span>
+                <span class="font-medium text-slate-800">{{
+                  form.phone || "—"
+                }}</span>
               </div>
               <div class="text-slate-600">
                 Role:
@@ -296,9 +349,10 @@
               </div>
               <div class="text-slate-600">
                 2FA:
-                <span :class="form.twoFA ? 'text-brand-700' : 'text-slate-700'">{{
-                  form.twoFA ? "Enabled" : "Disabled"
-                }}</span>
+                <span
+                  :class="form.twoFA ? 'text-brand-700' : 'text-slate-700'"
+                  >{{ form.twoFA ? "Enabled" : "Disabled" }}</span
+                >
               </div>
             </div>
           </div>
@@ -383,11 +437,17 @@ const validate = () => {
   errors.name = form.name ? "" : "Full name is required.";
   errors.username = form.username ? "" : "Username is required.";
   if (isCreate.value) {
-    errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) ? "" : "Valid email is required.";
+    errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)
+      ? ""
+      : "Valid email is required.";
     errors.password =
-      createPassword.password.length >= 8 ? "" : "Password must be at least 8 characters.";
+      createPassword.password.length >= 8
+        ? ""
+        : "Password must be at least 8 characters.";
     errors.confirm =
-      createPassword.confirm === createPassword.password ? "" : "Passwords do not match.";
+      createPassword.confirm === createPassword.password
+        ? ""
+        : "Passwords do not match.";
   } else {
     errors.email = ""; // email locked in edit mode
     errors.password = "";
@@ -410,7 +470,8 @@ const takeSnapshot = () => {
 const isDirty = computed(() => JSON.stringify(form) !== snapshot.value);
 
 /** Derived labels */
-const prettyRole = (r) => ({ admin: "Admin", agent: "Agent", user: "User" })[r] || r;
+const prettyRole = (r) =>
+  ({ admin: "Admin", agent: "Agent", user: "User" })[r] || r;
 const prettyStatus = (s) =>
   ({ active: "Active", pending: "Pending", suspended: "Suspended" })[s] || s;
 const statusChip = (s) =>

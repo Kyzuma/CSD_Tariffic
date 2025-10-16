@@ -28,7 +28,9 @@
 
             <form class="space-y-5" @submit.prevent="onLogin">
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Email</label
+                >
                 <input
                   ref="loginEmailRef"
                   v-model="loginEmail"
@@ -43,7 +45,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Password</label
+                >
                 <input
                   v-model="loginPassword"
                   type="password"
@@ -92,13 +96,17 @@
                 : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
             "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Create account</h1>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Create account
+            </h1>
             <p class="text-slate-600 mb-8">Join us today</p>
 
             <form class="space-y-5" @submit.prevent="onSignup">
               <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-2">First Name</label>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >First Name</label
+                  >
                   <input
                     ref="signupNameRef"
                     v-model="signupFirstName"
@@ -112,7 +120,9 @@
                   />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-2">Last Name</label>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >Last Name</label
+                  >
                   <input
                     v-model="signupLastName"
                     type="text"
@@ -124,7 +134,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Email</label
+                >
                 <input
                   ref="signupEmailRef"
                   v-model="signupEmail"
@@ -139,7 +151,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Phone Number</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Phone Number</label
+                >
                 <input
                   ref="signupPhoneRef"
                   v-model="signupPhone"
@@ -154,7 +168,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Password</label
+                >
                 <input
                   v-model="signupPassword"
                   type="password"
@@ -203,8 +219,12 @@
                 : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
             "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Confirm your email</h1>
-            <p class="text-slate-600 mb-8">Enter the code sent to {{ confirmEmail }}</p>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Confirm your email
+            </h1>
+            <p class="text-slate-600 mb-8">
+              Enter the code sent to {{ confirmEmail }}
+            </p>
 
             <form class="space-y-5" @submit.prevent="onConfirm">
               <div>
@@ -261,12 +281,18 @@
                 : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
             "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Set new password</h1>
-            <p class="text-slate-600 mb-8">Please create a new password for your account</p>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Set new password
+            </h1>
+            <p class="text-slate-600 mb-8">
+              Please create a new password for your account
+            </p>
 
             <form class="space-y-5" @submit.prevent="onNewPassword">
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">New Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >New Password</label
+                >
                 <input
                   v-model="newPassword"
                   type="password"
@@ -579,7 +605,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  if (riveCanvas.value && riveCanvas.value._cleanup) riveCanvas.value._cleanup();
+  if (riveCanvas.value && riveCanvas.value._cleanup)
+    riveCanvas.value._cleanup();
   rive?.cleanup();
 });
 

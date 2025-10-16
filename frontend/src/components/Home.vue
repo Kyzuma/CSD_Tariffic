@@ -19,7 +19,10 @@
 
               <div class="center-dot"></div>
 
-              <div class="hand hour-hand" :style="{ transform: `rotate(${angles.hour}deg)` }"></div>
+              <div
+                class="hand hour-hand"
+                :style="{ transform: `rotate(${angles.hour}deg)` }"
+              ></div>
 
               <div
                 class="hand minute-hand"
@@ -60,7 +63,11 @@
             <div class="empty-row"></div>
           </div>
           <div v-else>
-            <div v-for="(update, index) in recentUpdates" :key="index" class="update-item">
+            <div
+              v-for="(update, index) in recentUpdates"
+              :key="index"
+              class="update-item"
+            >
               <div class="update-date">{{ update.date }}</div>
               <div class="update-text">{{ update.text }}</div>
             </div>
@@ -76,7 +83,11 @@
             <div class="empty-row"></div>
           </div>
           <div v-else>
-            <div v-for="(change, index) in upcomingChanges" :key="index" class="update-item">
+            <div
+              v-for="(change, index) in upcomingChanges"
+              :key="index"
+              class="update-item"
+            >
               <div class="update-date">{{ change.date }}</div>
               <div class="update-text">{{ change.text }}</div>
             </div>
@@ -116,7 +127,15 @@ const period = computed(() => {
 });
 
 const day = computed(() => {
-  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
   return days[currentTime.value.getDay()];
 });
 
@@ -244,7 +263,11 @@ onBeforeUnmount(() => {
   width: 208px;
   height: 208px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(139, 125, 107, 0.08) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(139, 125, 107, 0.08) 0%,
+    transparent 70%
+  );
   filter: blur(10px);
 }
 

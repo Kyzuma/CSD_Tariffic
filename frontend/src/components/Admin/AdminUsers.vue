@@ -22,7 +22,9 @@
     <div class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
       <!-- Search -->
       <div class="lg:col-span-2">
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-600"
+          >Search</label
+        >
         <div class="relative">
           <input
             v-model="searchInput"
@@ -47,7 +49,9 @@
 
       <!-- Role -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Role</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-600"
+          >Role</label
+        >
         <select
           v-model="filters.role"
           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
@@ -61,7 +65,9 @@
 
       <!-- Status -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-600"
+          >Status</label
+        >
         <select
           v-model="filters.status"
           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
@@ -76,7 +82,9 @@
       <!-- Date range -->
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-600"
+            >From</label
+          >
           <input
             v-model="filters.from"
             type="date"
@@ -84,7 +92,9 @@
           />
         </div>
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-600">To</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-600"
+            >To</label
+          >
           <input
             v-model="filters.to"
             type="date"
@@ -100,7 +110,9 @@
         Showing
         <span class="font-medium text-slate-800">{{ paged.items.length }}</span>
         of
-        <span class="font-medium text-slate-800">{{ filteredAndSorted.length }}</span>
+        <span class="font-medium text-slate-800">{{
+          filteredAndSorted.length
+        }}</span>
         users
       </div>
 
@@ -182,7 +194,9 @@
               </span>
             </td>
             <td class="px-4 py-3">
-              <span :class="statusChip(u.status)">{{ prettyStatus(u.status) }}</span>
+              <span :class="statusChip(u.status)">{{
+                prettyStatus(u.status)
+              }}</span>
             </td>
             <td class="px-4 py-3 text-slate-700">
               {{ formatDate(u.createdAt) }}
@@ -419,16 +433,19 @@ watch(
   ],
   () => {
     page.index = 0;
-  }
+  },
 );
 
 /** UI helpers */
 const initials = (name = "") => {
   const parts = name.trim().split(/\s+/);
-  return (parts[0]?.[0] || "").toUpperCase() + (parts[1]?.[0] || "").toUpperCase();
+  return (
+    (parts[0]?.[0] || "").toUpperCase() + (parts[1]?.[0] || "").toUpperCase()
+  );
 };
 
-const prettyRole = (r) => ({ admin: "Admin", agent: "Agent", user: "User" })[r] || r;
+const prettyRole = (r) =>
+  ({ admin: "Admin", agent: "Agent", user: "User" })[r] || r;
 const prettyStatus = (s) =>
   ({ active: "Active", pending: "Pending", suspended: "Suspended" })[s] || s;
 
