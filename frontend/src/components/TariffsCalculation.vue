@@ -574,8 +574,9 @@
 import { reactive, computed, onMounted, onBeforeUnmount, ref, nextTick, watch } from 'vue'
 import { API_CONFIG } from '@/config/api.js'
 import { http, parseHttpError,httpPublic } from '@/lib/http'
-import * as d3 from 'd3'
-import * as topojson from 'topojson-client'
+import { renderGlobeLib } from '@/lib/globeRenderer';
+import { exportTariffExcel } from '@/lib/excelExport'
+import { isoToIdMappingData } from '@/lib/isoToIdMapping.js'
 
 const emit = defineEmits(['save'])
 
@@ -601,54 +602,16 @@ const locations = ref([]);
 const sourceLocations = ref([]);
 const destinationLocations = ref([]);
 
-// hehe hscode data
+// HS Code data
 const chapters = ref([]);
 const headings = ref([]);
 const subheadings = ref([]);
+
+// Globe related
 const globeSvg = ref(null)
 const worldData = ref(null)
-const isoToIdMapping = ref({
-  'AF': '004', 'AL': '008', 'DZ': '012', 'AD': '020', 'AO': '024',
-  'AG': '028', 'AR': '032', 'AM': '051', 'AU': '036', 'AT': '040',
-  'AZ': '031', 'BS': '044', 'BH': '048', 'BD': '050', 'BB': '052',
-  'BY': '112', 'BE': '056', 'BZ': '084', 'BJ': '204', 'BT': '064',
-  'BO': '068', 'BA': '070', 'BW': '072', 'BR': '076', 'BN': '096',
-  'BG': '100', 'BF': '854', 'BI': '108', 'KH': '116', 'CM': '120',
-  'CA': '124', 'CV': '132', 'CF': '140', 'TD': '148', 'CL': '152',
-  'CN': '156', 'CO': '170', 'KM': '174', 'CG': '178', 'CD': '180',
-  'CR': '188', 'CI': '384', 'HR': '191', 'CU': '192', 'CY': '196',
-  'CZ': '203', 'DK': '208', 'DJ': '262', 'DM': '212', 'DO': '214',
-  'EC': '218', 'EG': '818', 'SV': '222', 'GQ': '226', 'ER': '232',
-  'EE': '233', 'ET': '231', 'FJ': '242', 'FI': '246', 'FR': '250',
-  'GA': '266', 'GM': '270', 'GE': '268', 'DE': '276', 'GH': '288',
-  'GR': '300', 'GD': '308', 'GT': '320', 'GN': '324', 'GW': '624',
-  'GY': '328', 'HT': '332', 'HN': '340', 'HU': '348', 'IS': '352',
-  'IN': '356', 'ID': '360', 'IR': '364', 'IQ': '368', 'IE': '372',
-  'IL': '376', 'IT': '380', 'JM': '388', 'JP': '392', 'JO': '400',
-  'KZ': '398', 'KE': '404', 'KI': '296', 'KP': '408', 'KR': '410',
-  'KW': '414', 'KG': '417', 'LA': '418', 'LV': '428', 'LB': '422',
-  'LS': '426', 'LR': '430', 'LY': '434', 'LI': '438', 'LT': '440',
-  'LU': '442', 'MK': '807', 'MG': '450', 'MW': '454', 'MY': '458',
-  'MV': '462', 'ML': '466', 'MT': '470', 'MH': '584', 'MR': '478',
-  'MU': '480', 'MX': '484', 'FM': '583', 'MD': '498', 'MC': '492',
-  'MN': '496', 'ME': '499', 'MA': '504', 'MZ': '508', 'MM': '104',
-  'NA': '516', 'NR': '520', 'NP': '524', 'NL': '528', 'NZ': '554',
-  'NI': '558', 'NE': '562', 'NG': '566', 'NO': '578', 'OM': '512',
-  'PK': '586', 'PW': '585', 'PA': '591', 'PG': '598', 'PY': '600',
-  'PE': '604', 'PH': '608', 'PL': '616', 'PT': '620', 'QA': '634',
-  'RO': '642', 'RU': '643', 'RW': '646', 'KN': '659', 'LC': '662',
-  'VC': '670', 'WS': '882', 'SM': '674', 'ST': '678', 'SA': '682',
-  'SN': '686', 'RS': '688', 'SC': '690', 'SL': '694', 'SG': '702',
-  'SK': '703', 'SI': '705', 'SB': '090', 'SO': '706', 'ZA': '710',
-  'SS': '728', 'ES': '724', 'LK': '144', 'SD': '729', 'SR': '740',
-  'SZ': '748', 'SE': '752', 'CH': '756', 'SY': '760', 'TJ': '762',
-  'TZ': '834', 'TH': '764', 'TL': '626', 'TG': '768', 'TO': '776',
-  'TT': '780', 'TN': '788', 'TR': '792', 'TM': '795', 'TV': '798',
-  'UG': '800', 'UA': '804', 'AE': '784', 'GB': '826', 'US': '840',
-  'UY': '858', 'UZ': '860', 'VU': '548', 'VE': '862', 'VN': '704',
-  'YE': '887', 'ZM': '894', 'ZW': '716', 'TW': '158', 'HK': '344',
-  'MO': '446', 'PS': '275'
-})
+const isoToIdMapping = ref(isoToIdMappingData)
+let globeCleanup = null;
 
 /* ---------- Save Modal State ---------- */
 const showSaveModal = ref(false)
@@ -1034,215 +997,30 @@ onMounted(async () => {
 
 // Globe rendering function
 const renderGlobe = () => {
+  // Use SAME variable names you already have:
+  // globeSvg, worldData, isoToIdMapping, form
   if (!globeSvg.value || !worldData.value) return;
 
-  const width = 400;
-  const height = 400;
-  const sensitivity = 5;
+  // Destroy previous instance (if any) to avoid stacking listeners
+  if (globeCleanup) {
+    globeCleanup.destroy();
+    globeCleanup = null;
+  }   
 
-  const svg = d3.select(globeSvg.value);
-  svg.selectAll('*').remove();
-
-  const getIsoCode = (location) => location ? location.split(' ')[0] : null;
-  const sourceIso = getIsoCode(form.from);
-  const destIso = getIsoCode(form.to);
-
-  console.log('Source location:', form.from);
-  console.log('Destination location:', form.to);
-  console.log('Source ISO:', sourceIso);
-  console.log('Destination ISO:', destIso);
-
-  const isoToId = isoToIdMapping.value;
-  
-  if (!isoToId || Object.keys(isoToId).length === 0) {
-    console.log('ISO mapping not ready yet');
-    return;
-  }
-
-  const countries = topojson.feature(worldData.value, worldData.value.objects.countries);
-
-  // Calculate center point for rotation
-  let initialRotation = [0, -30];
-  if (sourceIso && destIso && isoToId[sourceIso] && isoToId[destIso]) {
-    const sourceFeature = countries.features.find(f => f.id === isoToId[sourceIso]);
-    const destFeature = countries.features.find(f => f.id === isoToId[destIso]);
-    
-    if (sourceFeature && destFeature) {
-      const sourceCentroid = d3.geoCentroid(sourceFeature);
-      const destCentroid = d3.geoCentroid(destFeature);
-      
-      const midLon = (sourceCentroid[0] + destCentroid[0]) / 2;
-      const midLat = (sourceCentroid[1] + destCentroid[1]) / 2;
-      
-      initialRotation = [-midLon, -midLat];
-      console.log('Centering on both countries:', initialRotation);
-    }
-  } else if (sourceIso && isoToId[sourceIso]) {
-    const sourceFeature = countries.features.find(f => f.id === isoToId[sourceIso]);
-    if (sourceFeature) {
-      const centroid = d3.geoCentroid(sourceFeature);
-      initialRotation = [-centroid[0], -centroid[1]];
-      console.log('Centering on source country:', initialRotation);
-    }
-  }
-
-  const projection = d3.geoOrthographic()
-    .scale(180)
-    .center([0, 0])
-    .rotate(initialRotation)
-    .translate([width / 2, height / 2]);
-
-  const initialScale = projection.scale();
-  const path = d3.geoPath().projection(projection);
-
-  // Globe background
-  svg.append('circle')
-    .attr('cx', width / 2)
-    .attr('cy', height / 2)
-    .attr('r', initialScale)
-    .attr('fill', '#e0f2fe')
-    .attr('stroke', '#0284c7')
-    .attr('stroke-width', 1.5);
-
-  // Graticule (grid lines)
-  const graticuleGenerator = d3.geoGraticule();
-  const graticulePath = svg.append('path')
-    .datum(graticuleGenerator)
-    .attr('class', 'graticule')
-    .attr('d', path)
-    .attr('fill', 'none')
-    .attr('stroke', '#cbd5e1')
-    .attr('stroke-width', 0.5);
-
-  // Draw countries
-  const countryGroup = svg.append('g').attr('class', 'countries');
-  
-  const countryPaths = countryGroup
-    .selectAll('path')
-    .data(countries.features)
-    .enter()
-    .append('path')
-    .attr('d', path)
-    .attr('fill', d => {
-      const countryId = d.id;
-      if (sourceIso && isoToId[sourceIso] === countryId) {
-        console.log('Coloring source country GREEN:', countryId);
-        return '#10b981';
-      }
-      if (destIso && isoToId[destIso] === countryId) {
-        console.log('Coloring destination country BLUE:', countryId);
-        return '#3b82f6';
-      }
-      return '#f1f5f9';
-    })
-    .attr('stroke', '#94a3b8')
-    .attr('stroke-width', 0.5)
-    .style('opacity', d => {
-      const countryId = d.id;
-      if (sourceIso && isoToId[sourceIso] === countryId) return 1;
-      if (destIso && isoToId[destIso] === countryId) return 1;
-      return 0.7;
-    });
-
-  // Draw arc between countries
-  let arcPath = null;
-  if (sourceIso && destIso && isoToId[sourceIso] && isoToId[destIso]) {
-    console.log('Attempting to draw arc...');
-    console.log('Looking for source ID:', isoToId[sourceIso]);
-    console.log('Looking for dest ID:', isoToId[destIso]);
-    
-    const availableIds = countries.features.map(f => f.id);
-    console.log('Available country IDs:', availableIds);
-    console.log('Does source ID exist?', availableIds.includes(isoToId[sourceIso]));
-    console.log('Does dest ID exist?', availableIds.includes(isoToId[destIso]));
-    
-    const sourceFeature = countries.features.find(f => f.id === isoToId[sourceIso]);
-    const destFeature = countries.features.find(f => f.id === isoToId[destIso]);
-    
-    console.log('Source feature found?', !!sourceFeature);
-    console.log('Dest feature found?', !!destFeature);
-    
-    if (sourceFeature && destFeature) {
-      const sourceCentroid = d3.geoCentroid(sourceFeature);
-      const destCentroid = d3.geoCentroid(destFeature);
-      
-      console.log('Source centroid:', sourceCentroid);
-      console.log('Dest centroid:', destCentroid);
-      
-      // Create interpolated arc points
-      const interpolate = d3.geoInterpolate(sourceCentroid, destCentroid);
-      const arcCoordinates = [];
-      for (let i = 0; i <= 100; i++) {
-        arcCoordinates.push(interpolate(i / 100));
-      }
-      
-      const arcLine = {
-        type: 'LineString',
-        coordinates: arcCoordinates
-      };
-
-      arcPath = svg.append('path')
-        .datum(arcLine)
-        .attr('class', 'trade-route')
-        .attr('d', path)
-        .attr('fill', 'none')
-        .attr('stroke', '#f59e0b')
-        .attr('stroke-width', 3)
-        .attr('stroke-dasharray', '8,4')
-        .attr('stroke-linecap', 'round')
-        .style('opacity', 0.9);
-      
-      console.log('Arc drawn successfully!');
-    } else {
-      console.log('Could not find source or dest feature');
-      if (!sourceFeature) console.log('Source feature is missing');
-      if (!destFeature) console.log('Dest feature is missing');
-    }
-  } else {
-    console.log('Arc conditions not met:');
-    console.log('sourceIso:', sourceIso);
-    console.log('destIso:', destIso);
-    console.log('sourceIso mapped to ID:', isoToId[sourceIso]);
-    console.log('destIso mapped to ID:', isoToId[destIso]);
-  }
-
-  // Current rotation state
-  let currentRotation = [...initialRotation];
-  let rotationTimer = null;
-
-  // Function to update all paths
-  const updatePaths = () => {
-    projection.rotate(currentRotation);
-    graticulePath.attr('d', path);
-    countryPaths.attr('d', path);
-    if (arcPath) arcPath.attr('d', path);
-  };
-
-  // Only auto-rotate if no countries are selected
-  if (!sourceIso && !destIso) {
-    rotationTimer = d3.timer(elapsed => {
-      currentRotation = [elapsed / 100, -30];
-      updatePaths();
-    });
-  }
-
-  // Drag behavior
-  svg.call(
-    d3.drag()
-      .on('start', () => {
-        if (rotationTimer) {
-          rotationTimer.stop();
-          rotationTimer = null;
-        }
-      })
-      .on('drag', (event) => {
-        currentRotation[0] += event.dx / sensitivity;
-        currentRotation[1] -= event.dy / sensitivity;
-        currentRotation[1] = Math.max(-90, Math.min(90, currentRotation[1]));
-        updatePaths();
-      })
-  );
+  globeCleanup = renderGlobeLib({
+    globeSvg,           // ref to <svg>
+    worldData,          // ref to TopoJSON
+    isoToIdMapping,     // ref to { ISO2 -> topo id }
+    form,               // ref to { from, to, ... }
+    width: 400,
+    height: 400,
+    sensitivity: 5,
+  });
 };
+
+onBeforeUnmount(() => {
+  if (globeCleanup) globeCleanup.destroy();
+});
 
 // Watch for country selection changes to update globe
 watch([() => form.from, () => form.to], () => {
@@ -1250,131 +1028,27 @@ watch([() => form.from, () => form.to], () => {
 });
 
 /* ---------- Download Excel Function ---------- */
-const XLSX = window.XLSX;
 const downloadExcel = () => {
-  // Create workbook
-  const wb = XLSX.utils.book_new();
-  
-  // Prepare data as array of arrays for better control
   const data = [
     ['TARIFF CALCULATION REPORT'],
     ['Generated:', new Date().toLocaleString()],
-    [],
     ['HS CODE INFORMATION'],
     ['Chapter:', form.chapter],
     ['Heading:', form.heading],
     ['Subheading:', form.subheading],
-    [],
     ['TRADE ROUTE'],
     ['Origin:', form.from],
     ['Destination:', form.to],
-    [],
     ['PRICING DETAILS'],
     ['Product Price:', productPrice.value],
     ['Import Price:', importPrice.value],
     ['Subtotal (Before Tariff):', beforeTariff.value],
-    [],
     ['TARIFF CALCULATION'],
     ['Tariff Rate:', `${displayRate.value}%`],
-  ];
-
-  // Add tariff description if available
-  if (selectedTariff.value?.description) {
-    data.push(['Tariff Description:', selectedTariff.value.description]);
-  }
-
-  data.push(
     ['Tariff Amount:', tariffAmount.value],
-    [],
-    ['FINAL TOTAL:', total.value]
-  );
-
-  // Create worksheet
-  const ws = XLSX.utils.aoa_to_sheet(data);
-
-  // Set column widths
-  ws['!cols'] = [
-    { wch: 30 },
-    { wch: 50 }
+    ['Total (Including Tariff):', total.value],
   ];
-
-  // Apply styling to cells
-  const range = XLSX.utils.decode_range(ws['!ref']);
-  
-  for (let R = range.s.r; R <= range.e.r; ++R) {
-    for (let C = range.s.c; C <= range.e.c; ++C) {
-      const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-      if (!ws[cellAddress]) continue;
-
-      // Initialize cell style
-      if (!ws[cellAddress].s) ws[cellAddress].s = {};
-
-      // Style for main title (row 0)
-      if (R === 0 && C === 0) {
-        ws[cellAddress].s = {
-          font: { bold: true, sz: 16, color: { rgb: "1E293B" } },
-          fill: { fgColor: { rgb: "E2E8F0" } },
-          alignment: { horizontal: "center", vertical: "center" }
-        };
-      }
-
-      // Style for section headers (all caps text in column A)
-      if (C === 0 && ws[cellAddress].v && typeof ws[cellAddress].v === 'string') {
-        const text = ws[cellAddress].v;
-        if (text === text.toUpperCase() && text.length > 5 && R !== 0) {
-          ws[cellAddress].s = {
-            font: { bold: true, sz: 12, color: { rgb: "1E293B" } },
-            fill: { fgColor: { rgb: "F1F5F9" } },
-            alignment: { horizontal: "left", vertical: "center" }
-          };
-        }
-      }
-
-      // Style for labels (column A, not headers)
-      if (C === 0 && ws[cellAddress].v && R > 0) {
-        if (!ws[cellAddress].s.font) {
-          ws[cellAddress].s.font = { bold: true, sz: 11 };
-        }
-      }
-
-      // Style for FINAL TOTAL row
-      if (ws[cellAddress].v === 'FINAL TOTAL:') {
-        ws[cellAddress].s = {
-          font: { bold: true, sz: 14, color: { rgb: "FFFFFF" } },
-          fill: { fgColor: { rgb: "0F172A" } },
-          alignment: { horizontal: "left", vertical: "center" }
-        };
-      }
-      
-      // Style for final total value
-      if (R === range.e.r && C === 1) {
-        ws[cellAddress].s = {
-          font: { bold: true, sz: 14, color: { rgb: "FFFFFF" } },
-          fill: { fgColor: { rgb: "0F172A" } },
-          alignment: { horizontal: "right", vertical: "center" },
-          numFmt: '$#,##0.00'
-        };
-      }
-
-      // Format currency values
-      if (C === 1 && typeof ws[cellAddress].v === 'number') {
-        ws[cellAddress].s.numFmt = '$#,##0.00';
-      }
-    }
-  }
-
-  // Merge cells for title
-  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
-
-  // Add worksheet to workbook
-  XLSX.utils.book_append_sheet(wb, ws, 'Tariff Calculation');
-
-  // Generate filename with timestamp
-  const timestamp = new Date().toISOString().split('T')[0];
-  const filename = `Tariff_Calculation_${timestamp}.xlsx`;
-
-  // Download file
-  XLSX.writeFile(wb, filename, { cellStyles: true });
+  exportTariffExcel(data);
 };
 
 /* ---------- Save Tariff Function ---------- */
