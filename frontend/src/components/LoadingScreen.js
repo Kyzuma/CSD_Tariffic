@@ -12,11 +12,11 @@ export class LoadingScreen {
 
   createOverlay() {
     // Create overlay element if it doesn't exist
-    if (document.getElementById('loading-overlay')) return;
-    
-    const overlay = document.createElement('div');
-    overlay.id = 'loading-overlay';
-    overlay.className = 'hidden';
+    if (document.getElementById("loading-overlay")) return;
+
+    const overlay = document.createElement("div");
+    overlay.id = "loading-overlay";
+    overlay.className = "hidden";
     overlay.innerHTML = `
       <div class="loading-container">
         <div class="progress-section">
@@ -33,11 +33,11 @@ export class LoadingScreen {
       </div>
     `;
     document.body.appendChild(overlay);
-    
+
     // Add styles
-    if (!document.getElementById('loading-screen-styles')) {
-      const style = document.createElement('style');
-      style.id = 'loading-screen-styles';
+    if (!document.getElementById("loading-screen-styles")) {
+      const style = document.createElement("style");
+      style.id = "loading-screen-styles";
       style.textContent = `
         #loading-overlay {
           position: fixed;
@@ -155,13 +155,13 @@ export class LoadingScreen {
       `;
       document.head.appendChild(style);
     }
-    
-    this.overlay = document.getElementById('loading-overlay');
-    this.progressBar = document.getElementById('progress-bar');
-    this.progressText = document.getElementById('progress-text');
-    this.van = document.getElementById('van');
-    this.gameArea = document.getElementById('game-area');
-    this.parcelCollected = document.getElementById('parcel-collected');
+
+    this.overlay = document.getElementById("loading-overlay");
+    this.progressBar = document.getElementById("progress-bar");
+    this.progressText = document.getElementById("progress-text");
+    this.van = document.getElementById("van");
+    this.gameArea = document.getElementById("game-area");
+    this.parcelCollected = document.getElementById("parcel-collected");
   }
 
   init() {
@@ -169,23 +169,23 @@ export class LoadingScreen {
   }
 
   setupVanControls() {
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener("keydown", (e) => {
       if (!this.isActive) return;
-      if (e.key === 'ArrowLeft') {
+      if (e.key === "ArrowLeft") {
         this.vanPosition = Math.max(0, this.vanPosition - 5);
         this.updateVanPosition();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === "ArrowRight") {
         this.vanPosition = Math.min(100, this.vanPosition + 5);
         this.updateVanPosition();
       }
     });
 
-    this.van.addEventListener('mousedown', (e) => {
+    this.van.addEventListener("mousedown", (e) => {
       this.isDragging = true;
       e.preventDefault();
     });
 
-    document.addEventListener('mousemove', (e) => {
+    document.addEventListener("mousemove", (e) => {
       if (this.isDragging && this.isActive) {
         const rect = this.gameArea.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -194,16 +194,16 @@ export class LoadingScreen {
       }
     });
 
-    document.addEventListener('mouseup', () => {
+    document.addEventListener("mouseup", () => {
       this.isDragging = false;
     });
 
-    this.van.addEventListener('touchstart', (e) => {
+    this.van.addEventListener("touchstart", (e) => {
       this.isDragging = true;
       e.preventDefault();
     });
 
-    document.addEventListener('touchmove', (e) => {
+    document.addEventListener("touchmove", (e) => {
       if (this.isDragging && this.isActive) {
         const rect = this.gameArea.getBoundingClientRect();
         const touch = e.touches[0];
@@ -213,7 +213,7 @@ export class LoadingScreen {
       }
     });
 
-    document.addEventListener('touchend', () => {
+    document.addEventListener("touchend", () => {
       this.isDragging = false;
     });
   }
@@ -225,49 +225,53 @@ export class LoadingScreen {
   spawnParcel() {
     if (!this.isActive) return;
 
-    const parcel = document.createElement('div');
-    parcel.className = 'parcel';
-    parcel.textContent = '📦';
-    parcel.style.left = Math.random() * 90 + '%';
-    parcel.style.top = '-35px';
-    
+    const parcel = document.createElement("div");
+    parcel.className = "parcel";
+    parcel.textContent = "📦";
+    parcel.style.left = Math.random() * 90 + "%";
+    parcel.style.top = "-35px";
+
     const duration = 2 + Math.random() * 2;
-    parcel.style.animationDuration = duration + 's';
-    
+    parcel.style.animationDuration = duration + "s";
+
     this.gameArea.appendChild(parcel);
     this.parcelElements.push({
       element: parcel,
       x: parseFloat(parcel.style.left),
       startTime: Date.now(),
-      duration: duration * 1000
+      duration: duration * 1000,
     });
 
     setTimeout(() => {
       if (parcel.parentNode) {
         parcel.remove();
       }
-      this.parcelElements = this.parcelElements.filter(p => p.element !== parcel);
+      this.parcelElements = this.parcelElements.filter(
+        (p) => p.element !== parcel,
+      );
     }, duration * 1000);
   }
 
   checkCollisions() {
     if (!this.isActive) return;
 
-    this.parcelElements.forEach(parcelObj => {
+    this.parcelElements.forEach((parcelObj) => {
       const elapsed = Date.now() - parcelObj.startTime;
       const fallProgress = elapsed / parcelObj.duration;
-      
+
       if (fallProgress > 0.8 && fallProgress < 0.95) {
         const parcelX = parcelObj.x;
         const vanLeft = this.vanPosition - 8;
         const vanRight = this.vanPosition + 8;
-        
+
         if (parcelX >= vanLeft && parcelX <= vanRight) {
           if (parcelObj.element.parentNode) {
             parcelObj.element.remove();
             this.parcelCount += 1;
             this.parcelCollected.textContent = this.parcelCount;
-            this.parcelElements = this.parcelElements.filter(p => p !== parcelObj);
+            this.parcelElements = this.parcelElements.filter(
+              (p) => p !== parcelObj,
+            );
           }
         }
       }
@@ -276,9 +280,9 @@ export class LoadingScreen {
 
   updateProgress(value) {
     this.progress = Math.min(100, Math.max(0, value));
-    this.progressBar.style.width = this.progress + '%';
-    this.progressBar.textContent = Math.round(this.progress) + '%';
-    this.progressText.textContent = Math.round(this.progress) + '%';
+    this.progressBar.style.width = this.progress + "%";
+    this.progressBar.textContent = Math.round(this.progress) + "%";
+    this.progressText.textContent = Math.round(this.progress) + "%";
 
     if (this.progress >= 100) {
       setTimeout(() => this.hide(), 500);
@@ -287,25 +291,25 @@ export class LoadingScreen {
 
   show() {
     this.isActive = true;
-    this.overlay.classList.remove('hidden');
+    this.overlay.classList.remove("hidden");
     this.reset();
-    
+
     this.parcelSpawnInterval = setInterval(() => this.spawnParcel(), 800);
     this.collisionInterval = setInterval(() => this.checkCollisions(), 50);
   }
 
   hide() {
     this.isActive = false;
-    this.overlay.classList.add('hidden');
-    
+    this.overlay.classList.add("hidden");
+
     if (this.parcelSpawnInterval) {
       clearInterval(this.parcelSpawnInterval);
     }
     if (this.collisionInterval) {
       clearInterval(this.collisionInterval);
     }
-    
-    this.parcelElements.forEach(p => {
+
+    this.parcelElements.forEach((p) => {
       if (p.element.parentNode) {
         p.element.remove();
       }
@@ -318,7 +322,7 @@ export class LoadingScreen {
     this.parcelCount = 0;
     this.vanPosition = 50;
     this.updateProgress(0);
-    this.parcelCollected.textContent = '0';
+    this.parcelCollected.textContent = "0";
     this.updateVanPosition();
   }
 }

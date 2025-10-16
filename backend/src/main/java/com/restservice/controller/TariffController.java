@@ -128,14 +128,14 @@ public class TariffController {
     }
 
     // Get all tariffs
-    @GetMapping
+    @GetMapping("/public")
     public ResponseEntity<List<TariffDTO>> getAllTariffs() {
         List<TariffDTO> dtos = tariffService.getAll().stream().map(TariffDTO::from).collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
 
     // Get tariff by ID --> DONE
-    @GetMapping("/{id}")
+    @GetMapping("/public/{id}")
     public ResponseEntity<TariffDTO> getTariffById(@PathVariable Integer id) {
         Tariff tariff = tariffService.getById(id);
         if (tariff == null) {
@@ -187,7 +187,7 @@ public class TariffController {
     }
 
     // Get active tariffs by HS code
-    @GetMapping("/active/hs/{hsCode}")
+    @GetMapping("/public/active/hs/{hsCode}")
     public ResponseEntity<List<TariffDTO>> getActiveTariffsByHsCodeAndDestination(@PathVariable String hsCode) {
         List<TariffDTO> dtos = tariffService.findActiveTariffsByHsCode(hsCode).stream().map(TariffDTO::from)
                 .collect(Collectors.toList());

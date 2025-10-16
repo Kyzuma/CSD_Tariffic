@@ -3,36 +3,36 @@
     <div class="left-section">
       <div class="container">
         <div class="shadow"></div>
-        
+
         <div class="clock-body">
           <div class="analog-clock-container">
             <div class="clock-glow"></div>
-            
+
             <div class="clock-face">
-              <div 
-                v-for="i in 12" 
+              <div
+                v-for="i in 12"
                 :key="i"
                 class="hour-marker"
                 :class="i % 3 === 0 ? 'major' : 'minor'"
-                :style="{ transform: `rotate(${(i - 1) * 30}deg)` }">
-              </div>
-              
+                :style="{ transform: `rotate(${(i - 1) * 30}deg)` }"
+              ></div>
+
               <div class="center-dot"></div>
-              
-              <div 
-                class="hand hour-hand" 
-                :style="{ transform: `rotate(${angles.hour}deg)` }">
-              </div>
-              
-              <div 
-                class="hand minute-hand" 
-                :style="{ transform: `rotate(${angles.minute}deg)` }">
-              </div>
-              
-              <div 
-                class="hand second-hand" 
-                :style="{ transform: `rotate(${angles.second}deg)` }">
-              </div>
+
+              <div
+                class="hand hour-hand"
+                :style="{ transform: `rotate(${angles.hour}deg)` }"
+              ></div>
+
+              <div
+                class="hand minute-hand"
+                :style="{ transform: `rotate(${angles.minute}deg)` }"
+              ></div>
+
+              <div
+                class="hand second-hand"
+                :style="{ transform: `rotate(${angles.second}deg)` }"
+              ></div>
             </div>
           </div>
 
@@ -63,7 +63,11 @@
             <div class="empty-row"></div>
           </div>
           <div v-else>
-            <div v-for="(update, index) in recentUpdates" :key="index" class="update-item">
+            <div
+              v-for="(update, index) in recentUpdates"
+              :key="index"
+              class="update-item"
+            >
               <div class="update-date">{{ update.date }}</div>
               <div class="update-text">{{ update.text }}</div>
             </div>
@@ -79,7 +83,11 @@
             <div class="empty-row"></div>
           </div>
           <div v-else>
-            <div v-for="(change, index) in upcomingChanges" :key="index" class="update-item">
+            <div
+              v-for="(change, index) in upcomingChanges"
+              :key="index"
+              class="update-item"
+            >
               <div class="update-date">{{ change.date }}</div>
               <div class="update-text">{{ change.text }}</div>
             </div>
@@ -91,7 +99,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 
 const currentTime = ref(new Date());
 let timer = null;
@@ -103,29 +111,49 @@ const upcomingChanges = ref([]);
 const hours = computed(() => {
   let h = currentTime.value.getHours();
   h = h % 12 || 12;
-  return String(h).padStart(2, '0');
+  return String(h).padStart(2, "0");
 });
 
 const minutes = computed(() => {
-  return String(currentTime.value.getMinutes()).padStart(2, '0');
+  return String(currentTime.value.getMinutes()).padStart(2, "0");
 });
 
 const seconds = computed(() => {
-  return String(currentTime.value.getSeconds()).padStart(2, '0');
+  return String(currentTime.value.getSeconds()).padStart(2, "0");
 });
 
 const period = computed(() => {
-  return currentTime.value.getHours() >= 12 ? 'PM' : 'AM';
+  return currentTime.value.getHours() >= 12 ? "PM" : "AM";
 });
 
 const day = computed(() => {
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
   return days[currentTime.value.getDay()];
 });
 
 const month = computed(() => {
-  const months = ['January', 'February', 'March', 'April', 'May', 'June', 
-                  'July', 'August', 'September', 'October', 'November', 'December'];
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
   return months[currentTime.value.getMonth()];
 });
 
@@ -143,9 +171,9 @@ const angles = computed(() => {
   const secs = currentTime.value.getSeconds();
 
   return {
-    hour: (hrs * 30) + (mins * 0.5),
-    minute: (mins * 6) + (secs * 0.1),
-    second: secs * 6
+    hour: hrs * 30 + mins * 0.5,
+    minute: mins * 6 + secs * 0.1,
+    second: secs * 6,
   };
 });
 
@@ -210,12 +238,13 @@ onBeforeUnmount(() => {
   position: relative;
   width: 600px;
   height: 280px;
-  background: #F0EAD6;
+  background: #f0ead6;
   border-radius: 9999px;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
-              inset 0 -1px 0 0 rgba(139, 125, 107, 0.1),
-              0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 0 rgba(139, 125, 107, 0.1),
+    0 10px 30px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -234,7 +263,11 @@ onBeforeUnmount(() => {
   width: 208px;
   height: 208px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(139, 125, 107, 0.08) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(139, 125, 107, 0.08) 0%,
+    transparent 70%
+  );
   filter: blur(10px);
 }
 
@@ -244,9 +277,10 @@ onBeforeUnmount(() => {
   height: 192px;
   border-radius: 9999px;
   background: linear-gradient(145deg, #e8e8e8 0%, #e8e5df 100%);
-  box-shadow: inset 0 2px 8px rgba(139, 125, 107, 0.08),
-              0 4px 16px rgba(139, 125, 107, 0.12),
-              0 8px 32px rgba(139, 125, 107, 0.06);
+  box-shadow:
+    inset 0 2px 8px rgba(139, 125, 107, 0.08),
+    0 4px 16px rgba(139, 125, 107, 0.12),
+    0 8px 32px rgba(139, 125, 107, 0.06);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -286,7 +320,7 @@ onBeforeUnmount(() => {
   bottom: 50%;
   border-radius: 3px;
   transform-origin: bottom center;
-  transition: transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .hour-hand {
@@ -304,7 +338,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 2px 4px rgba(139, 125, 107, 0.3);
   border-radius: 2px;
   z-index: 20;
-  transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .second-hand {
@@ -314,7 +348,7 @@ onBeforeUnmount(() => {
   box-shadow: 0 2px 4px rgba(193, 123, 99, 0.4);
   border-radius: 1px;
   z-index: 20;
-  transition: transform 0.05s cubic-bezier(0.4, 0.0, 0.2, 1);
+  transition: transform 0.05s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .digital-display {
@@ -417,7 +451,8 @@ onBeforeUnmount(() => {
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.4;
   }
   50% {
@@ -460,7 +495,8 @@ onBeforeUnmount(() => {
     padding: 20px;
   }
 
-  .left-section, .right-section {
+  .left-section,
+  .right-section {
     flex: none;
     width: 100%;
     margin-top: 0;
