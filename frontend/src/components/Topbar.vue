@@ -119,7 +119,6 @@ onMounted(async () => {
     isLoggedIn.value = true;
 
     // Extract user info from claims
-    console.log(data);
     if (data.name) {
       profileName.value = data.name;
     } else if (data.email) {
@@ -138,11 +137,13 @@ const profileInitial = computed(() =>
 
 async function handleLogout() {
   try {
-    await http.post("/auth/logout");
+    const response = await http.post("/auth/logout", {
+    });
+    console.log("Logout response:", response.data);
   } catch (error) {
     console.error("Logout failed:", error);
   } finally {
-    window.location.href = "/login";
+    window.location.href = "/";
   }
 }
 </script>
