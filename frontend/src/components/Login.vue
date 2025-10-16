@@ -628,9 +628,13 @@ async function onLogin() {
       trigSuccessInput.fire();
     }
 
+    // Store user data in sessionStorage
+    if (response.data && response.data.user) {
+      sessionStorage.setItem("me", JSON.stringify(response.data.user));
+    }
+
     setTimeout(() => {
-      console.log("Login successful, redirecting to dashboard...");
-      router.push("/dashboard");
+      window.location.href = "/";
     }, 1000);
   } catch (error) {
     loginButtonText.value = "Sign in";
@@ -754,8 +758,13 @@ async function onNewPassword() {
       trigSuccessInput.fire();
     }
 
+    // Store user data in sessionStorage
+    if (response.data && response.data.user) {
+      sessionStorage.setItem("me", JSON.stringify(response.data.user));
+    }
+
     setTimeout(() => {
-      router.push("/dashboard");
+      window.location.href = "/";
     }, 1000);
   } catch (error) {
     newPasswordButtonText.value = "Set Password";

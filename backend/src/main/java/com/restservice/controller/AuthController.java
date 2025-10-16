@@ -278,26 +278,32 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<SimpleMessage> logout(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
-            HttpServletResponse res) {
-
-        // Invalidate tokens in Cognito
-        if (accessToken != null && !accessToken.isBlank()) {
-            try {
-                cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
-            } catch (CognitoIdentityProviderException e) {
-                // Log error but continue with cookie clearing
-                System.err.println("Global sign out failed: " + e.awsErrorDetails().errorMessage());
+    public ResponseEntity<Void> logout(HttpServletRequest req, HttpServletResponse res,
+            @CookieValue(name = COOKIE_ACCESS, required = false) String accessToken) {
+        try {
+            if (accessToken != null && !accessToken.isBlank()) {
+                try {
+                    cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
+                } catch (Exception e) {
+                    e.printStackTrace(); // keep going
+                }
             }
+            clearCookie(res, COOKIE_ACCESS);
+            clearCookie(res, COOKIE_REFRESH);
+            clearCookie(res, COOKIE_ID);
+            clearCookie(res, COOKIE_USERNAME);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            e.printStackTrace(); // <-- see the real 500 cause
+            try {
+                clearCookie(res, COOKIE_ACCESS);
+                clearCookie(res, COOKIE_REFRESH);
+                clearCookie(res, COOKIE_ID);
+                clearCookie(res, COOKIE_USERNAME);
+            } catch (Exception ignored) {
+            }
+            return ResponseEntity.noContent().build();
         }
-
-        // Clear cookies
-        clearCookie(res, COOKIE_ACCESS);
-        clearCookie(res, COOKIE_REFRESH);
-        clearCookie(res, COOKIE_ID);
-        clearCookie(res, COOKIE_USERNAME);
-
-        return ResponseEntity.ok(new SimpleMessage("Logged out"));
     }
 
     @GetMapping("/me")
