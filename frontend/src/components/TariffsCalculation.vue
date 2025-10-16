@@ -699,6 +699,12 @@
 </template>
 
 <script setup>
+// ===============================
+//  Tariffic — Calculator Module
+//  Refactored & Regioned (Vue 3)
+// ===============================
+
+// #region Imports
 import {
   reactive,
   computed,
@@ -713,10 +719,37 @@ import { http, parseHttpError, httpPublic } from "@/lib/http";
 import { renderGlobeLib } from "@/lib/globeRenderer";
 import { exportTariffExcel } from "@/lib/excelExport";
 import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
+// #endregion
 
+// #region Emits 
 const emit = defineEmits(["save"]);
+// #endregion 
 
-/* ---------- State ---------- */
+// #region Constants & Utils 
+const CURRENCY = "USD";
+
+const toCurrency = (n) =>
+  new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: CURRENCY,
+    maximumFractionDigits: 2,
+  }).format(Number(n || 0));
+
+const parseMoney = (s) =>
+  parseFloat(String(s ?? "").replace(/[^0-9.]/g, "")) || 0;
+
+const getIso = (location) => (location ? location.split(" ")[0] : null);
+
+const buildHsCode = (chapter, heading, subheading) =>
+  (chapter?.substring(0, 2) || "") +
+  (heading?.substring(0, 2) || "") +
+  (subheading?.substring(0, 2) || "");
+
+const filterLocationsByIso = (all, isoSet) =>
+  all.filter((loc) => isoSet.has(getIso(loc)));
+// #endregion 
+
+// #region Core State 
 const form = reactive({
   chapter: "",
   heading: "",
@@ -727,35 +760,41 @@ const form = reactive({
   userPrice: null,
 });
 
-const internalDisplayedProductPrice = ref();
-const displayedProductPriceInput = ref();
-const importPriceInput = ref();
 const search = reactive({ chapter: "", heading: "", subheading: "" });
 const open = reactive({ chapter: false, heading: false, subheading: false });
 
-// Locations data fetched from API
-const locations = ref([]);
+const internalDisplayedProductPrice = ref(); // numeric
+const displayedProductPriceInput = ref(); // masked string
+const importPriceInput = ref(); // masked string
+
+// Country/Location
+const allLocations = ref([]);
+const locations = ref([]); // full list for UI
 const sourceLocations = ref([]);
 const destinationLocations = ref([]);
 
-// HS Code data
+// HS data
 const chapters = ref([]);
 const headings = ref([]);
 const subheadings = ref([]);
 
-// Globe related
+// Tariff selection
+const availableTariffs = ref([]);
+const selectedTariff = ref(null);
+
+// Globe
 const globeSvg = ref(null);
 const worldData = ref(null);
 const isoToIdMapping = ref(isoToIdMappingData);
 let globeCleanup = null;
 
-/* ---------- Save Modal State ---------- */
+// Save modal
 const showSaveModal = ref(false);
 const saveName = ref("");
 
-/* ---------- Comparison State ---------- */
-const comparison = ref([
-  {
+// Comparison
+const comparison = ref(
+  Array.from({ length: 3 }, () => ({
     name: "",
     source: "",
     productPrice: "",
@@ -764,30 +803,11 @@ const comparison = ref([
     from: "",
     to: "",
     rate: "",
-  },
-  {
-    name: "",
-    source: "",
-    productPrice: "",
-    importPrice: "",
-    hsCode: "",
-    from: "",
-    to: "",
-    rate: "",
-  },
-  {
-    name: "",
-    source: "",
-    productPrice: "",
-    importPrice: "",
-    hsCode: "",
-    from: "",
-    to: "",
-    rate: "",
-  },
-]);
+  })),
+);
+// #endregion 
 
-/* ---------- Filtering ---------- */
+// #region Filtering + Keyboard Navigation 
 const filtered = {
   get chapters() {
     const q = search.chapter.trim().toLowerCase();
@@ -809,12 +829,9 @@ const filtered = {
   },
 };
 
-/* ---------- Keyboard navigation for dropdowns ---------- */
-const hi = reactive({ chapter: -1, heading: -1, subheading: -1 }); // highlighted index
-const itemRefs = { chapter: [], heading: [], subheading: [] }; // <li> refs
-const setItemRef = (key, i) => (el) => {
-  itemRefs[key][i] = el;
-};
+const hi = reactive({ chapter: -1, heading: -1, subheading: -1 });
+const itemRefs = { chapter: [], heading: [], subheading: [] };
+const setItemRef = (key, i) => (el) => (itemRefs[key][i] = el);
 
 const listFor = {
   chapter: () => filtered.chapters,
@@ -824,10 +841,7 @@ const listFor = {
 
 const moveHighlight = async (key, delta) => {
   const list = listFor[key]();
-  if (!list.length) {
-    hi[key] = -1;
-    return;
-  }
+  if (!list.length) return (hi[key] = -1);
   const len = list.length;
   const next = ((((hi[key] ?? -1) + delta) % len) + len) % len;
   hi[key] = next;
@@ -885,197 +899,154 @@ const onKey = (key, e, selectFn) => {
   }
 };
 
-// reset highlight when typing
+// reset highlight when typing — consolidated
 watch(
-  () => search.chapter,
+  () => ({ ...search }),
   () => {
     hi.chapter = -1;
-  },
-);
-watch(
-  () => search.heading,
-  () => {
     hi.heading = -1;
-  },
-);
-watch(
-  () => search.subheading,
-  () => {
     hi.subheading = -1;
   },
+  { deep: true },
+);
+// #endregion 
+
+// #region Computed: Pricing & Tariff 
+const displayRate = computed(() =>
+  selectedTariff.value?.rate != null
+    ? Number(selectedTariff.value.rate) * 100
+    : 0,
 );
 
-/* ---------- HS Code Change Handler ---------- */
-const allLocations = ref([]);
-const availableTariffs = ref([]);
-const selectedTariff = ref(null);
+const productPrice = computed(() => {
+  if (displayedProductPriceInput.value != null) {
+    return parseMoney(displayedProductPriceInput.value);
+  }
+  return Number(internalDisplayedProductPrice.value || 0);
+});
+
+const importPrice = computed(() => parseMoney(importPriceInput?.value));
+
+const beforeTariff = computed(() => importPrice.value + productPrice.value);
+
+const tariffAmount = computed(
+  () => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2),
+);
+
+const total = computed(
+  () => +(beforeTariff.value + tariffAmount.value).toFixed(2),
+);
+// #endregion 
+
+// #region HS Code & Tariff Logic 
+const setAvailableLocationsFromTariffs = (tariffs) => {
+  const validSource = new Set();
+  const validDest = new Set();
+  (tariffs ?? []).forEach((t) => {
+    if (t.originCountry?.isocode) validSource.add(t.originCountry.isocode);
+    if (t.destinationCountry?.isocode)
+      validDest.add(t.destinationCountry.isocode);
+  });
+
+  sourceLocations.value =
+    validSource.size > 0
+      ? filterLocationsByIso(allLocations.value, validSource)
+      : allLocations.value;
+
+  destinationLocations.value =
+    validDest.size > 0
+      ? filterLocationsByIso(allLocations.value, validDest)
+      : allLocations.value;
+};
 
 const onHsCodeChange = async (chapter, heading, subheading) => {
-  if (chapter === "" || heading === "" || subheading === "") {
+  if (!chapter || !heading || !subheading) {
     availableTariffs.value = [];
     selectedTariff.value = null;
+    sourceLocations.value = allLocations.value;
+    destinationLocations.value = allLocations.value;
     return;
   }
-  const hscode =
-    chapter.substring(0, 2) +
-    heading.substring(0, 2) +
-    subheading.substring(0, 2);
-  console.log("HS Code:", hscode);
+
+  const hscode = buildHsCode(chapter, heading, subheading);
   try {
     const { data: tariffs } = await http.get(
       `${API_CONFIG.ENDPOINTS.TARIFFS}/public/active/hs/${hscode}`,
     );
-    console.log("Tariffs response:", tariffs);
     availableTariffs.value = tariffs ?? [];
-
-    const validSourceCodes = new Set();
-    const validDestinationCodes = new Set();
-    (tariffs ?? []).forEach((tariff) => {
-      if (tariff.originCountry?.isocode)
-        validSourceCodes.add(tariff.originCountry.isocode);
-      if (tariff.destinationCountry?.isocode)
-        validDestinationCodes.add(tariff.destinationCountry.isocode);
-    });
-
-    sourceLocations.value = validSourceCodes.size
-      ? allLocations.value.filter((location) =>
-          validSourceCodes.has(location.split(" ")[0]),
-        )
-      : allLocations.value;
-
-    destinationLocations.value = validDestinationCodes.size
-      ? allLocations.value.filter((location) =>
-          validDestinationCodes.has(location.split(" ")[0]),
-        )
-      : allLocations.value;
+    setAvailableLocationsFromTariffs(availableTariffs.value);
   } catch (err) {
     console.error("Failed to get tariffs:", parseHttpError(err));
+    availableTariffs.value = [];
     sourceLocations.value = allLocations.value;
     destinationLocations.value = allLocations.value;
-    availableTariffs.value = [];
   }
 };
 
-// Filter destination based on selected source
-const filterDestinationsBySource = (sourceIsocode) => {
-  if (!sourceIsocode || availableTariffs.value.length === 0) return;
-
-  const validDestinations = new Set();
-  availableTariffs.value.forEach((tariff) => {
+const filterDestinationsBySource = (sourceIso) => {
+  if (!sourceIso || availableTariffs.value.length === 0) return;
+  const valid = new Set();
+  availableTariffs.value.forEach((t) => {
     if (
-      tariff.originCountry?.isocode === sourceIsocode &&
-      tariff.destinationCountry?.isocode
+      t.originCountry?.isocode === sourceIso &&
+      t.destinationCountry?.isocode
     ) {
-      validDestinations.add(tariff.destinationCountry.isocode);
+      valid.add(t.destinationCountry.isocode);
     }
   });
-
-  destinationLocations.value = allLocations.value.filter((location) => {
-    const isocode = location.split(" ")[0];
-    return validDestinations.has(isocode);
-  });
+  destinationLocations.value = filterLocationsByIso(allLocations.value, valid);
 };
 
-// Filter source based on selected destination
-const filterSourcesByDestination = (destIsocode) => {
-  if (!destIsocode || availableTariffs.value.length === 0) return;
-
-  const validSources = new Set();
-  availableTariffs.value.forEach((tariff) => {
-    if (
-      tariff.destinationCountry?.isocode === destIsocode &&
-      tariff.originCountry?.isocode
-    ) {
-      validSources.add(tariff.originCountry.isocode);
+const filterSourcesByDestination = (destIso) => {
+  if (!destIso || availableTariffs.value.length === 0) return;
+  const valid = new Set();
+  availableTariffs.value.forEach((t) => {
+    if (t.destinationCountry?.isocode === destIso && t.originCountry?.isocode) {
+      valid.add(t.originCountry.isocode);
     }
   });
-
-  sourceLocations.value = allLocations.value.filter((location) => {
-    const isocode = location.split(" ")[0];
-    return validSources.has(isocode);
-  });
+  sourceLocations.value = filterLocationsByIso(allLocations.value, valid);
 };
 
-// Find and set the tariff rate based on selected countries
-const updateTariffRate = (sourceIsocode, destIsocode) => {
-  if (!sourceIsocode || !destIsocode || availableTariffs.value.length === 0) {
+const updateTariffRate = (sourceIso, destIso) => {
+  if (!sourceIso || !destIso || availableTariffs.value.length === 0) {
     selectedTariff.value = null;
     return;
   }
-
-  const tariff = availableTariffs.value.find(
-    (t) =>
-      t.originCountry?.isocode === sourceIsocode &&
-      t.destinationCountry?.isocode === destIsocode,
-  );
-
-  selectedTariff.value = tariff || null;
-  console.log("Selected tariff:", selectedTariff.value);
+  selectedTariff.value =
+    availableTariffs.value.find(
+      (t) =>
+        t.originCountry?.isocode === sourceIso &&
+        t.destinationCountry?.isocode === destIso,
+    ) || null;
 };
+// #endregion 
 
-// Watch for changes in HS code selections
-watch(
-  [() => form.chapter, () => form.heading, () => form.subheading],
-  ([chapter, heading, subheading]) => {
-    onHsCodeChange(chapter, heading, subheading);
-  },
-);
-
-// Watch for changes in source country
-watch(
-  () => form.from,
-  (newFrom) => {
-    if (newFrom) {
-      const sourceIsocode = newFrom.split(" ")[0];
-      filterDestinationsBySource(sourceIsocode);
-      const destIsocode = form.to ? form.to.split(" ")[0] : null;
-      if (destIsocode) {
-        updateTariffRate(sourceIsocode, destIsocode);
-      }
-    }
-  },
-);
-
-// Watch for changes in destination country
-watch(
-  () => form.to,
-  (newTo) => {
-    if (newTo) {
-      const destIsocode = newTo.split(" ")[0];
-      filterSourcesByDestination(destIsocode);
-      const sourceIsocode = form.from ? form.from.split(" ")[0] : null;
-      if (sourceIsocode) {
-        updateTariffRate(sourceIsocode, destIsocode);
-      }
-    }
-  },
-);
-
-/* ---------- Select helpers ---------- */
+// #region Select Helpers 
 const selectChapter = async (v) => {
   form.chapter = v;
   search.chapter = "";
   open.chapter = false;
 
+  // reset deeper levels
   form.heading = "";
   form.subheading = "";
   search.heading = "";
   search.subheading = "";
 
   const hscat = v.match(/^(\d{2})/);
-  if (hscat) {
-    try {
-      const { data: headingsResp } = await http.get(
-        `${API_CONFIG.ENDPOINTS.HSHEADINGS}/public/${hscat[1]}`,
-      );
-      const headingsList = (headingsResp ?? []).map(
-        (x) => `${x.hsHeadCode} ${x.description}`,
-      );
-      headings.value = headingsList;
-    } catch (err) {
-      console.error("Failed to get headings:", parseHttpError(err));
-      headings.value = [];
-    }
+  if (!hscat) return;
+
+  try {
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.HSHEADINGS}/public/${hscat[1]}`,
+    );
+    headings.value = (data ?? []).map(
+      (x) => `${x.hsHeadCode} ${x.description}`,
+    );
+  } catch (err) {
+    console.error("Failed to get headings:", parseHttpError(err));
+    headings.value = [];
   }
 };
 
@@ -1089,20 +1060,18 @@ const selectHeading = async (v) => {
 
   const chapterCode = form.chapter.match(/^(\d{2})/);
   const headingCode = v.match(/^(\d{2})/);
+  if (!chapterCode || !headingCode) return;
 
-  if (chapterCode && headingCode) {
-    try {
-      const { data: subheadingsResp } = await http.get(
-        `${API_CONFIG.ENDPOINTS.HSCODES}/public/${chapterCode[1]}/${headingCode[1]}`,
-      );
-      const subheadingsList = (subheadingsResp ?? []).map(
-        (x) => `${x.hscode.substring(4)} ${x.description}`,
-      );
-      subheadings.value = subheadingsList;
-    } catch (err) {
-      console.error("Failed to get subheadings:", parseHttpError(err));
-      subheadings.value = [];
-    }
+  try {
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.HSCODES}/public/${chapterCode[1]}/${headingCode[1]}`,
+    );
+    subheadings.value = (data ?? []).map(
+      (x) => `${x.hscode.substring(4)} ${x.description}`,
+    );
+  } catch (err) {
+    console.error("Failed to get subheadings:", parseHttpError(err));
+    subheadings.value = [];
   }
 };
 
@@ -1111,112 +1080,65 @@ const selectSubheading = (v) => {
   search.subheading = "";
   open.subheading = false;
 };
+
 const clearChapter = () => {
   form.chapter = "";
   search.chapter = "";
+  headings.value = [];
+  subheadings.value = [];
 };
 const clearHeading = () => {
   form.heading = "";
   search.heading = "";
+  subheadings.value = [];
 };
 const clearSubheading = () => {
   form.subheading = "";
   search.subheading = "";
 };
+
 const clearCountries = () => {
   form.from = "";
   form.to = "";
   selectedTariff.value = null;
-  // Reset location lists based on available tariffs
+
   if (availableTariffs.value.length > 0) {
-    const validSourceCodes = new Set();
-    const validDestinationCodes = new Set();
-    availableTariffs.value.forEach((tariff) => {
-      if (tariff.originCountry?.isocode)
-        validSourceCodes.add(tariff.originCountry.isocode);
-      if (tariff.destinationCountry?.isocode)
-        validDestinationCodes.add(tariff.destinationCountry.isocode);
-    });
-    sourceLocations.value = allLocations.value.filter((location) => {
-      const isocode = location.split(" ")[0];
-      return validSourceCodes.has(isocode);
-    });
-    destinationLocations.value = allLocations.value.filter((location) => {
-      const isocode = location.split(" ")[0];
-      return validDestinationCodes.has(isocode);
-    });
+    setAvailableLocationsFromTariffs(availableTariffs.value);
+  } else {
+    sourceLocations.value = allLocations.value;
+    destinationLocations.value = allLocations.value;
   }
 };
+// #endregion 
 
-/* ---------- Close only on outside click ---------- */
+// #region Outside Click Close 
 const chapterRef = ref(null);
 const headingRef = ref(null);
 const subheadingRef = ref(null);
+
 const onDocClick = (e) => {
   const t = e.target;
   if (!chapterRef.value?.contains(t)) open.chapter = false;
   if (!headingRef.value?.contains(t)) open.heading = false;
   if (!subheadingRef.value?.contains(t)) open.subheading = false;
 };
-onMounted(() => document.addEventListener("click", onDocClick));
-onBeforeUnmount(() => document.removeEventListener("click", onDocClick));
+// #endregion 
 
-/* ---------- Derived values ---------- */
-const displayRate = computed(() => {
-  if (selectedTariff.value?.rate != null) {
-    return Number(selectedTariff.value.rate) * 100;
-  }
-  return 0;
-});
-
-const productPrice = computed(() => {
-  if (displayedProductPriceInput.value) {
-    return (
-      parseFloat(displayedProductPriceInput.value.replace(/[^0-9.]/g, "")) || 0
-    );
-  }
-  return Number(internalDisplayedProductPrice.value || 0);
-});
-
-const importPrice = computed(() => {
-  return parseFloat(importPriceInput?.value?.replace(/[^0-9.]/g, "")) || 0;
-});
-
-const beforeTariff = computed(() => {
-  // Sum of product price and import price
-  return importPrice.value + productPrice.value;
-});
-const tariffAmount = computed(
-  () => +(beforeTariff.value * (displayRate.value / 100.0)).toFixed(2),
-);
-const total = computed(
-  () => +(beforeTariff.value + tariffAmount.value).toFixed(2),
-);
-
-/* ---------- Utils ---------- */
-const currency = (n) =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(Number(n || 0));
-
-/* ---------- Price Formatting ---------- */
+// #region Price Formatting 
 const formatDisplayedProductPrice = () => {
-  const numericValue =
-    parseFloat(displayedProductPriceInput.value.replace(/[^0-9.]/g, "")) || 0;
-  internalDisplayedProductPrice.value = numericValue;
-  displayedProductPriceInput.value = currency(numericValue);
+  const numeric = parseMoney(displayedProductPriceInput.value);
+  internalDisplayedProductPrice.value = numeric;
+  displayedProductPriceInput.value = toCurrency(numeric);
 };
 
 const formatImportPrice = () => {
-  const numericValue =
-    parseFloat(importPriceInput.value.replace(/[^0-9.]/g, "")) || 0;
-  form.userPrice = numericValue;
-  importPriceInput.value = currency(numericValue);
+  const numeric = parseMoney(importPriceInput.value);
+  form.userPrice = numeric;
+  importPriceInput.value = toCurrency(numeric);
 };
+// #endregion 
 
-/* ---------- Emit save ---------- */
+// #region Emit & Actions 
 const emitSave = () => {
   emit("save", {
     hs: {
@@ -1234,85 +1156,6 @@ const emitSave = () => {
   });
 };
 
-/*  fetch country data*/
-onMounted(async () => {
-  try {
-    const { data: countries } = await http.get(
-      `${API_CONFIG.ENDPOINTS.COUNTRY}/public`,
-    );
-    const locationList = (countries ?? []).map(
-      (country) => `${country.isocode} ${country.name}`,
-    );
-    allLocations.value = locationList;
-    locations.value = locationList;
-    sourceLocations.value = locationList;
-    destinationLocations.value = locationList;
-  } catch (err) {
-    console.error("Failed to get countries:", parseHttpError(err));
-  }
-});
-
-// Fetch hs chapter
-onMounted(async () => {
-  try {
-    const { data: chaptersResp } = await http.get(
-      `${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`,
-    );
-    const chaptersList = (chaptersResp ?? []).map(
-      (x) => `${x.catCode} ${x.description}`,
-    );
-    chapters.value = chaptersList;
-  } catch (err) {
-    console.error("Failed to get HS chapters:", parseHttpError(err));
-  }
-});
-
-// Fetch world data for globe
-onMounted(async () => {
-  try {
-    const { data } = await httpPublic.get(
-      "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json",
-    );
-    worldData.value = data;
-    renderGlobe();
-  } catch (err) {
-    console.error("Failed to get world data:", parseHttpError(err));
-  }
-});
-
-// Globe rendering function
-const renderGlobe = () => {
-  // Use SAME variable names you already have:
-  // globeSvg, worldData, isoToIdMapping, form
-  if (!globeSvg.value || !worldData.value) return;
-
-  // Destroy previous instance (if any) to avoid stacking listeners
-  if (globeCleanup) {
-    globeCleanup.destroy();
-    globeCleanup = null;
-  }
-
-  globeCleanup = renderGlobeLib({
-    globeSvg, // ref to <svg>
-    worldData, // ref to TopoJSON
-    isoToIdMapping, // ref to { ISO2 -> topo id }
-    form, // ref to { from, to, ... }
-    width: 400,
-    height: 400,
-    sensitivity: 5,
-  });
-};
-
-onBeforeUnmount(() => {
-  if (globeCleanup) globeCleanup.destroy();
-});
-
-// Watch for country selection changes to update globe
-watch([() => form.from, () => form.to], () => {
-  renderGlobe();
-});
-
-/* ---------- Download Excel Function ---------- */
 const downloadExcel = () => {
   const data = [
     ["TARIFF CALCULATION REPORT"],
@@ -1336,11 +1179,10 @@ const downloadExcel = () => {
   exportTariffExcel(data);
 };
 
-/* ---------- Save Tariff Function ---------- */
 const saveTariff = () => {
   if (!saveName.value.trim()) return;
 
-  // TODO: Implement database save functionality
+  // TODO: Replace with real persistence
   console.log("Saving tariff with name:", saveName.value);
   console.log("Tariff data:", {
     name: saveName.value,
@@ -1356,48 +1198,34 @@ const saveTariff = () => {
     total: total.value,
   });
 
-  // Close modal and reset
   showSaveModal.value = false;
   saveName.value = "";
-
-  // Show success message (you can add a toast notification here)
   alert("Tariff saved successfully!");
 };
+// #endregion 
 
-/* ---------- Comparison Functions ---------- */
+// #region Comparison Helpers 
 const formatComparisonPrice = (index, field) => {
-  const value = comparison.value[index][field];
-  const numericValue = parseFloat(String(value).replace(/[^0-9.]/g, "")) || 0;
-  comparison.value[index][field] = currency(numericValue);
+  const numeric = parseMoney(comparison.value[index][field]);
+  comparison.value[index][field] = toCurrency(numeric);
 };
 
 const comparisonSubtotal = (index) => {
   const item = comparison.value[index];
-  const product =
-    parseFloat(String(item.productPrice).replace(/[^0-9.]/g, "")) || 0;
-  const importVal =
-    parseFloat(String(item.importPrice).replace(/[^0-9.]/g, "")) || 0;
-  return product + importVal;
+  return parseMoney(item.productPrice) + parseMoney(item.importPrice);
 };
 
 const comparisonTariff = (index) => {
-  const item = comparison.value[index];
-  const subtotal = comparisonSubtotal(index);
-  const rate = parseFloat(item.rate) || 0;
-  return (subtotal * rate) / 100;
+  const rate = parseFloat(comparison.value[index].rate) || 0;
+  return (comparisonSubtotal(index) * rate) / 100;
 };
 
-const comparisonTotal = (index) => {
-  const subtotal = comparisonSubtotal(index);
-  const tariff = comparisonTariff(index);
-  return subtotal + tariff;
-};
+const comparisonTotal = (index) =>
+  comparisonSubtotal(index) + comparisonTariff(index);
 
 const loadComparison = (index) => {
   const source = comparison.value[index].source;
-
   if (source === "manual") {
-    // Clear fields for manual entry
     comparison.value[index] = {
       source: "manual",
       productPrice: "",
@@ -1408,7 +1236,7 @@ const loadComparison = (index) => {
       rate: "",
     };
   } else if (source) {
-    // TODO: Load from saved tariffs database
+    // TODO: load from saved tariffs
     console.log("Loading saved tariff:", source);
   }
 };
@@ -1425,4 +1253,103 @@ const clearComparison = (index) => {
     rate: "",
   };
 };
+// #endregion 
+
+// #region Globe Rendering 
+const renderGlobe = () => {
+  if (!globeSvg.value || !worldData.value) return;
+
+  // Destroy previous instance (if any) to avoid stacking listeners
+  if (globeCleanup) {
+    globeCleanup.destroy();
+    globeCleanup = null;
+  }
+
+  globeCleanup = renderGlobeLib({
+    globeSvg, // ref to <svg>
+    worldData, // ref to TopoJSON
+    isoToIdMapping, // ref to { ISO2 -> topo id }
+    form, // ref to { from, to, ... }
+    width: 400,
+    height: 400,
+    sensitivity: 5,
+  });
+};
+// #endregion 
+
+// #region Watchers 
+watch(
+  [() => form.chapter, () => form.heading, () => form.subheading],
+  ([chapter, heading, subheading]) =>
+    onHsCodeChange(chapter, heading, subheading),
+);
+
+watch(
+  () => form.from,
+  (newFrom) => {
+    if (!newFrom) return;
+    const sourceIso = getIso(newFrom);
+    filterDestinationsBySource(sourceIso);
+    const destIso = getIso(form.to);
+    if (destIso) updateTariffRate(sourceIso, destIso);
+  },
+);
+
+watch(
+  () => form.to,
+  (newTo) => {
+    if (!newTo) return;
+    const destIso = getIso(newTo);
+    filterSourcesByDestination(destIso);
+    const sourceIso = getIso(form.from);
+    if (sourceIso) updateTariffRate(sourceIso, destIso);
+  },
+);
+
+watch([() => form.from, () => form.to], () => renderGlobe());
+// #endregion 
+
+// #region Lifecycle 
+const onDocClickBound = (e) => onDocClick(e);
+
+onMounted(async () => {
+  document.addEventListener("click", onDocClickBound);
+
+  // Fetch countries, HS chapters, and world data
+  try {
+    const [{ data: countries }, { data: chaptersResp }] = await Promise.all([
+      http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`),
+      http.get(`${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`),
+    ]);
+
+    const locationList = (countries ?? []).map((c) => `${c.isocode} ${c.name}`);
+
+    allLocations.value = locationList;
+    locations.value = locationList;
+    sourceLocations.value = locationList;
+    destinationLocations.value = locationList;
+
+    chapters.value = (chaptersResp ?? []).map(
+      (x) => `${x.catCode} ${x.description}`,
+    );
+  } catch (err) {
+    console.error("Init fetch failed:", parseHttpError(err));
+  }
+
+  try {
+    const { data } = await httpPublic.get(
+      "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json",
+    );
+    worldData.value = data;
+    renderGlobe();
+  } catch (err) {
+    console.error("Failed to get world data:", parseHttpError(err));
+  }
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener("click", onDocClickBound);
+  if (globeCleanup) globeCleanup.destroy();
+});
+// #endregion 
 </script>
