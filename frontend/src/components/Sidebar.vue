@@ -7,10 +7,13 @@
   />
 
   <aside
-    class="fixed z-50 lg:static top-0 left-0 h-screen bg-white border-r border-slate-200 transition-[width,transform] duration-300 ease-out flex flex-col transform lg:transform-none"
+    class="sticky top-0 z-50
+           bg-white border-r border-slate-200
+           transition-[width,transform] duration-300 ease-out
+           flex flex-col transform
+           h-screen overflow-hidden"
     :class="[
       isExpanded ? 'w-64' : 'w-20',
-      // slide behavior on mobile; force visible on lg
       isMobileOpen ? 'translate-x-0' : '-translate-x-full',
       'lg:translate-x-0',
     ]"
@@ -18,18 +21,12 @@
     @mouseleave="setIsHovered(false)"
   >
     <!-- Header -->
-    <div
-      class="flex items-center justify-between gap-2 p-4 border-b border-slate-100"
-    >
+    <div class="flex items-center justify-between gap-2 p-4 border-b border-slate-100">
       <div class="flex items-center gap-2 font-semibold">
         <div class="h-8 w-8 rounded-xl bg-brand-600"></div>
         <span
           class="truncate transition-opacity"
-          :class="
-            isExpanded
-              ? 'opacity-100'
-              : 'opacity-0 pointer-events-none select-none'
-          "
+          :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
         >
           Tarriffic
         </span>
@@ -76,11 +73,7 @@
 
             <span
               class="truncate transition-opacity"
-              :class="
-                isExpanded
-                  ? 'opacity-100'
-                  : 'opacity-0 pointer-events-none select-none'
-              "
+              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
             >
               {{ item.title }}
             </span>
@@ -101,7 +94,6 @@
               v-if="openSubmenu === item.title"
               class="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r bg-brand-600"
             />
-
             <span
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="openSubmenu === item.title ? 'bg-brand-200' : ''"
@@ -111,11 +103,7 @@
 
             <span
               class="flex-1 text-left truncate transition-opacity"
-              :class="
-                isExpanded
-                  ? 'opacity-100'
-                  : 'opacity-0 pointer-events-none select-none'
-              "
+              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
             >
               {{ item.title }}
             </span>
@@ -171,11 +159,7 @@
     <div class="p-3 border-t border-slate-100">
       <div
         class="text-xs text-slate-400 truncate transition-opacity"
-        :class="
-          isExpanded
-            ? 'opacity-100'
-            : 'opacity-0 pointer-events-none select-none'
-        "
+        :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
       >
         v1.0.0
       </div>
@@ -197,11 +181,11 @@ function toMenu(node) {
 
   // Skip items that shouldn't be in the menu
   if (
-    meta.inmenu === false || // your flag
-    s.hidden === true || // optional: meta.sidebar.hidden
-    node.redirect || // redirects
-    node.path.includes(":") || // parametric
-    node.path.includes("*") // catch-all
+    meta.inmenu === false ||
+    s.hidden === true ||
+    node.redirect ||
+    node.path.includes(":") ||
+    node.path.includes("*")
   ) {
     return null;
   }
@@ -223,12 +207,8 @@ function toMenu(node) {
 function buildMenuFromRoutes() {
   const all = router.getRoutes();
 
-  // Top-level only: "/" or one segment like "/admin", "/TariffsCalculation"
+  // Include all roots; attach first-level children
   const rootRoutes = all;
-  //   .filter(r =>
-  //     r.path === '/' || r.path.split('/').filter(Boolean).length === 1
-  //   )
-
   const items = rootRoutes
     .map((r) => {
       const children = all
@@ -236,7 +216,7 @@ function buildMenuFromRoutes() {
           (k) =>
             k.path.startsWith(r.path + "/") &&
             k.path !== r.path &&
-            k.path.replace(r.path, "").split("/").filter(Boolean).length === 1,
+            k.path.replace(r.path, "").split("/").filter(Boolean).length === 1
         )
         .map((k) => ({ path: k.path, name: k.name, meta: k.meta }));
 
@@ -271,8 +251,8 @@ function useSidebarProvider() {
     // auto-open submenu containing current route
     const parent = menuItems.value.find((p) =>
       (p.children || []).some(
-        (c) => c.to?.name === route.name || c.to?.path === route.path,
-      ),
+        (c) => c.to?.name === route.name || c.to?.path === route.path
+      )
     );
     if (parent) openSubmenu.value = parent.title;
   });
@@ -301,9 +281,7 @@ function useSidebarProvider() {
     openSubmenu.value = openSubmenu.value === title ? null : title;
   };
 
-  const isExpanded = computed(() =>
-    isMobile.value ? false : isExpandedRaw.value,
-  );
+  const isExpanded = computed(() => (isMobile.value ? false : isExpandedRaw.value));
   const menuItems = computed(() => buildMenuFromRoutes());
 
   const context = {
@@ -351,8 +329,7 @@ const {
 
 const route = useRoute();
 
-const hasChildren = (item) =>
-  Array.isArray(item?.children) && item.children.length > 0;
+const hasChildren = (item) => Array.isArray(item?.children) && item.children.length > 0;
 const getName = (item) => item?.to?.name ?? item?.to?.path ?? item.title;
 const linkActive = (item) => {
   const name = getName(item);
@@ -361,7 +338,7 @@ const linkActive = (item) => {
 
 onMounted(() => {
   const open = menuItems.value.find(
-    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name),
+    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name)
   );
   if (open) toggleSubmenu(open.title);
 });

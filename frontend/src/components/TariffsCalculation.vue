@@ -340,24 +340,24 @@
           <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <div class="flex items-center justify-between">
               <span class="text-sm text-slate-600">Product Price</span>
-              <span class="font-semibold">{{ currency(productPrice) }}</span>
+              <span class="font-semibold">{{ toCurrency(productPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
               <span class="text-sm text-slate-600">Import Price</span>
-              <span class="font-semibold">{{ currency(importPrice) }}</span>
+              <span class="font-semibold">{{ toCurrency(importPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
               <span class="text-sm text-slate-600"
                 >Tariff @ {{ displayRate }}%</span
               >
-              <span class="font-semibold">{{ currency(tariffAmount) }}</span>
+              <span class="font-semibold">{{ toCurrency(tariffAmount) }}</span>
             </div>
             <div
               class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between"
             >
               <span class="text-sm font-semibold text-slate-800">Total</span>
               <span class="text-lg font-bold text-slate-900">{{
-                currency(total)
+                toCurrency(total)
               }}</span>
             </div>
             <button
@@ -573,7 +573,7 @@
             </div>
             <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
               <p class="text-base font-semibold text-slate-900">
-                {{ currency(comparisonSubtotal(i - 1)) }}
+                {{ toCurrency(comparisonSubtotal(i - 1)) }}
               </p>
             </div>
           </div>
@@ -585,7 +585,7 @@
             </div>
             <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
               <p class="text-base font-semibold text-slate-900">
-                {{ currency(comparisonTariff(i - 1)) }}
+                {{ toCurrency(comparisonTariff(i - 1)) }}
               </p>
             </div>
           </div>
@@ -599,7 +599,7 @@
             </div>
             <div v-for="i in 3" :key="i" class="col-span-1 px-4 text-center">
               <p class="text-2xl font-bold text-slate-900">
-                {{ currency(comparisonTotal(i - 1)) }}
+                {{ toCurrency(comparisonTotal(i - 1)) }}
               </p>
             </div>
           </div>
