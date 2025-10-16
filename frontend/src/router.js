@@ -111,9 +111,13 @@ const router = createRouter({
 
 // GET /auth/me — returns JWT claims when authenticated
 async function fetchMe() {
-  const { data } = await http.get("/auth/me"); // cookies sent automatically
-  sessionStorage.setItem("me", JSON.stringify(data));
-  return data; // claims object
+  try {
+    const { data } = await http.get("/auth/me"); // cookies sent automatically
+    sessionStorage.setItem("me", JSON.stringify(data));
+    return data; // claims object
+  } catch (error) {
+    return null;
+  }
 }
 
 // Try /auth/me; if 401, try /auth/refresh once, then re-check /auth/me.
@@ -145,6 +149,8 @@ function hasRequiredRole(claims, to) {
 
 /** ----------------- Global guard ----------------- **/
 router.beforeEach(async (to) => {
+  fetchMe();
+
   // ✅ Allow all public routes to pass through without authentication
   if (to.meta?.public === true) {
     return true;

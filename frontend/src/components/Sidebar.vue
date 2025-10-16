@@ -175,57 +175,54 @@ import router from "@/router";
 /* ========= Composable lives in THIS file ========= */
 const SidebarSymbol = Symbol("SidebarContext");
 
+// keep this simple version of toMenu (no child-walking)
 function toMenu(node) {
   const meta = node.meta || {};
   const s = meta.sidebar || {};
 
-  // Skip items that shouldn't be in the menu
-  if (
-    meta.inmenu === false ||
-    s.hidden === true ||
-    node.redirect ||
-    node.path.includes(":") ||
-    node.path.includes("*")
-  ) {
+  // skip rules
+  if (meta.inmenu === false || s.hidden === true || node.redirect ||
+      node.path.includes(":") || node.path.includes("*")) {
     return null;
   }
 
   const title = s.title || node.name || node.path;
   const to = node.name ? { name: String(node.name) } : { path: node.path };
 
-  const children = (node.children || []).map(toMenu).filter(Boolean);
-
   return {
     title: String(title),
     icon: s.icon,
     order: s.order ?? 100,
     to,
-    children,
+    // no children on purpose
   };
 }
 
 function buildMenuFromRoutes() {
   const all = router.getRoutes();
 
-  // Include all roots; attach first-level children
-  const rootRoutes = all;
-  const items = rootRoutes
-    .map((r) => {
-      const children = all
-        .filter(
-          (k) =>
-            k.path.startsWith(r.path + "/") &&
-            k.path !== r.path &&
-            k.path.replace(r.path, "").split("/").filter(Boolean).length === 1
-        )
-        .map((k) => ({ path: k.path, name: k.name, meta: k.meta }));
+  // user groups
+  const me = JSON.parse(sessionStorage.getItem("me") || "null");
+  const groups = Array.isArray(me?.["cognito:groups"]) ? me["cognito:groups"] : [];
 
-      return toMenu({ path: r.path, name: r.name, meta: r.meta, children });
-    })
-    .filter(Boolean);
+  // access check: requiredRole can be string or array; undefined => public
+  const hasAccess = (meta) => {
+    const required = meta?.requiredRole;
+    if (!required || (Array.isArray(required) && required.length === 0)) return true;
+    const needed = Array.isArray(required) ? required : [required];
+    return needed.some(r => groups.includes(r));
+  };
+
+  // filter by access + skip rules inside toMenu
+  const items = all
+    .filter(r => hasAccess(r.meta))
+    .map(r => toMenu(r))
+    .filter(Boolean)
+    .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
 
   return items;
 }
+
 
 function useSidebarProvider() {
   const isExpandedRaw = ref(true);

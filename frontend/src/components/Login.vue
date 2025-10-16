@@ -629,8 +629,7 @@ async function onLogin() {
     }
 
     setTimeout(() => {
-      console.log("Login successful, redirecting to dashboard...");
-      router.push("/dashboard");
+      window.location.href = "/";
     }, 1000);
   } catch (error) {
     loginButtonText.value = "Sign in";
