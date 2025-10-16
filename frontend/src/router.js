@@ -22,6 +22,11 @@ const routes = [
     meta: { public: true },
   },
   {
+    path: "/TariffsComparison",
+    name: "Tariffs Comparison",
+    component: () => import("@/components/TariffsComparison.vue"),
+  },
+  {
     path: "/Tariffs",
     name: "Tariffs",
     component: () => import("@/components/Tariffs.vue"),
