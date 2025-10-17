@@ -113,7 +113,7 @@ const router = createRouter({
 async function fetchMe() {
   try {
     const { data } = await http.get("/auth/me"); // cookies sent automatically
-    sessionStborage.setItem("me", JSON.stringify(data));
+    sessionStorage.setItem("me", JSON.stringify(data));
     return data; // claims object
   } catch (error) {
     return null;

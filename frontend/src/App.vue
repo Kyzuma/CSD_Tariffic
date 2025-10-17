@@ -51,4 +51,3 @@ const closeMobileMenu = () => {
 
 const onOpenProfile = () => {};
 </script>
-// test
