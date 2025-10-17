@@ -3,7 +3,6 @@ import js from "@eslint/js";
 import pluginVue from "eslint-plugin-vue";
 import prettier from "eslint-config-prettier";
 
-/** @type {import('eslint').Linter.FlatConfig[]} */
 export default [
   // Ignore build artifacts
   { ignores: ["dist/**", "node_modules/**", ".vite/**", "coverage/**"] },
