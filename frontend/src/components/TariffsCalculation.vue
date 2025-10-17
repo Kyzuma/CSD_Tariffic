@@ -377,8 +377,6 @@
         </div>
       </aside>
     </div>
-
-
   </section>
 </template>
 
@@ -872,7 +870,6 @@ const saveTariff = () => {
   alert("Tariff saved successfully!");
 };
 // #endregion
-
 
 // #region Globe Rendering
 const renderGlobe = () => {

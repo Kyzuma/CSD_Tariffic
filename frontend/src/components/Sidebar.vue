@@ -7,13 +7,9 @@
   />
 
   <aside
-    class="sticky top-0 z-50
-           bg-white border-r border-slate-200
-           transition-[width,transform] duration-300 ease-out
-           flex flex-col transform
-           h-screen overflow-hidden"
+    class="sticky top-0 z-50 bg-white border-r border-slate-200 transition-[width,transform] duration-300 ease-out flex flex-col transform h-screen overflow-hidden"
     :class="[
-      isExpanded ? 'w-64' : 'w-20',
+      isExpanded ? 'w-64' : 'w-0', // Changed from w-20 to w-0
       isMobileOpen ? 'translate-x-0' : '-translate-x-full',
       'lg:translate-x-0',
     ]"
@@ -21,12 +17,18 @@
     @mouseleave="setIsHovered(false)"
   >
     <!-- Header -->
-    <div class="flex items-center justify-between gap-2 p-4 border-b border-slate-100">
+    <div
+      class="flex items-center justify-between gap-2 p-4 border-b border-slate-100"
+    >
       <div class="flex items-center gap-2 font-semibold">
         <div class="h-8 w-8 rounded-xl bg-brand-600"></div>
         <span
           class="truncate transition-opacity"
-          :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
+          :class="
+            isExpanded
+              ? 'opacity-100'
+              : 'opacity-0 pointer-events-none select-none'
+          "
         >
           Tarriffic
         </span>
@@ -73,7 +75,11 @@
 
             <span
               class="truncate transition-opacity"
-              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
+              :class="
+                isExpanded
+                  ? 'opacity-100'
+                  : 'opacity-0 pointer-events-none select-none'
+              "
             >
               {{ item.title }}
             </span>
@@ -103,7 +109,11 @@
 
             <span
               class="flex-1 text-left truncate transition-opacity"
-              :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
+              :class="
+                isExpanded
+                  ? 'opacity-100'
+                  : 'opacity-0 pointer-events-none select-none'
+              "
             >
               {{ item.title }}
             </span>
@@ -156,14 +166,14 @@
     </nav>
 
     <!-- Footer -->
-    <div class="p-3 border-t border-slate-100">
+    <!-- isaac removed this footer -->
+    <!-- <div class="p-3 border-t border-slate-100">
       <div
         class="text-xs text-slate-400 truncate transition-opacity"
         :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
       >
-        v1.0.0
       </div>
-    </div>
+    </div> -->
   </aside>
 </template>
 
@@ -216,7 +226,7 @@ function buildMenuFromRoutes() {
           (k) =>
             k.path.startsWith(r.path + "/") &&
             k.path !== r.path &&
-            k.path.replace(r.path, "").split("/").filter(Boolean).length === 1
+            k.path.replace(r.path, "").split("/").filter(Boolean).length === 1,
         )
         .map((k) => ({ path: k.path, name: k.name, meta: k.meta }));
 
@@ -251,8 +261,8 @@ function useSidebarProvider() {
     // auto-open submenu containing current route
     const parent = menuItems.value.find((p) =>
       (p.children || []).some(
-        (c) => c.to?.name === route.name || c.to?.path === route.path
-      )
+        (c) => c.to?.name === route.name || c.to?.path === route.path,
+      ),
     );
     if (parent) openSubmenu.value = parent.title;
   });
@@ -281,7 +291,9 @@ function useSidebarProvider() {
     openSubmenu.value = openSubmenu.value === title ? null : title;
   };
 
-  const isExpanded = computed(() => (isMobile.value ? false : isExpandedRaw.value));
+  const isExpanded = computed(() =>
+    isMobile.value ? false : isExpandedRaw.value,
+  );
   const menuItems = computed(() => buildMenuFromRoutes());
 
   const context = {
@@ -329,7 +341,8 @@ const {
 
 const route = useRoute();
 
-const hasChildren = (item) => Array.isArray(item?.children) && item.children.length > 0;
+const hasChildren = (item) =>
+  Array.isArray(item?.children) && item.children.length > 0;
 const getName = (item) => item?.to?.name ?? item?.to?.path ?? item.title;
 const linkActive = (item) => {
   const name = getName(item);
@@ -338,7 +351,7 @@ const linkActive = (item) => {
 
 onMounted(() => {
   const open = menuItems.value.find(
-    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name)
+    (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name),
   );
   if (open) toggleSubmenu(open.title);
 });

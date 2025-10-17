@@ -1,7 +1,11 @@
 <template>
   <!-- If auth layout: render the page alone -->
   <div v-if="isAuthLayout" class="min-h-screen">
-    <RouterView />
+    <RouterView v-slot="{ Component }">
+      <transition name="slide-vertical" mode="out-in">
+        <component :is="Component" :key="route.path" />
+      </transition>
+    </RouterView>
   </div>
 
   <!-- Else: render your full shell -->
@@ -14,10 +18,13 @@
         @toggle-sidebar="onToggleSidebar"
         @open-profile="onOpenProfile"
       />
-      <main class="p-4">
-        <RouterView />
+      <main>
+        <RouterView v-slot="{ Component }">
+          <transition name="slide-vertical" mode="out-in">
+            <component :is="Component" :key="route.path" />
+          </transition>
+        </RouterView>
         <ChatbotPopup />
-        <!-- ✅ always visible inside shell -->
       </main>
     </div>
     <div id="snackbar"></div>
@@ -43,3 +50,34 @@ const onToggleSidebar = () => {
 };
 const onOpenProfile = () => {};
 </script>
+
+<style>
+/* Leaving animation - page drops down */
+.slide-vertical-leave-active {
+  transition:
+    transform 0.5s ease-in,
+    opacity 0.3s ease-in;
+}
+
+.slide-vertical-leave-to {
+  transform: translateY(100vh);
+  opacity: 0;
+}
+
+/* Entering animation - page rises up */
+.slide-vertical-enter-active {
+  transition:
+    transform 0.5s ease-out 0.1s,
+    opacity 0.3s ease-out 0.1s;
+}
+
+.slide-vertical-enter-from {
+  transform: translateY(100vh);
+  opacity: 0;
+}
+
+.slide-vertical-enter-to {
+  transform: translateY(0);
+  opacity: 1;
+}
+</style>
