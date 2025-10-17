@@ -41,11 +41,12 @@ public class TariffController {
     }
 
     // DTOs as inner records
-    public record TariffDTO(Double rate, String description, LocalDateTime startDate, LocalDateTime endDate,
+    public record TariffDTO(Integer id, Double rate, String description, LocalDateTime startDate, LocalDateTime endDate,
             HSCodeDTO hsCode, Country originCountry, Country destinationCountry) {
         public static TariffDTO from(Tariff t) {
-            return new TariffDTO(t.getRate() != null ? t.getRate().doubleValue() : null, t.getDescription(),
-                    t.getStartDate(), t.getEndDate(), t.getHsCode() != null ? HSCodeDTO.toDTO(t.getHsCode()) : null,
+            return new TariffDTO(t.getTariffId(), t.getRate() != null ? t.getRate().doubleValue() : null,
+                    t.getDescription(), t.getStartDate(), t.getEndDate(),
+                    t.getHsCode() != null ? HSCodeDTO.toDTO(t.getHsCode()) : null,
                     t.getOriginCountry() != null ? t.getOriginCountry() : null,
                     t.getDestinationCountry() != null ? t.getDestinationCountry() : null);
         }

@@ -20,7 +20,7 @@
 
   <properties>
     <java.version>21</java.version>
-    <lombok.version>1.18.32</lombok.version>
+    <lombok.version>1.18.34</lombok.version>
     <aws.sdk.version>2.20.26</aws.sdk.version>
     <sonar.organization>kyzuma</sonar.organization>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
