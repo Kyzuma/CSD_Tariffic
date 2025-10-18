@@ -1,5 +1,5 @@
 <template>
-  <div class="clock-wrapper">
+  <div class="wrapper">
     <div class="left-section">
       <div class="clock-body">
         <div class="analog-clock-container">
@@ -488,9 +488,9 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
 }
 
-.clock-wrapper {
-  min-height: 100vh;
-  max-height: 100vh;
+.wrapper {
+  /* min-height: 100vh;
+  max-height: 100vh; */
   display: flex;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #ebe7d1;
@@ -838,7 +838,7 @@ onBeforeUnmount(() => {
 /* Calendar Section */
 .calendar-section {
   border-radius: 16px;
-  padding: 32px;
+  padding: 24px;
   background: rgba(255, 255, 255, 0.6);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   backdrop-filter: blur(10px);
@@ -885,10 +885,11 @@ onBeforeUnmount(() => {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: auto repeat(5, 1fr);
-  gap: 8px;
+  grid-template-rows: auto repeat(5, minmax(0, 1fr));
+  gap: 6px;
   flex: 1;
-  overflow: hidden;
+  overflow: visible;
+  padding: 0 4px;
 }
 
 .week-day {
@@ -907,12 +908,16 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 500;
   color: #3d3530;
   cursor: pointer;
   transition: all 0.2s ease;
   background: rgba(255, 255, 255, 0.3);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .calendar-day:hover {
@@ -968,7 +973,7 @@ onBeforeUnmount(() => {
 
 /* Responsive */
 @media (max-width: 1200px) {
-  .clock-wrapper {
+  .wrapper {
     flex-direction: column;
     max-height: none;
     overflow: auto;
@@ -987,7 +992,7 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 768px) {
-  .clock-wrapper {
+  .wrapper {
     padding: 16px;
     gap: 16px;
   }
