@@ -2,7 +2,9 @@
   <div class="min-h-screen grid place-items-center bg-slate-50 p-4">
     <div class="w-full max-w-md">
       <!-- Teddy header -->
-      <div class="w-full h-64 bg-gradient-to-br from-blue-50 to-purple-100 rounded-t-2xl flex items-center justify-center">
+      <div
+        class="w-full h-64 bg-gradient-to-br from-blue-50 to-purple-100 rounded-t-2xl flex items-center justify-center"
+      >
         <div class="w-full h-full">
           <canvas ref="riveCanvas" class="w-full h-full block"></canvas>
         </div>
@@ -15,14 +17,20 @@
           <div
             v-if="currentForm === 'login'"
             class="transition-all duration-500"
-            :class="currentForm === 'login' ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8 absolute inset-0 pointer-events-none'"
+            :class="
+              currentForm === 'login'
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 translate-x-8 absolute inset-0 pointer-events-none'
+            "
           >
             <h1 class="text-3xl font-bold mb-2 text-slate-800">Welcome back</h1>
             <p class="text-slate-600 mb-8">Sign in to your account</p>
 
             <form class="space-y-5" @submit.prevent="onLogin">
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Email</label
+                >
                 <input
                   ref="loginEmailRef"
                   v-model="loginEmail"
@@ -37,7 +45,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Password</label
+                >
                 <div class="relative">
                   <input
                     v-model="loginPassword"
@@ -55,18 +65,41 @@
                     @click="showLoginPwd = !showLoginPwd"
                   >
                     <!-- eye -->
-                    <svg v-if="!showLoginPwd" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z" />
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      v-if="!showLoginPwd"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
                     <!-- eye-off -->
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358" />
+                    <svg
+                      v-else
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -91,7 +124,10 @@
                 </button>
               </div>
 
-              <div v-if="loginError" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              <div
+                v-if="loginError"
+                class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+              >
                 {{ loginError }}
               </div>
 
@@ -105,8 +141,12 @@
             </form>
 
             <div class="mt-8 text-center">
-              <button class="text-sm text-blue-600 hover:text-blue-700 hover:underline" @click="switchToSignup">
-                Don't have an account? <span class="font-semibold">Sign up</span>
+              <button
+                class="text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                @click="switchToSignup"
+              >
+                Don't have an account?
+                <span class="font-semibold">Sign up</span>
               </button>
             </div>
           </div>
@@ -115,15 +155,23 @@
           <div
             v-if="currentForm === 'signup'"
             class="transition-all duration-500"
-            :class="currentForm === 'signup' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'"
+            :class="
+              currentForm === 'signup'
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
+            "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Create account</h1>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Create account
+            </h1>
             <p class="text-slate-600 mb-8">Join us today</p>
 
             <form class="space-y-5" @submit.prevent="onSignup">
               <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-2">First Name</label>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >First Name</label
+                  >
                   <input
                     ref="signupNameRef"
                     v-model="signupFirstName"
@@ -137,7 +185,9 @@
                   />
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-2">Last Name</label>
+                  <label class="block text-sm font-medium text-slate-700 mb-2"
+                    >Last Name</label
+                  >
                   <input
                     v-model="signupLastName"
                     type="text"
@@ -149,7 +199,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Email</label
+                >
                 <input
                   ref="signupEmailRef"
                   v-model="signupEmail"
@@ -164,7 +216,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Phone Number</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Phone Number</label
+                >
                 <input
                   ref="signupPhoneRef"
                   v-model="signupPhone"
@@ -179,7 +233,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Password</label
+                >
                 <div class="relative">
                   <input
                     v-model="signupPassword"
@@ -196,23 +252,49 @@
                     aria-label="Toggle password visibility"
                     @click="showSignupPwd = !showSignupPwd"
                   >
-                    <svg v-if="!showSignupPwd" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z" />
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      v-if="!showSignupPwd"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358" />
+                    <svg
+                      v-else
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358"
+                      />
                     </svg>
                   </button>
                 </div>
               </div>
 
-              <div v-if="signupError" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              <div
+                v-if="signupError"
+                class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+              >
                 {{ signupError }}
               </div>
 
@@ -226,8 +308,12 @@
             </form>
 
             <div class="mt-8 text-center">
-              <button class="text-sm text-blue-600 hover:text-blue-700 hover:underline" @click="switchToLogin">
-                Already have an account? <span class="font-semibold">Sign in</span>
+              <button
+                class="text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                @click="switchToLogin"
+              >
+                Already have an account?
+                <span class="font-semibold">Sign in</span>
               </button>
             </div>
           </div>
@@ -236,14 +322,24 @@
           <div
             v-if="currentForm === 'confirm'"
             class="transition-all duration-500"
-            :class="currentForm === 'confirm' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'"
+            :class="
+              currentForm === 'confirm'
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
+            "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Confirm your email</h1>
-            <p class="text-slate-600 mb-8">Enter the code sent to {{ confirmEmail }}</p>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Confirm your email
+            </h1>
+            <p class="text-slate-600 mb-8">
+              Enter the code sent to {{ confirmEmail }}
+            </p>
 
             <form class="space-y-5" @submit.prevent="onConfirm">
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Verification Code</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Verification Code</label
+                >
                 <input
                   ref="confirmCodeRef"
                   v-model="confirmCode"
@@ -258,7 +354,10 @@
                 />
               </div>
 
-              <div v-if="confirmError" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              <div
+                v-if="confirmError"
+                class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+              >
                 {{ confirmError }}
               </div>
 
@@ -272,7 +371,10 @@
             </form>
 
             <div class="mt-8 text-center">
-              <button class="text-sm text-blue-600 hover:text-blue-700 hover:underline" @click="switchToLogin">
+              <button
+                class="text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                @click="switchToLogin"
+              >
                 Back to login
               </button>
             </div>
@@ -282,14 +384,24 @@
           <div
             v-if="currentForm === 'newPassword'"
             class="transition-all duration-500"
-            :class="currentForm === 'newPassword' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'"
+            :class="
+              currentForm === 'newPassword'
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
+            "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Set new password</h1>
-            <p class="text-slate-600 mb-8">Please create a new password for your account</p>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Set new password
+            </h1>
+            <p class="text-slate-600 mb-8">
+              Please create a new password for your account
+            </p>
 
             <form class="space-y-5" @submit.prevent="onNewPassword">
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">New Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >New Password</label
+                >
                 <div class="relative">
                   <input
                     v-model="newPassword"
@@ -306,24 +418,49 @@
                     aria-label="Toggle password visibility"
                     @click="showNewPwd = !showNewPwd"
                   >
-                    <svg v-if="!showNewPwd" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z" />
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      v-if="!showNewPwd"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358" />
+                    <svg
+                      v-else
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358"
+                      />
                     </svg>
                   </button>
                 </div>
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Confirm Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Confirm Password</label
+                >
                 <div class="relative">
                   <input
                     v-model="confirmNewPassword"
@@ -340,23 +477,49 @@
                     aria-label="Toggle password visibility"
                     @click="showConfirmNewPwd = !showConfirmNewPwd"
                   >
-                    <svg v-if="!showConfirmNewPwd" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z" />
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      v-if="!showConfirmNewPwd"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358" />
+                    <svg
+                      v-else
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358"
+                      />
                     </svg>
                   </button>
                 </div>
               </div>
 
-              <div v-if="newPasswordError" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              <div
+                v-if="newPasswordError"
+                class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+              >
                 {{ newPasswordError }}
               </div>
 
@@ -374,14 +537,24 @@
           <div
             v-if="currentForm === 'forgot'"
             class="transition-all duration-500"
-            :class="currentForm === 'forgot' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'"
+            :class="
+              currentForm === 'forgot'
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
+            "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Forgot password</h1>
-            <p class="text-slate-600 mb-8">Enter your email and we’ll send you a reset code</p>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Forgot password
+            </h1>
+            <p class="text-slate-600 mb-8">
+              Enter your email and we’ll send you a reset code
+            </p>
 
             <form class="space-y-5" @submit.prevent="onForgot">
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Email</label
+                >
                 <input
                   ref="forgotEmailRef"
                   v-model="forgotEmail"
@@ -395,7 +568,10 @@
                 />
               </div>
 
-              <div v-if="forgotError" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              <div
+                v-if="forgotError"
+                class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+              >
                 {{ forgotError }}
               </div>
 
@@ -409,13 +585,19 @@
             </form>
 
             <div class="mt-6 text-center">
-              <button class="text-sm text-slate-600 hover:text-slate-800 hover:underline" @click="switchToForgotConfirm(true)">
+              <button
+                class="text-sm text-slate-600 hover:text-slate-800 hover:underline"
+                @click="switchToForgotConfirm(true)"
+              >
                 Already have a code? Enter it
               </button>
             </div>
 
             <div class="mt-8 text-center">
-              <button class="text-sm text-blue-600 hover:text-blue-700 hover:underline" @click="switchToLogin">
+              <button
+                class="text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                @click="switchToLogin"
+              >
                 Back to login
               </button>
             </div>
@@ -425,17 +607,26 @@
           <div
             v-if="currentForm === 'forgotConfirm'"
             class="transition-all duration-500"
-            :class="currentForm === 'forgotConfirm' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'"
+            :class="
+              currentForm === 'forgotConfirm'
+                ? 'opacity-100 translate-x-0'
+                : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
+            "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">Reset your password</h1>
+            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+              Reset your password
+            </h1>
             <p class="text-slate-600 mb-8">
-              Enter the verification code sent to {{ confirmEmail || 'your email' }}
+              Enter the verification code sent to
+              {{ confirmEmail || "your email" }}
             </p>
 
             <form class="space-y-5" @submit.prevent="onForgotConfirm">
               <!-- NEW: Email (editable to ensure username is sent) -->
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Email</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Email</label
+                >
                 <input
                   v-model="confirmEmail"
                   type="email"
@@ -446,7 +637,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Verification Code</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Verification Code</label
+                >
                 <input
                   ref="forgotCodeRef"
                   v-model="forgotCode"
@@ -462,7 +655,9 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">New Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >New Password</label
+                >
                 <div class="relative">
                   <input
                     v-model="forgotNewPassword"
@@ -479,24 +674,49 @@
                     aria-label="Toggle password visibility"
                     @click="showForgotNewPwd = !showForgotNewPwd"
                   >
-                    <svg v-if="!showForgotNewPwd" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z" />
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      v-if="!showForgotNewPwd"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358" />
+                    <svg
+                      v-else
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358"
+                      />
                     </svg>
                   </button>
                 </div>
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-slate-700 mb-2">Confirm Password</label>
+                <label class="block text-sm font-medium text-slate-700 mb-2"
+                  >Confirm Password</label
+                >
                 <div class="relative">
                   <input
                     v-model="forgotConfirmNewPassword"
@@ -513,23 +733,49 @@
                     aria-label="Toggle password visibility"
                     @click="showForgotConfirmPwd = !showForgotConfirmPwd"
                   >
-                    <svg v-if="!showForgotConfirmPwd" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z" />
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <svg
+                      v-if="!showForgotConfirmPwd"
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M2.036 12.322a1.012 1.012 0 010-.644C3.423 7.51 7.36 5 12 5c4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644C20.577 16.49 16.64 19 12 19c-4.64 0-8.577-2.51-9.964-6.678z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
                     </svg>
-                    <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                      <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c.4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358" />
+                    <svg
+                      v-else
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M3 3l18 18M10.584 10.587A3 3 0 0013.414 13.41M9.88 4.64A9.53 9.53 0 0112 4.5c.4.64 0 8.577 2.51 9.964 6.678.07.207.07.435 0 .644a11.79 11.79 0 01-3.052 4.44M6.62 6.62C4.9 7.66 3.57 9.14 2.036 11.678a1.01 1.01 0 000 .644A11.79 11.79 0 005.55 16.76M9.88 19.36A9.53 9.53 0 0012 19.5c.996 0 1.958-.124 2.87-.358"
+                      />
                     </svg>
                   </button>
                 </div>
               </div>
 
-              <div v-if="forgotConfirmError" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+              <div
+                v-if="forgotConfirmError"
+                class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3"
+              >
                 {{ forgotConfirmError }}
               </div>
 
@@ -543,7 +789,10 @@
             </form>
 
             <div class="mt-8 text-center">
-              <button class="text-sm text-blue-600 hover:text-blue-700 hover:underline" @click="switchToLogin">
+              <button
+                class="text-sm text-blue-600 hover:text-blue-700 hover:underline"
+                @click="switchToLogin"
+              >
                 Back to login
               </button>
             </div>
@@ -683,52 +932,72 @@ function calculateInputMultiplier(inputElement) {
 function onLoginEmailFocus() {
   loginError.value = "";
   if (isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput && inputLookMultiplier) numLookInput.value = loginEmail.value.length * inputLookMultiplier;
-  if (!inputLookMultiplier && loginEmailRef.value) calculateInputMultiplier(loginEmailRef.value);
+  if (numLookInput && inputLookMultiplier)
+    numLookInput.value = loginEmail.value.length * inputLookMultiplier;
+  if (!inputLookMultiplier && loginEmailRef.value)
+    calculateInputMultiplier(loginEmailRef.value);
 }
-function onLoginEmailBlur() { if (isCheckingInput) isCheckingInput.value = false; }
+function onLoginEmailBlur() {
+  if (isCheckingInput) isCheckingInput.value = false;
+}
 function onLoginEmailInput() {
   if (!isCheckingInput?.value && isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput) numLookInput.value = loginEmail.value.length * inputLookMultiplier;
+  if (numLookInput)
+    numLookInput.value = loginEmail.value.length * inputLookMultiplier;
 }
 
 // Signup name
 function onSignupNameFocus() {
   signupError.value = "";
   if (isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput && inputLookMultiplier) numLookInput.value = signupFirstName.value.length * inputLookMultiplier;
-  if (!inputLookMultiplier && signupNameRef.value) calculateInputMultiplier(signupNameRef.value);
+  if (numLookInput && inputLookMultiplier)
+    numLookInput.value = signupFirstName.value.length * inputLookMultiplier;
+  if (!inputLookMultiplier && signupNameRef.value)
+    calculateInputMultiplier(signupNameRef.value);
 }
-function onSignupNameBlur() { if (isCheckingInput) isCheckingInput.value = false; }
+function onSignupNameBlur() {
+  if (isCheckingInput) isCheckingInput.value = false;
+}
 function onSignupNameInput() {
   if (!isCheckingInput?.value && isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput) numLookInput.value = signupFirstName.value.length * inputLookMultiplier;
+  if (numLookInput)
+    numLookInput.value = signupFirstName.value.length * inputLookMultiplier;
 }
 
 // Signup email
 function onSignupEmailFocus() {
   signupError.value = "";
   if (isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput && inputLookMultiplier) numLookInput.value = signupEmail.value.length * inputLookMultiplier;
-  if (!inputLookMultiplier && signupEmailRef.value) calculateInputMultiplier(signupEmailRef.value);
+  if (numLookInput && inputLookMultiplier)
+    numLookInput.value = signupEmail.value.length * inputLookMultiplier;
+  if (!inputLookMultiplier && signupEmailRef.value)
+    calculateInputMultiplier(signupEmailRef.value);
 }
-function onSignupEmailBlur() { if (isCheckingInput) isCheckingInput.value = false; }
+function onSignupEmailBlur() {
+  if (isCheckingInput) isCheckingInput.value = false;
+}
 function onSignupEmailInput() {
   if (!isCheckingInput?.value && isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput) numLookInput.value = signupEmail.value.length * inputLookMultiplier;
+  if (numLookInput)
+    numLookInput.value = signupEmail.value.length * inputLookMultiplier;
 }
 
 // Signup phone
 function onSignupPhoneFocus() {
   signupError.value = "";
   if (isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput && inputLookMultiplier) numLookInput.value = signupPhone.value.length * inputLookMultiplier;
-  if (!inputLookMultiplier && signupPhoneRef.value) calculateInputMultiplier(signupPhoneRef.value);
+  if (numLookInput && inputLookMultiplier)
+    numLookInput.value = signupPhone.value.length * inputLookMultiplier;
+  if (!inputLookMultiplier && signupPhoneRef.value)
+    calculateInputMultiplier(signupPhoneRef.value);
 }
-function onSignupPhoneBlur() { if (isCheckingInput) isCheckingInput.value = false; }
+function onSignupPhoneBlur() {
+  if (isCheckingInput) isCheckingInput.value = false;
+}
 function onSignupPhoneInput() {
   if (!isCheckingInput?.value && isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput) numLookInput.value = signupPhone.value.length * inputLookMultiplier;
+  if (numLookInput)
+    numLookInput.value = signupPhone.value.length * inputLookMultiplier;
 }
 
 // Confirm code (used for signup confirm & forgot confirm)
@@ -737,18 +1006,29 @@ function onConfirmFocus() {
   forgotConfirmError.value = "";
   if (isCheckingInput) isCheckingInput.value = true;
   if (numLookInput && inputLookMultiplier) {
-    const len = currentForm.value === "confirm" ? confirmCode.value.length : forgotCode.value.length;
+    const len =
+      currentForm.value === "confirm"
+        ? confirmCode.value.length
+        : forgotCode.value.length;
     numLookInput.value = len * inputLookMultiplier;
   }
   if (!inputLookMultiplier) {
-    const el = currentForm.value === "confirm" ? confirmCodeRef.value : forgotCodeRef.value;
+    const el =
+      currentForm.value === "confirm"
+        ? confirmCodeRef.value
+        : forgotCodeRef.value;
     if (el) calculateInputMultiplier(el);
   }
 }
-function onConfirmBlur() { if (isCheckingInput) isCheckingInput.value = false; }
+function onConfirmBlur() {
+  if (isCheckingInput) isCheckingInput.value = false;
+}
 function onConfirmInput() {
   if (!isCheckingInput?.value && isCheckingInput) isCheckingInput.value = true;
-  const len = currentForm.value === "confirm" ? confirmCode.value.length : forgotCode.value.length;
+  const len =
+    currentForm.value === "confirm"
+      ? confirmCode.value.length
+      : forgotCode.value.length;
   if (numLookInput) numLookInput.value = len * inputLookMultiplier;
 }
 
@@ -761,19 +1041,26 @@ function onPasswordFocus() {
   forgotConfirmError.value = "";
   if (isHandsUpInput) isHandsUpInput.value = true;
 }
-function onPasswordBlur() { if (isHandsUpInput) isHandsUpInput.value = false; }
+function onPasswordBlur() {
+  if (isHandsUpInput) isHandsUpInput.value = false;
+}
 
 // Forgot email
 function onForgotEmailFocus() {
   forgotError.value = "";
   if (isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput && inputLookMultiplier) numLookInput.value = forgotEmail.value.length * inputLookMultiplier;
-  if (!inputLookMultiplier && forgotEmailRef.value) calculateInputMultiplier(forgotEmailRef.value);
+  if (numLookInput && inputLookMultiplier)
+    numLookInput.value = forgotEmail.value.length * inputLookMultiplier;
+  if (!inputLookMultiplier && forgotEmailRef.value)
+    calculateInputMultiplier(forgotEmailRef.value);
 }
-function onForgotEmailBlur() { if (isCheckingInput) isCheckingInput.value = false; }
+function onForgotEmailBlur() {
+  if (isCheckingInput) isCheckingInput.value = false;
+}
 function onForgotEmailInput() {
   if (!isCheckingInput?.value && isCheckingInput) isCheckingInput.value = true;
-  if (numLookInput) numLookInput.value = forgotEmail.value.length * inputLookMultiplier;
+  if (numLookInput)
+    numLookInput.value = forgotEmail.value.length * inputLookMultiplier;
 }
 
 /* ---------- Form switches ---------- */
@@ -804,15 +1091,23 @@ function switchToForgot() {
 // Jump to confirm step (prefill email if we have it)
 function switchToForgotConfirm(prefill = false) {
   if (prefill) {
-    confirmEmail.value = (confirmEmail.value || forgotEmail.value || loginEmail.value || "").trim();
+    confirmEmail.value = (
+      confirmEmail.value ||
+      forgotEmail.value ||
+      loginEmail.value ||
+      ""
+    ).trim();
   }
   currentForm.value = "forgotConfirm";
 }
 
 /* ---------- Lifecycle ---------- */
-onMounted(() => { if (riveCanvas.value) initRive(riveCanvas.value); });
+onMounted(() => {
+  if (riveCanvas.value) initRive(riveCanvas.value);
+});
 onBeforeUnmount(() => {
-  if (riveCanvas.value && riveCanvas.value._cleanup) riveCanvas.value._cleanup();
+  if (riveCanvas.value && riveCanvas.value._cleanup)
+    riveCanvas.value._cleanup();
   rive?.cleanup();
 });
 
@@ -836,13 +1131,18 @@ async function onLogin() {
       sessionStorage.setItem("me", JSON.stringify(response.data.user));
     }
 
-    setTimeout(() => { window.location.href = "/"; }, 1000);
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 1000);
   } catch (error) {
     loginButtonText.value = "Sign in";
     isLoading.value = false;
 
     const errorData = error.response?.data;
-    if (error.response?.status === 401 && errorData?.challengeName === "NEW_PASSWORD_REQUIRED") {
+    if (
+      error.response?.status === 401 &&
+      errorData?.challengeName === "NEW_PASSWORD_REQUIRED"
+    ) {
       sessionToken.value = errorData.session;
       confirmEmail.value = loginEmail.value;
       currentForm.value = "newPassword";
@@ -900,7 +1200,9 @@ async function onConfirm() {
     isLoading.value = false;
     if (trigSuccessInput) trigSuccessInput.fire();
 
-    setTimeout(() => { switchToLogin(); }, 1000);
+    setTimeout(() => {
+      switchToLogin();
+    }, 1000);
   } catch (error) {
     confirmButtonText.value = "Confirm";
     isLoading.value = false;
@@ -935,7 +1237,9 @@ async function onNewPassword() {
       sessionStorage.setItem("me", JSON.stringify(response.data.user));
     }
 
-    setTimeout(() => { window.location.href = "/"; }, 1000);
+    setTimeout(() => {
+      window.location.href = "/";
+    }, 1000);
   } catch (error) {
     newPasswordButtonText.value = "Set Password";
     isLoading.value = false;
@@ -970,7 +1274,12 @@ async function onForgot() {
 
 async function onForgotConfirm() {
   // derive/trim values & validate
-  const username = (confirmEmail.value || forgotEmail.value || loginEmail.value || "").trim();
+  const username = (
+    confirmEmail.value ||
+    forgotEmail.value ||
+    loginEmail.value ||
+    ""
+  ).trim();
   const code = (forgotCode.value || "").trim();
   const pwd = (forgotNewPassword.value || "").trim();
   const pwd2 = (forgotConfirmNewPassword.value || "").trim();

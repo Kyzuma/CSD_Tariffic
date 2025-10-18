@@ -21,7 +21,9 @@
     <div class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
       <!-- Search -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
+        <label class="mb-1 block text-xs font-semibold text-slate-600"
+          >Search</label
+        >
         <div class="relative">
           <input
             v-model="searchInput"
@@ -31,18 +33,28 @@
           />
           <svg
             class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
               d="M8.5 3.5a5 5 0 013.9 8.2l3.45 3.45a.75.75 0 01-1.06 1.06L11.3 12.8A5 5 0 118.5 3.5zm0 1.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"
-              clip-rule="evenodd" />
+              clip-rule="evenodd"
+            />
           </svg>
         </div>
       </div>
 
       <!-- Role -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Role</label>
-        <select v-model="filters.role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400">
+        <label class="mb-1 block text-xs font-semibold text-slate-600"
+          >Role</label
+        >
+        <select
+          v-model="filters.role"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+        >
           <option value="">All</option>
           <option value="admin">Admin</option>
           <option value="user">User</option>
@@ -51,8 +63,13 @@
 
       <!-- Status -->
       <div>
-        <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
-        <select v-model="filters.status" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400">
+        <label class="mb-1 block text-xs font-semibold text-slate-600"
+          >Status</label
+        >
+        <select
+          v-model="filters.status"
+          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+        >
           <option value="">All</option>
           <option value="active">Active</option>
           <option value="pending">Pending</option>
@@ -64,13 +81,21 @@
     <!-- Toolbar -->
     <div class="mb-3 flex items-center justify-between gap-3">
       <div class="text-xs text-slate-600">
-        Showing <span class="font-medium text-slate-800">{{ paged.items.length }}</span>
-        of <span class="font-medium text-slate-800">{{ filteredAndSorted.length }}</span> users
+        Showing
+        <span class="font-medium text-slate-800">{{ paged.items.length }}</span>
+        of
+        <span class="font-medium text-slate-800">{{
+          filteredAndSorted.length
+        }}</span>
+        users
       </div>
 
       <div class="flex items-center gap-2">
         <label class="text-xs text-slate-600">Sort by</label>
-        <select v-model="sort.key" class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400">
+        <select
+          v-model="sort.key"
+          class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400"
+        >
           <option value="name">Name</option>
           <option value="email">Email</option>
           <option value="role">Role</option>
@@ -84,13 +109,18 @@
         <button
           class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
           :aria-label="`Sort ${sort.dir === 'asc' ? 'descending' : 'ascending'}`"
-          type="button" @click="sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'">
+          type="button"
+          @click="sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'"
+        >
           <span v-if="sort.dir === 'asc'">▲</span><span v-else>▼</span>
         </button>
 
         <div class="ml-3 flex items-center gap-1">
           <label class="text-xs text-slate-600">Per page</label>
-          <select v-model.number="page.size" class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400">
+          <select
+            v-model.number="page.size"
+            class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400"
+          >
             <option :value="10">10</option>
             <option :value="25">25</option>
             <option :value="50">50</option>
@@ -126,35 +156,46 @@
             <td class="px-4 py-3">
               <div class="flex items-center gap-3">
                 <div>
-                  <div class="font-medium text-slate-900">{{ u.name || '—' }}</div>
+                  <div class="font-medium text-slate-900">
+                    {{ u.name || "—" }}
+                  </div>
                   <div class="text-[11px] text-slate-500">{{ u.id }}</div>
                 </div>
               </div>
             </td>
 
-            <td class="px-4 py-3 text-slate-700">{{ u.email || '—' }}</td>
+            <td class="px-4 py-3 text-slate-700">{{ u.email || "—" }}</td>
 
             <td class="px-4 py-3">
-              <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium" :class="roleChip(u.role)">
+              <span
+                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                :class="roleChip(u.role)"
+              >
                 {{ prettyRole(u.role) }}
               </span>
             </td>
 
             <td class="px-4 py-3">
-              <span :class="statusChip(u.status)">{{ prettyStatus(u.status) }}</span>
+              <span :class="statusChip(u.status)">{{
+                prettyStatus(u.status)
+              }}</span>
             </td>
 
-            <td class="px-4 py-3 text-slate-700">{{ u.phone || '—' }}</td>
-            <td class="px-4 py-3 text-slate-700">{{ u.givenName || '—' }}</td>
-            <td class="px-4 py-3 text-slate-700">{{ u.familyName || '—' }}</td>
+            <td class="px-4 py-3 text-slate-700">{{ u.phone || "—" }}</td>
+            <td class="px-4 py-3 text-slate-700">{{ u.givenName || "—" }}</td>
+            <td class="px-4 py-3 text-slate-700">{{ u.familyName || "—" }}</td>
             <td class="px-4 py-3">
-              <span :class="u.emailVerified ? 'text-emerald-700' : 'text-slate-500'">
-                {{ u.emailVerified ? 'Yes' : 'No' }}
+              <span
+                :class="u.emailVerified ? 'text-emerald-700' : 'text-slate-500'"
+              >
+                {{ u.emailVerified ? "Yes" : "No" }}
               </span>
             </td>
             <td class="px-4 py-3">
-              <span :class="u.phoneVerified ? 'text-emerald-700' : 'text-slate-500'">
-                {{ u.phoneVerified ? 'Yes' : 'No' }}
+              <span
+                :class="u.phoneVerified ? 'text-emerald-700' : 'text-slate-500'"
+              >
+                {{ u.phoneVerified ? "Yes" : "No" }}
               </span>
             </td>
 
@@ -190,24 +231,33 @@
     <!-- Pagination + Load more -->
     <div class="mt-4 flex items-center justify-between">
       <div class="text-xs text-slate-600">
-        Page <span class="font-medium text-slate-800">{{ page.index + 1 }}</span>
-        of <span class="font-medium text-slate-800">{{ paged.totalPages }}</span>
+        Page
+        <span class="font-medium text-slate-800">{{ page.index + 1 }}</span> of
+        <span class="font-medium text-slate-800">{{ paged.totalPages }}</span>
       </div>
       <div class="flex items-center gap-2">
         <button
           class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
-          :disabled="page.index === 0" type="button" @click="prevPage">
+          :disabled="page.index === 0"
+          type="button"
+          @click="prevPage"
+        >
           Prev
         </button>
         <button
           class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
-          :disabled="page.index >= paged.totalPages - 1" type="button" @click="nextPage">
+          :disabled="page.index >= paged.totalPages - 1"
+          type="button"
+          @click="nextPage"
+        >
           Next
         </button>
         <button
           v-if="nextToken"
           class="ml-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
-          type="button" @click="loadMore">
+          type="button"
+          @click="loadMore"
+        >
           Load more
         </button>
       </div>
@@ -237,20 +287,23 @@ function toRow(u) {
 
   // Role from cognito:groups (first group wins; fallback "user")
   const groupsRaw = u.groups;
-  const groupsStr = Array.isArray(groupsRaw) ? groupsRaw.join(",") : String(groupsRaw || "");
+  const groupsStr = Array.isArray(groupsRaw)
+    ? groupsRaw.join(",")
+    : String(groupsRaw || "");
   const firstGroup = groupsStr.split(/[,\s]+/).filter(Boolean)[0] || "user";
   const role = firstGroup.toLowerCase();
 
   const name =
-    [given, family].filter(Boolean).join(" ").trim()
-    || (email ? email.split("@")[0] : "")
-    || phone
-    || u.username;
+    [given, family].filter(Boolean).join(" ").trim() ||
+    (email ? email.split("@")[0] : "") ||
+    phone ||
+    u.username;
 
   const mapStatus = (s) => {
     const S = (s || "").toUpperCase();
     if (S === "CONFIRMED") return "active";
-    if (["UNCONFIRMED", "FORCE_CHANGE_PASSWORD", "RESET_REQUIRED"].includes(S)) return "pending";
+    if (["UNCONFIRMED", "FORCE_CHANGE_PASSWORD", "RESET_REQUIRED"].includes(S))
+      return "pending";
     if (["ARCHIVED", "COMPROMISED"].includes(S)) return "disabled"; // standardise to disabled
     return "pending";
   };
@@ -258,10 +311,11 @@ function toRow(u) {
   const bool = (v) => String(v ?? "").toLowerCase() === "true";
 
   // If enabled is explicitly false, force "disabled" regardless of Cognito status
-  const effectiveStatus = (u?.enabled === false) ? "disabled" : mapStatus(u.status);
+  const effectiveStatus =
+    u?.enabled === false ? "disabled" : mapStatus(u.status);
 
   return {
-    id: u.username,                 // internal navigation
+    id: u.username, // internal navigation
     name,
     email: email || "",
     role,
@@ -288,14 +342,19 @@ async function fetchUsers(token = null) {
     nextToken.value = data?.nextToken || null;
   } catch (err) {
     const e = parseHttpError(err);
-    showMessage?.("warning", e.message || "Failed to load users, please retry.");
+    showMessage?.(
+      "warning",
+      e.message || "Failed to load users, please retry.",
+    );
   } finally {
     loading.value = false;
   }
 }
 
 onMounted(() => fetchUsers());
-async function loadMore() { if (nextToken.value) await fetchUsers(nextToken.value); }
+async function loadMore() {
+  if (nextToken.value) await fetchUsers(nextToken.value);
+}
 
 /** ---------- Filters / sort / paging ---------- */
 // search
@@ -304,7 +363,9 @@ const search = ref("");
 let t;
 watch(searchInput, (v) => {
   clearTimeout(t);
-  t = setTimeout(() => { search.value = v.trim().toLowerCase(); }, 250);
+  t = setTimeout(() => {
+    search.value = v.trim().toLowerCase();
+  }, 250);
 });
 
 // filters
@@ -327,8 +388,11 @@ const filteredAndSorted = computed(() => {
   if (search.value) {
     list = list.filter((u) => {
       const rawAttrs = Object.entries(u.attributes || {})
-        .map(([k, v]) => `${k}:${v}`).join(" ").toLowerCase();
-      const hay = `${u.name} ${u.email} ${u.role} ${u.status} ${u.phone} ${u.givenName} ${u.familyName} ${u.emailVerified} ${u.phoneVerified} ${rawAttrs}`.toLowerCase();
+        .map(([k, v]) => `${k}:${v}`)
+        .join(" ")
+        .toLowerCase();
+      const hay =
+        `${u.name} ${u.email} ${u.role} ${u.status} ${u.phone} ${u.givenName} ${u.familyName} ${u.emailVerified} ${u.phoneVerified} ${rawAttrs}`.toLowerCase();
       return hay.includes(search.value);
     });
   }
@@ -337,11 +401,12 @@ const filteredAndSorted = computed(() => {
   if (filters.status) list = list.filter((u) => u.status === filters.status);
 
   list.sort((a, b) => {
-    let A = a[sort.key], B = b[sort.key];
+    let A = a[sort.key],
+      B = b[sort.key];
 
     // booleans: false < true
     if (sort.key === "emailVerified" || sort.key === "phoneVerified") {
-      const cmpBool = (A === B) ? 0 : (A ? 1 : -1);
+      const cmpBool = A === B ? 0 : A ? 1 : -1;
       return sort.dir === "asc" ? cmpBool : -cmpBool;
     }
 
@@ -359,34 +424,62 @@ const paged = computed(() => {
   const start = page.index * page.size;
   const end = start + page.size;
   const total = filteredAndSorted.value.length;
-  return { items: filteredAndSorted.value.slice(start, end), totalPages: Math.max(1, Math.ceil(total / page.size)) };
+  return {
+    items: filteredAndSorted.value.slice(start, end),
+    totalPages: Math.max(1, Math.ceil(total / page.size)),
+  };
 });
 
-watch([() => filters.role, () => filters.status, search, () => sort.key, () => sort.dir, () => page.size], () => {
-  page.index = 0;
-});
+watch(
+  [
+    () => filters.role,
+    () => filters.status,
+    search,
+    () => sort.key,
+    () => sort.dir,
+    () => page.size,
+  ],
+  () => {
+    page.index = 0;
+  },
+);
 
 /** UI helpers */
 const initials = (name = "") => {
   const parts = (name || "").trim().split(/\s+/);
-  return (((parts[0]?.[0] || "").toUpperCase() + (parts[1]?.[0] || "").toUpperCase()) || "U");
+  return (
+    (parts[0]?.[0] || "").toUpperCase() + (parts[1]?.[0] || "").toUpperCase() ||
+    "U"
+  );
 };
 
 const prettyRole = (r) => ({ admin: "Admin", user: "User" })[r] || r || "User";
-const prettyStatus = (s) => ({ active: "Active", pending: "Pending", disabled: "Disabled" }[s] || s || "Pending");
+const prettyStatus = (s) =>
+  ({ active: "Active", pending: "Pending", disabled: "Disabled" })[s] ||
+  s ||
+  "Pending";
 
 const roleChip = (r) =>
-  ({ admin: "bg-brand-100 text-brand-800", user: "bg-slate-100 text-slate-700" }[r] ||
-    "bg-slate-100 text-slate-700");
+  ({
+    admin: "bg-brand-100 text-brand-800",
+    user: "bg-slate-100 text-slate-700",
+  })[r] || "bg-slate-100 text-slate-700";
 
 const statusChip = (s) =>
   ({
-    active: "inline-flex items-center rounded-full bg-brand-50 text-brand-800 px-2.5 py-0.5 text-xs font-medium",
-    pending: "inline-flex items-center rounded-full bg-amber-50 text-amber-800 px-2.5 py-0.5 text-xs font-medium",
-    disabled: "inline-flex items-center rounded-full bg-rose-50 text-rose-800 px-2.5 py-0.5 text-xs font-medium",
-  }[s] ||
-  "inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-medium");
+    active:
+      "inline-flex items-center rounded-full bg-brand-50 text-brand-800 px-2.5 py-0.5 text-xs font-medium",
+    pending:
+      "inline-flex items-center rounded-full bg-amber-50 text-amber-800 px-2.5 py-0.5 text-xs font-medium",
+    disabled:
+      "inline-flex items-center rounded-full bg-rose-50 text-rose-800 px-2.5 py-0.5 text-xs font-medium",
+  })[s] ||
+  "inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-medium";
 
-const nextPage = () => { if (page.index < paged.value.totalPages - 1) page.index++; };
-const prevPage = () => { if (page.index > 0) page.index--; };
+const nextPage = () => {
+  if (page.index < paged.value.totalPages - 1) page.index++;
+};
+const prevPage = () => {
+  if (page.index > 0) page.index--;
+};
 </script>

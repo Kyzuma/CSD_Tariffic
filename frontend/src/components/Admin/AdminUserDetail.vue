@@ -51,13 +51,13 @@
       <!-- Main form -->
       <div class="space-y-6 lg:col-span-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <h2 class="mb-4 text-sm font-semibold text-slate-700">
-            Information
-          </h2>
+          <h2 class="mb-4 text-sm font-semibold text-slate-700">Information</h2>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Full name</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Full name</label
+              >
               <input
                 v-model.trim="form.name"
                 type="text"
@@ -66,25 +66,37 @@
                 :class="fieldClass('name')"
                 placeholder="Jane Doe"
               />
-              <p v-if="errors.name" class="mt-1 text-xs text-warning">{{ errors.name }}</p>
+              <p v-if="errors.name" class="mt-1 text-xs text-warning">
+                {{ errors.name }}
+              </p>
             </div>
 
             <!-- Email (username for create; read-only after create) -->
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Email</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Email</label
+              >
               <input
                 v-model.trim="form.email"
                 type="email"
                 :disabled="loading || !isCreate"
                 class="w-full rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 border"
-                :class="isCreate ? fieldClass('email') : 'border-slate-200 bg-slate-50 cursor-not-allowed text-slate-700'"
+                :class="
+                  isCreate
+                    ? fieldClass('email')
+                    : 'border-slate-200 bg-slate-50 cursor-not-allowed text-slate-700'
+                "
                 placeholder="jane@example.com"
               />
-              <p v-if="errors.email" class="mt-1 text-xs text-warning">{{ errors.email }}</p>
+              <p v-if="errors.email" class="mt-1 text-xs text-warning">
+                {{ errors.email }}
+              </p>
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Phone</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Phone</label
+              >
               <input
                 v-model.trim="form.phone"
                 type="tel"
@@ -96,7 +108,9 @@
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Role</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Role</label
+              >
               <select
                 v-model="form.role"
                 :disabled="loading || !isCreate"
@@ -106,15 +120,21 @@
                 <option value="user">User</option>
               </select>
               <p v-if="!isCreate" class="mt-1 text-[11px] text-slate-500">
-                (Role is derived from Cognito groups. Change groups via admin endpoints.)
+                (Role is derived from Cognito groups. Change groups via admin
+                endpoints.)
               </p>
             </div>
           </div>
 
           <!-- Create note: temp password emailed by Cognito -->
-          <div v-if="isCreate" class="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
-            The user will receive a <span class="font-medium text-slate-800">temporary password by email</span>.
-            They must change it on their first sign-in.
+          <div
+            v-if="isCreate"
+            class="mt-3 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600"
+          >
+            The user will receive a
+            <span class="font-medium text-slate-800"
+              >temporary password by email</span
+            >. They must change it on their first sign-in.
           </div>
         </div>
       </div>
@@ -126,32 +146,45 @@
             <div class="text-sm font-semibold text-slate-900 mb-1">
               {{ isCreate ? "New user" : form.name || "User" }}
             </div>
-            <div class="text-xs text-slate-500">{{ cognitoUsername || "username" }}</div>
+            <div class="text-xs text-slate-500">
+              {{ cognitoUsername || "username" }}
+            </div>
 
             <div class="mt-3 border-t border-slate-200 pt-3 space-y-1 text-xs">
               <div class="text-slate-600">
                 Email:
-                <span class="font-medium text-slate-800">{{ form.email || "—" }}</span>
+                <span class="font-medium text-slate-800">{{
+                  form.email || "—"
+                }}</span>
               </div>
               <div class="text-slate-600">
                 Phone:
-                <span class="font-medium text-slate-800">{{ form.phone || "—" }}</span>
+                <span class="font-medium text-slate-800">{{
+                  form.phone || "—"
+                }}</span>
               </div>
               <div class="text-slate-600">
                 Role:
-                <span class="inline-flex items-center rounded-full bg-brand-50 text-brand-800 px-2 py-0.5 font-medium">
+                <span
+                  class="inline-flex items-center rounded-full bg-brand-50 text-brand-800 px-2 py-0.5 font-medium"
+                >
                   {{ prettyRole(form.role) }}
                 </span>
               </div>
               <div class="text-slate-600">
                 Status:
-                <span class="inline-flex items-center rounded-full px-2 py-0.5 font-medium" :class="statusChip(form.status)">
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 font-medium"
+                  :class="statusChip(form.status)"
+                >
                   {{ prettyStatus(form.status) }}
                 </span>
               </div>
               <div v-if="groups.length" class="text-slate-600">
                 Groups:
-                <span class="font-mono text-slate-800">{{ groups.join(", ") }}</span>
+                <span class="font-mono text-slate-800">{{
+                  groups.join(", ")
+                }}</span>
               </div>
             </div>
           </div>
@@ -188,14 +221,14 @@ const cognitoUsername = computed(() => route.params.uuid ?? null);
 const isCreate = computed(() => !cognitoUsername.value);
 
 /** Side data */
-const groups = ref([]);           // from AdminListGroupsForUser
+const groups = ref([]); // from AdminListGroupsForUser
 
 /** Form state */
 const initial = {
   name: "",
   email: "",
   phone: "",
-  role: "user",      // admin | user
+  role: "user", // admin | user
   status: "pending", // active | pending | disabled (UI)
 };
 const form = reactive(structuredClone(initial));
@@ -218,7 +251,9 @@ const fieldClass = (key, required = true) => {
 const validate = () => {
   errors.name = form.name ? "" : "Full name is required.";
   if (isCreate.value) {
-    errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) ? "" : "Valid email is required.";
+    errors.email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)
+      ? ""
+      : "Valid email is required.";
   } else {
     errors.email = "";
   }
@@ -232,7 +267,8 @@ const isDirty = computed(() => JSON.stringify(form) !== snapshot.value);
 
 /** Pretty UI helpers */
 const prettyRole = (r) => ({ admin: "Admin", user: "User" })[r] || r;
-const prettyStatus = (s) => ({ active: "Active", pending: "Pending", disabled: "Disabled" }[s] || s);
+const prettyStatus = (s) =>
+  ({ active: "Active", pending: "Pending", disabled: "Disabled" })[s] || s;
 const statusChip = (s) =>
   ({
     active: "bg-brand-50 text-brand-800",
@@ -244,7 +280,8 @@ const statusChip = (s) =>
 function mapCognitoStatusToUi(s) {
   const S = (s || "").toUpperCase();
   if (S === "CONFIRMED") return "active";
-  if (["UNCONFIRMED", "FORCE_CHANGE_PASSWORD", "RESET_REQUIRED"].includes(S)) return "pending";
+  if (["UNCONFIRMED", "FORCE_CHANGE_PASSWORD", "RESET_REQUIRED"].includes(S))
+    return "pending";
   if (["ARCHIVED", "COMPROMISED"].includes(S)) return "disabled"; // treat as disabled
   return "pending";
 }
@@ -260,18 +297,25 @@ function splitName(full) {
 async function loadUser(username) {
   loading.value = true;
   try {
-    const { data } = await http.get(`/admin/users/${encodeURIComponent(username)}?includeGroups=true`);
+    const { data } = await http.get(
+      `/admin/users/${encodeURIComponent(username)}?includeGroups=true`,
+    );
     // data: { username, enabled, status, attributes: {..}, groups: [...], role }
     const attrs = data.attributes || {};
     const given = attrs.given_name || "";
     const family = attrs.family_name || "";
-    form.name = [given, family].filter(Boolean).join(" ").trim() || attrs.email || attrs.phone_number || username;
+    form.name =
+      [given, family].filter(Boolean).join(" ").trim() ||
+      attrs.email ||
+      attrs.phone_number ||
+      username;
     form.email = attrs.email || "";
     form.phone = attrs.phone_number || "";
     form.role = (data.role || "user").toLowerCase();
 
     // enabled=false forces "disabled", else derive from Cognito status
-    form.status = (data?.enabled === false) ? "disabled" : mapCognitoStatusToUi(data.status);
+    form.status =
+      data?.enabled === false ? "disabled" : mapCognitoStatusToUi(data.status);
 
     groups.value = Array.isArray(data.groups) ? data.groups : [];
     takeSnapshot();
@@ -296,7 +340,7 @@ async function save() {
       const roleToSend = form.role === "user" ? undefined : form.role;
 
       const payload = {
-        username: form.email,                 // using email as username
+        username: form.email, // using email as username
         email: form.email,
         phoneNumber: form.phone || undefined, // E.164 if used
         ...(roleToSend ? { role: roleToSend } : {}), // only send if not "user"
@@ -309,8 +353,13 @@ async function save() {
       const { data } = await http.post("/admin/users", payload);
       const newUsername = data?.username || form.email;
 
-      showMessage?.("success", "User created. Invitation email sent (temporary password delivered).");
-      router.replace({ path: `/admin/users/${encodeURIComponent(newUsername)}` });
+      showMessage?.(
+        "success",
+        "User created. Invitation email sent (temporary password delivered).",
+      );
+      router.replace({
+        path: `/admin/users/${encodeURIComponent(newUsername)}`,
+      });
     } else {
       // Update attributes on edit
       const { given, family } = splitName(form.name);
@@ -322,7 +371,10 @@ async function save() {
           ...(family ? { family_name: family } : { family_name: "" }),
         },
       };
-      await http.put(`/admin/users/${encodeURIComponent(cognitoUsername.value)}/attributes`, update);
+      await http.put(
+        `/admin/users/${encodeURIComponent(cognitoUsername.value)}/attributes`,
+        update,
+      );
       showMessage?.("success", "Profile updated.");
       takeSnapshot();
     }
@@ -340,11 +392,15 @@ async function toggleDisabled() {
   saving.value = true;
   try {
     if (form.status === "disabled") {
-      await http.post(`/admin/users/${encodeURIComponent(cognitoUsername.value)}/enable`);
+      await http.post(
+        `/admin/users/${encodeURIComponent(cognitoUsername.value)}/enable`,
+      );
       form.status = "active";
       showMessage?.("success", "User activated.");
     } else {
-      await http.post(`/admin/users/${encodeURIComponent(cognitoUsername.value)}/disable`);
+      await http.post(
+        `/admin/users/${encodeURIComponent(cognitoUsername.value)}/disable`,
+      );
       form.status = "disabled";
       showMessage?.("success", "User disabled.");
     }
@@ -362,8 +418,13 @@ async function resetPassword() {
   if (!cognitoUsername.value) return;
   saving.value = true;
   try {
-    await http.post(`/admin/users/${encodeURIComponent(cognitoUsername.value)}/reset-password`);
-    showMessage?.("success", "Password reset message sent to the user (email/SMS).");
+    await http.post(
+      `/admin/users/${encodeURIComponent(cognitoUsername.value)}/reset-password`,
+    );
+    showMessage?.(
+      "success",
+      "Password reset message sent to the user (email/SMS).",
+    );
   } catch (err) {
     const p = parseHttpError(err);
     showMessage?.("warning", p.message || "Failed to send reset message.");
