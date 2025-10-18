@@ -50,4 +50,28 @@ public class UserSavedTariffs {
     @Column(name = "uuid")
     @NotNull
     private String uuid;
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getTariffName() {
+        return tariffName;
+    }
+
+    public BigDecimal getProductPrice() {
+        return productPrice;
+    }
+
+    public BigDecimal getImportPrice() {
+        return importPrice;
+    }
+
+    public Tariff getTariff() {
+        return tariff;
+    }
+
+    public String getUuid() {
+        return uuid;
+    }
 }

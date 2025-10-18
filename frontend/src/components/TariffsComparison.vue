@@ -94,6 +94,8 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import ComparisonComponent from "./ComparisonComponent.vue";
+import { API_CONFIG } from "@/config/api";
+import { http } from "@/lib/http";
 
 // Tariffs data fetched from API
 const tariffs = ref([]);
@@ -104,48 +106,14 @@ const loadTariffs = async () => {
     // const response = await fetch('/api/tariffs')
     // tariffs.value = await response.json()
 
-    // Use mock data for now (remove when database is done)
-    tariffs.value = [
-      {
-        id: 1,
-        name: "tarriff 1",
-        product_price: 100,
-        import_price: 90,
-        hs_chapter: "01",
-        hs_heading: "0101",
-        hs_subheading: "0101.21",
-        from_location: "USA",
-        to_location: "China",
-        tariff_rate: "5%",
-        tariff_description: "Basic agricultural products",
-      },
-      {
-        id: 2,
-        name: "tarriff 2",
-        product_price: 250,
-        import_price: 200,
-        hs_chapter: "27",
-        hs_heading: "2709",
-        hs_subheading: "2709.00",
-        from_location: "Germany",
-        to_location: "Japan",
-        tariff_rate: "10%",
-        tariff_description: "Crude petroleum oils",
-      },
-      {
-        id: 3,
-        name: "tarriff 3",
-        product_price: 50,
-        import_price: 45,
-        hs_chapter: "85",
-        hs_heading: "8528",
-        hs_subheading: "8528.72",
-        from_location: "UK",
-        to_location: "India",
-        tariff_rate: "7%",
-        tariff_description: "Television receivers",
-      },
-    ];
+    // Get UUID of User
+    let me = JSON.parse(sessionStorage.getItem("me"));
+    let uuid = me.sub;
+
+    // Retrieve data from backend API
+    const response = await http.get(`${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}?uuid=${uuid}`);
+    tariffs.value = response.data;
+    console.log("Tariffs:", tariffs.value);
   } catch (error) {
     console.error("Failed to load tariffs:", error);
   }
@@ -156,26 +124,22 @@ onMounted(loadTariffs);
 /* ---------- Comparison State ---------- */
 const comparison = ref([
   {
-    name: "",
-    product_price: "",
-    import_price: "",
-    hs_chapter: "",
-    hs_heading: "",
-    hs_subheading: "",
-    from_location: "",
-    to_location: "",
-    tariff_rate: "",
+    tariffName: "",
+    productPrice: "",
+    importPrice: "",
+    hsCode: "",
+    originCountry: "",
+    destinationCountry: "",
+    rate: "",
   },
   {
-    name: "",
-    product_price: "",
-    import_price: "",
-    hs_chapter: "",
-    hs_heading: "",
-    hs_subheading: "",
-    from_location: "",
-    to_location: "",
-    tariff_rate: "",
+    tariffName: "",
+    productPrice: "",
+    importPrice: "",
+    hsCode: "",
+    originCountry: "",
+    destinationCountry: "",
+    rate: "",
   },
 ]);
 
@@ -186,15 +150,13 @@ const loadComparison = (index, tariffId) => {
   const selectedTariff = tariffs.value.find((tariff) => tariff.id == tariffId);
   if (selectedTariff) {
     comparison.value[index] = {
-      name: selectedTariff.name,
-      product_price: selectedTariff.product_price,
-      import_price: selectedTariff.import_price,
-      hs_chapter: selectedTariff.hs_chapter,
-      hs_heading: selectedTariff.hs_heading,
-      hs_subheading: selectedTariff.hs_subheading,
-      from_location: selectedTariff.from_location,
-      to_location: selectedTariff.to_location,
-      tariff_rate: selectedTariff.tariff_rate,
+      tariffName: selectedTariff.tariffName,
+      productPrice: selectedTariff.productPrice,
+      importPrice: selectedTariff.importPrice,
+      hsCode: selectedTariff.hsCode,
+      originCountry: selectedTariff.originCountry,
+      destinationCountry: selectedTariff.destinationCountry,
+      rate: selectedTariff.rate,
     };
   }
 };
@@ -207,29 +169,25 @@ const addComparison = () => {
 
   // Add a new comparison
   comparison.value.push({
-    name: "",
-    product_price: "",
-    import_price: "",
-    hs_chapter: "",
-    hs_heading: "",
-    hs_subheading: "",
-    from_location: "",
-    to_location: "",
-    tariff_rate: "",
+    tariffName: "",
+    productPrice: "",
+    importPrice: "",
+    hsCode: "",
+    originCountry: "",
+    destinationCountry: "",
+    rate: "",
   });
 };
 
 const clearComparison = (index) => {
   comparison.value[index] = {
-    name: "",
-    product_price: "",
-    import_price: "",
-    hs_chapter: "",
-    hs_heading: "",
-    hs_subheading: "",
-    from_location: "",
-    to_location: "",
-    tariff_rate: "",
+    tariffName: "",
+    productPrice: "",
+    importPrice: "",
+    hsCode: "",
+    originCountry: "",
+    destinationCountry: "",
+    rate: "",
   };
 };
 

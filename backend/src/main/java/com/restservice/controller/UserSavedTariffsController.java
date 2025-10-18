@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping(path = "/public/user-saved-tariffs")
+@RequestMapping(path = "/usersavedtariffs")
 @Validated
 public class UserSavedTariffsController {
 

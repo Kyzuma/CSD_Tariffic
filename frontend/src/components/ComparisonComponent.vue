@@ -14,7 +14,7 @@
       </button>
 
       <div class="w-full text-center text-lg font-bold text-slate-500 mb-3">
-        {{ comparisonData.name || `Tariff ${index + 1}` }}
+        {{ comparisonData.tariffName || `Tariff ${index + 1}` }}
       </div>
       <select
         v-model="selectedTariffId"
@@ -23,7 +23,7 @@
       >
         <option value="" key="none">Load Saved Tariff</option>
         <option v-for="tariff in tariffs" :key="tariff.id" :value="tariff.id">
-          {{ tariff.name }}
+          {{ tariff.tariffName }}
         </option>
       </select>
     </div>
@@ -36,8 +36,8 @@
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
         >
           {{
-            comparisonData.product_price
-              ? currency(comparisonData.product_price)
+            comparisonData.productPrice
+              ? currency(comparisonData.productPrice)
               : "$0.00"
           }}
         </div>
@@ -49,8 +49,8 @@
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
         >
           {{
-            comparisonData.import_price
-              ? currency(comparisonData.import_price)
+            comparisonData.importPrice
+              ? currency(comparisonData.importPrice)
               : "$0.00"
           }}
         </div>
@@ -61,7 +61,7 @@
         <div
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
         >
-          {{ hsCodeDisplay || "Select HS Code" }}
+          {{ comparisonData.hsCode || "Select HS Code" }}
         </div>
       </div>
 
@@ -70,7 +70,7 @@
         <div
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
         >
-          {{ comparisonData.from_location || "Select Origin" }}
+          {{ comparisonData.originCountry || "Select Origin" }}
         </div>
       </div>
 
@@ -79,7 +79,7 @@
         <div
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
         >
-          {{ comparisonData.to_location || "Select Destination" }}
+          {{ comparisonData.destinationCountry || "Select Destination" }}
         </div>
       </div>
 
@@ -88,7 +88,7 @@
         <div
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
         >
-          {{ comparisonData.tariff_rate || "0%" }}
+          {{ rateDisplay || "0%" }}
         </div>
       </div>
 
@@ -156,42 +156,29 @@ const currency = (n) =>
     maximumFractionDigits: 2,
   }).format(Number(n || 0));
 
-const hsCodeDisplay = computed({
-  get() {
-    if (props.comparisonData.hs_subheading) {
-      return props.comparisonData.hs_subheading;
-    } else if (props.comparisonData.hs_heading) {
-      return props.comparisonData.hs_heading;
-    } else if (props.comparisonData.hs_chapter) {
-      return props.comparisonData.hs_chapter;
-    }
-    return "";
-  },
-  set(value) {
-    // For manual entry, we'll store it in hs_subheading
-    props.comparisonData.hs_subheading = value;
-  },
+const rateDisplay = computed(() => {
+  if (props.comparisonData.rate) {
+    const rate = parseFloat(props.comparisonData.rate) || 0;
+    return `${(rate * 100).toFixed(1)}%`;
+  }
+  return "0%";
 });
 
 const subtotal = computed(() => {
   const product =
     parseFloat(
-      String(props.comparisonData.product_price).replace(/[^0-9.]/g, ""),
+      String(props.comparisonData.productPrice).replace(/[^0-9.]/g, ""),
     ) || 0;
   const importVal =
     parseFloat(
-      String(props.comparisonData.import_price).replace(/[^0-9.]/g, ""),
+      String(props.comparisonData.importPrice).replace(/[^0-9.]/g, ""),
     ) || 0;
   return product + importVal;
 });
 
 const tariffAmount = computed(() => {
-  const rateStr = String(props.comparisonData.tariff_rate).replace(
-    /[^0-9.]/g,
-    "",
-  );
-  const rate = parseFloat(rateStr) || 0;
-  return (subtotal.value * rate) / 100;
+  const rate = parseFloat(props.comparisonData.rate) || 0;
+  return subtotal.value * rate;
 });
 
 const total = computed(() => {
