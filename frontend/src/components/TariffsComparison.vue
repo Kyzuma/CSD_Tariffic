@@ -96,6 +96,7 @@ import { ref, onMounted } from "vue";
 import ComparisonComponent from "./ComparisonComponent.vue";
 import { API_CONFIG } from "@/config/api";
 import { http } from "@/lib/http";
+import { showMessage } from "@/lib/snackbar";
 
 // Tariffs data fetched from API
 const tariffs = ref([]);
@@ -113,9 +114,9 @@ const loadTariffs = async () => {
     // Retrieve data from backend API
     const response = await http.get(`${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}?uuid=${uuid}`);
     tariffs.value = response.data;
-    console.log("Tariffs:", tariffs.value);
   } catch (error) {
     console.error("Failed to load tariffs:", error);
+    showMessage && showMessage("error", "Failed to load tariffs");
   }
 };
 
