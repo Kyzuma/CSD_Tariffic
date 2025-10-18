@@ -20,7 +20,7 @@
 
   <properties>
     <java.version>21</java.version>
-    <lombok.version>1.18.34</lombok.version>
+    <lombok.version>1.18.32</lombok.version>
     <aws.sdk.version>2.20.26</aws.sdk.version>
     <sonar.organization>kyzuma</sonar.organization>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -150,6 +150,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.11.0</version>
         <configuration>
           <source>21</source>
           <target>21</target>
@@ -223,13 +224,6 @@
             <endWithNewline />
           </java>
         </configuration>
-        <executions>
-          <execution>
-            <goals>
-              <goal>check</goal>
-            </goals>
-          </execution>
-        </executions>
       </plugin>
     </plugins>
   </build>

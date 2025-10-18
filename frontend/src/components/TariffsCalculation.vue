@@ -272,32 +272,101 @@
                   >From location → To location</label
                 >
                 <div class="flex gap-2">
-                  <select
-                    v-model="form.from"
-                    class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-                  >
-                    <option
-                      v-for="loc in sourceLocations"
-                      :key="loc"
-                      :value="loc"
+                  <div class="flex-1 relative">
+                    <select
+                      v-model="form.from"
+                      class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                      :class="[
+                        !sourceLocations || sourceLocations.length === 0
+                          ? 'border-amber-300 bg-amber-50 text-amber-600 cursor-not-allowed'
+                          : 'border-slate-300',
+                      ]"
+                      :disabled="
+                        !sourceLocations || sourceLocations.length === 0
+                      "
                     >
-                      {{ loc }}
-                    </option>
-                  </select>
+                      <option
+                        value=""
+                        disabled
+                        selected
+                        v-if="!sourceLocations || sourceLocations.length === 0"
+                      >
+                        ⚠️ No tariffs found for selected HS code
+                      </option>
+                      <option value="" disabled selected v-else>
+                        Select origin country
+                      </option>
+                      <option
+                        v-for="loc in sourceLocations"
+                        :key="loc.id"
+                        :value="loc"
+                      >
+                        {{ loc.display }}
+                      </option>
+                    </select>
+                  </div>
+
                   <div class="grid place-items-center text-slate-500">→</div>
-                  <select
-                    v-model="form.to"
-                    class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-                  >
-                    <option
-                      v-for="loc in destinationLocations"
-                      :key="loc"
-                      :value="loc"
+
+                  <div class="flex-1 relative">
+                    <select
+                      v-model="form.to"
+                      class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
+                      :class="[
+                        !destinationLocations ||
+                        destinationLocations.length === 0
+                          ? 'border-amber-300 bg-amber-50 text-amber-600 cursor-not-allowed'
+                          : 'border-slate-300',
+                      ]"
+                      :disabled="
+                        !destinationLocations ||
+                        destinationLocations.length === 0
+                      "
                     >
-                      {{ loc }}
-                    </option>
-                  </select>
+                      <option
+                        value=""
+                        disabled
+                        selected
+                        v-if="
+                          !destinationLocations ||
+                          destinationLocations.length === 0
+                        "
+                      >
+                        ⚠️ No tariffs found for selected HS code
+                      </option>
+                      <option value="" disabled selected v-else>
+                        Select destination country
+                      </option>
+                      <option
+                        v-for="loc in destinationLocations"
+                        :key="loc.id"
+                        :value="loc"
+                      >
+                        {{ loc.display }}
+                      </option>
+                    </select>
+                  </div>
                 </div>
+
+                <p
+                  v-if="
+                    !sourceLocations ||
+                    sourceLocations.length === 0 ||
+                    !destinationLocations ||
+                    destinationLocations.length === 0
+                  "
+                  class="mt-2 text-xs text-amber-600 flex items-center gap-1"
+                >
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                  No active tariffs found for this HS code combination. Please
+                  select a different HS code.
+                </p>
                 <button
                   v-if="form.from || form.to"
                   class="mt-2 text-xs text-slate-400 hover:text-slate-600"
@@ -420,7 +489,7 @@ const toCurrency = (n) =>
 const parseMoney = (s) =>
   parseFloat(String(s ?? "").replace(/[^0-9.]/g, "")) || 0;
 
-const getIso = (location) => (location ? location.split(" ")[0] : null);
+const getIso = (location) => location?.isocode || null;
 
 const buildHsCode = (chapter, heading, subheading) =>
   (chapter?.substring(0, 2) || "") +
@@ -428,7 +497,7 @@ const buildHsCode = (chapter, heading, subheading) =>
   (subheading?.substring(0, 2) || "");
 
 const filterLocationsByIso = (all, isoSet) =>
-  all.filter((loc) => isoSet.has(getIso(loc)));
+  all.filter((loc) => isoSet.has(loc.isocode));
 // #endregion
 
 // #region Core State
@@ -619,20 +688,20 @@ const setAvailableLocationsFromTariffs = (tariffs) => {
   sourceLocations.value =
     validSource.size > 0
       ? filterLocationsByIso(allLocations.value, validSource)
-      : allLocations.value;
+      : [];
 
   destinationLocations.value =
     validDest.size > 0
       ? filterLocationsByIso(allLocations.value, validDest)
-      : allLocations.value;
+      : [];
 };
 
 const onHsCodeChange = async (chapter, heading, subheading) => {
   if (!chapter || !heading || !subheading) {
     availableTariffs.value = [];
     selectedTariff.value = null;
-    sourceLocations.value = allLocations.value;
-    destinationLocations.value = allLocations.value;
+    sourceLocations.value = [];
+    destinationLocations.value = [];
     return;
   }
 
@@ -646,8 +715,8 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
   } catch (err) {
     console.error("Failed to get tariffs:", parseHttpError(err));
     availableTariffs.value = [];
-    sourceLocations.value = allLocations.value;
-    destinationLocations.value = allLocations.value;
+    sourceLocations.value = [];
+    destinationLocations.value = [];
   }
 };
 
@@ -773,8 +842,8 @@ const clearCountries = () => {
   if (availableTariffs.value.length > 0) {
     setAvailableLocationsFromTariffs(availableTariffs.value);
   } else {
-    sourceLocations.value = allLocations.value;
-    destinationLocations.value = allLocations.value;
+    sourceLocations.value = [];
+    destinationLocations.value = [];
   }
 };
 // #endregion
@@ -848,26 +917,21 @@ const downloadExcel = () => {
 };
 
 const saveTariff = () => {
-  if (!saveName.value.trim()) return;
+  let me = JSON.parse(sessionStorage.getItem("me"));
 
-  // TODO: Replace with real persistence
-  console.log("Saving tariff with name:", saveName.value);
+  // Get UUID of User
+  let uuid = me.sub;
+
+  // Details to save into DB
   console.log("Tariff data:", {
-    name: saveName.value,
-    chapter: form.chapter,
-    heading: form.heading,
-    subheading: form.subheading,
-    from: form.from,
-    to: form.to,
+    tariffName: saveName.value,
     productPrice: productPrice.value,
     importPrice: importPrice.value,
-    rate: displayRate.value,
-    tariffAmount: tariffAmount.value,
-    total: total.value,
+    uuid: uuid,
+    tariff: {
+      tariffId: selectedTariff.value.id,
+    },
   });
-
-  saveName.value = "";
-  alert("Tariff saved successfully!");
 };
 // #endregion
 
@@ -938,12 +1002,17 @@ onMounted(async () => {
       http.get(`${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`),
     ]);
 
-    const locationList = (countries ?? []).map((c) => `${c.isocode} ${c.name}`);
+    const locationList = (countries ?? []).map((c) => ({
+      id: c.id,
+      isocode: c.isocode,
+      name: c.name,
+      display: `${c.isocode} ${c.name}`,
+    }));
 
     allLocations.value = locationList;
     locations.value = locationList;
-    sourceLocations.value = locationList;
-    destinationLocations.value = locationList;
+    sourceLocations.value = [];
+    destinationLocations.value = [];
 
     chapters.value = (chaptersResp ?? []).map(
       (x) => `${x.catCode} ${x.description}`,
