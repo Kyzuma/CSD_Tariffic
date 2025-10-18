@@ -14,7 +14,7 @@
         @toggle-sidebar="onToggleSidebar"
         @open-profile="onOpenProfile"
       />
-      <main >
+      <main class="flex-1 flex flex-col min-h-0">
         <RouterView />
         <ChatbotPopup />
         <!-- ✅ always visible inside shell -->
