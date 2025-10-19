@@ -1,0 +1,39 @@
+
+
+@baseUrl = http://localhost:8080/public/user-saved-tariffs
+@uuid = e4c88418-20d1-70d0-b0ce-05a01c44fcc3
+
+### Create (POST)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "tariffName": "My saved tariff",
+  "productPrice": 500.0,
+  "importPrice": 50.0,
+  "uuid": "e4c88418-20d1-70d0-b0ce-05a01c44fcc3",
+  "tariff": { "tariffId": 1 }
+}
+
+### What happens when you hit an error
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "tariffName": "",
+  "productPrice": -500.0,
+  "importPrice": -50.0,
+  "uuid": "e4c88418-20d1-70d0-b0ce-05a01c44fcc3",
+  "tariff": { "tariffId": 1 }
+}
+
+### Get by ID (GET)
+GET {{baseUrl}}/43
+Accept: application/json
+
+### List by User UUID (GET)
+GET {{baseUrl}}?uuid={{uuid}}
+Accept: application/json
+
+### Delete by ID (DELETE)
+DELETE {{baseUrl}}/1

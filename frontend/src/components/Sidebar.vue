@@ -171,18 +171,16 @@
     </nav>
 
     <!-- Footer -->
+    <!-- isaac removed this footer -->
+    <!-- <div class="p-3 border-t border-slate-100">
     <div class="p-3 border-t border-slate-100 shrink-0">
       <div
-        class="text-xs text-slate-400 truncate transition-opacity duration-200"
-        :class="
-          isExpanded
-            ? 'opacity-100'
-            : 'opacity-0 pointer-events-none select-none'
-        "
+        class="text-xs text-slate-400 truncate transition-opacity"
+        :class="isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none select-none'"
       >
         v1.0.0
       </div>
-    </div>
+    </div> -->
   </aside>
 </template>
 

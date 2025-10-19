@@ -8,5 +8,6 @@ export const API_CONFIG = {
     HSCHAPTER: "/hscategories",
     HSHEADINGS: "/hsheadings",
     HSCODES: "/hscodes",
+    USER_SAVED_TARIFFS: "/usersavedtariffs",
   },
 };

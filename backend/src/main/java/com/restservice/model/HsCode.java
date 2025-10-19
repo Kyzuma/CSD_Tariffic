@@ -49,4 +49,12 @@ public class HsCode {
         return hsCode;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public HsHeading getHsHeading() {
+        return hsHeading;
+    }
+
 }

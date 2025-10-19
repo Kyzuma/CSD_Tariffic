@@ -105,8 +105,7 @@ public class Tariff {
         this.destinationCountry = destinationCountry;
     }
 
-    public Integer getId() {
+    public Integer getTariffId() {
         return tariffId;
     }
-
 }

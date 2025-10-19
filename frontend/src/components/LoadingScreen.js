@@ -169,6 +169,13 @@ export class LoadingScreen {
   }
 
   setupVanControls() {
+    // Ensure DOM elements exist before setting up event listeners
+    if (!this.van || !this.gameArea) {
+      console.warn("LoadingScreen: DOM elements not ready, retrying setup...");
+      setTimeout(() => this.setupVanControls(), 100);
+      return;
+    }
+
     document.addEventListener("keydown", (e) => {
       if (!this.isActive) return;
       if (e.key === "ArrowLeft") {
@@ -219,11 +226,13 @@ export class LoadingScreen {
   }
 
   updateVanPosition() {
-    this.van.style.left = `calc(${this.vanPosition}% - 40px)`;
+    if (this.van) {
+      this.van.style.left = `calc(${this.vanPosition}% - 40px)`;
+    }
   }
 
   spawnParcel() {
-    if (!this.isActive) return;
+    if (!this.isActive || !this.gameArea) return;
 
     const parcel = document.createElement("div");
     parcel.className = "parcel";
@@ -253,7 +262,7 @@ export class LoadingScreen {
   }
 
   checkCollisions() {
-    if (!this.isActive) return;
+    if (!this.isActive || !this.parcelCollected) return;
 
     this.parcelElements.forEach((parcelObj) => {
       const elapsed = Date.now() - parcelObj.startTime;
@@ -280,9 +289,13 @@ export class LoadingScreen {
 
   updateProgress(value) {
     this.progress = Math.min(100, Math.max(0, value));
-    this.progressBar.style.width = this.progress + "%";
-    this.progressBar.textContent = Math.round(this.progress) + "%";
-    this.progressText.textContent = Math.round(this.progress) + "%";
+    if (this.progressBar) {
+      this.progressBar.style.width = this.progress + "%";
+      this.progressBar.textContent = Math.round(this.progress) + "%";
+    }
+    if (this.progressText) {
+      this.progressText.textContent = Math.round(this.progress) + "%";
+    }
 
     if (this.progress >= 100) {
       setTimeout(() => this.hide(), 500);
@@ -291,7 +304,9 @@ export class LoadingScreen {
 
   show() {
     this.isActive = true;
-    this.overlay.classList.remove("hidden");
+    if (this.overlay) {
+      this.overlay.classList.remove("hidden");
+    }
     this.reset();
 
     this.parcelSpawnInterval = setInterval(() => this.spawnParcel(), 800);
@@ -300,7 +315,9 @@ export class LoadingScreen {
 
   hide() {
     this.isActive = false;
-    this.overlay.classList.add("hidden");
+    if (this.overlay) {
+      this.overlay.classList.add("hidden");
+    }
 
     if (this.parcelSpawnInterval) {
       clearInterval(this.parcelSpawnInterval);
@@ -322,7 +339,9 @@ export class LoadingScreen {
     this.parcelCount = 0;
     this.vanPosition = 50;
     this.updateProgress(0);
-    this.parcelCollected.textContent = "0";
+    if (this.parcelCollected) {
+      this.parcelCollected.textContent = "0";
+    }
     this.updateVanPosition();
   }
 }
