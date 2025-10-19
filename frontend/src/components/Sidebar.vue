@@ -187,9 +187,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, provide, inject } from "vue";
+import { ref, computed, onMounted, onUnmounted, provide, inject, watch } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import router from "@/router";
+import { useAuthStore } from '@/stores/auth';
+
+const auth = useAuthStore();
 
 const emit = defineEmits(["close-mobile"]);
 
@@ -223,10 +226,8 @@ function toMenu(node) {
 
 function buildMenuFromRoutes() {
   const all = router.getRoutes();
-  const me = JSON.parse(sessionStorage.getItem("me") || "null");
-  const groups = Array.isArray(me?.["cognito:groups"])
-    ? me["cognito:groups"]
-    : [];
+  const me = auth.me;
+  const groups = Array.isArray(me?.["cognito:groups"]) ? me["cognito:groups"] : [];
 
   const hasAccess = (meta) => {
     const required = meta?.requiredRole;
@@ -272,6 +273,8 @@ function useSidebarProvider() {
       ),
     );
     if (parent) openSubmenu.value = parent.title;
+
+    // nothing else to do on mount; menuItems depends on auth.me reactively
   });
 
   onUnmounted(() => {
@@ -305,7 +308,11 @@ function useSidebarProvider() {
   const isExpanded = computed(() =>
     isMobile.value ? true : isExpandedRaw.value,
   );
-  const menuItems = computed(() => buildMenuFromRoutes());
+  const menuItems = computed(() => {
+    // depend on reactive auth.me so it recomputes when auth changes
+    const currentMe = auth.me;
+    return buildMenuFromRoutes();
+  });
 
   const context = {
     isExpanded,

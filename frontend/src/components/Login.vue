@@ -810,6 +810,9 @@ import { useRouter } from "vue-router";
 import { Rive, Layout, Fit, Alignment } from "@rive-app/canvas";
 import mascotUrl from "@/assets/login-teddy.riv?url";
 import { http, parseHttpError } from "@/lib/http";
+import { useAuthStore } from '@/stores/auth';
+
+const auth = useAuthStore();
 
 const router = useRouter();
 const STATE_MACHINE = "Login Machine";
@@ -1128,11 +1131,18 @@ async function onLogin() {
     if (trigSuccessInput) trigSuccessInput.fire();
 
     if (response.data && response.data.user) {
-      sessionStorage.setItem("me", JSON.stringify(response.data.user));
+      // fetch authoritative claims and set reactive auth.me
+      try {
+        const claims = await auth.fetchAndSetMe();
+        console.log('[Login] Fetched and set claims:', claims);
+      } catch (e) {
+        console.log('[Login] Fallback to response user:', response.data.user);
+        auth.setMe(response.data.user);
+      }
     }
 
     setTimeout(() => {
-      window.location.href = "/";
+      router.push('/');
     }, 1000);
   } catch (error) {
     loginButtonText.value = "Sign in";
@@ -1234,11 +1244,17 @@ async function onNewPassword() {
     if (trigSuccessInput) trigSuccessInput.fire();
 
     if (response.data && response.data.user) {
-      sessionStorage.setItem("me", JSON.stringify(response.data.user));
+      try {
+        const claims = await auth.fetchAndSetMe();
+        console.log('[Login/NewPassword] Fetched and set claims:', claims);
+      } catch (e) {
+        console.log('[Login/NewPassword] Fallback to response user:', response.data.user);
+        auth.setMe(response.data.user);
+      }
     }
 
     setTimeout(() => {
-      window.location.href = "/";
+      router.push('/');
     }, 1000);
   } catch (error) {
     newPasswordButtonText.value = "Set Password";

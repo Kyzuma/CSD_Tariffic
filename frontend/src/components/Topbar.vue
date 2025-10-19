@@ -139,9 +139,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-import { RouterLink } from "vue-router";
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
+import { useRouter, RouterLink } from "vue-router";
 import { http } from "@/lib/http";
+import { useAuthStore } from '@/stores/auth';
 
 defineEmits(["toggle-sidebar"]);
 
@@ -149,20 +150,15 @@ const isLoggedIn = ref(false);
 const profileName = ref("Guest");
 const profileRole = ref("Guest");
 const showLogout = ref(false);
+const router = useRouter();
 
+const auth = useAuthStore();
+
+// react to reactive auth.me - watch the ref directly from the store
+watch(() => auth.me, (val) => applyMe(val), { immediate: true, deep: false });
 /* ---------------- Helpers ---------------- */
-function readMeFromStorage() {
-  const raw = sessionStorage.getItem("me");
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw);
-  } catch {
-    sessionStorage.removeItem("me");
-    return null;
-  }
-}
-
 function applyMe(me) {
+  console.log('[Topbar] applyMe called with:', me);
   if (!me) {
     isLoggedIn.value = false;
     profileName.value = "Guest";
@@ -189,21 +185,14 @@ function applyMe(me) {
   profileRole.value = groups[0] || "User";
 }
 
-function onStorage(e) {
-  if (e.storageArea === sessionStorage && e.key === "me") {
-    applyMe(readMeFromStorage());
-  }
-}
-
 /* ---------------- Lifecycle ---------------- */
 onMounted(() => {
-  applyMe(readMeFromStorage());
-  window.addEventListener("storage", onStorage);
+  console.log('[Topbar] Mounted, calling fetchAndSetMe');
+  // try to refresh claims from server on mount
+  auth.fetchAndSetMe();
 });
 
-onBeforeUnmount(() => {
-  window.removeEventListener("storage", onStorage);
-});
+onBeforeUnmount(() => {});
 
 /* ---------------- Computed ---------------- */
 const profileInitial = computed(() =>
@@ -217,8 +206,8 @@ async function handleLogout() {
   } catch (error) {
     console.error("Logout failed (client will clear state anyway):", error);
   } finally {
-    sessionStorage.removeItem("me");
-    window.location.href = "/";
+    auth.setMe(null);
+    router.push('/');
   }
 }
 </script>
