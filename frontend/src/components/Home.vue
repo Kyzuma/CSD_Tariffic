@@ -1,5 +1,5 @@
 <template>
-  <div class="clock-wrapper">
+  <div class="wrapper">
     <div class="left-section">
       <div class="clock-body">
         <div class="analog-clock-container">
@@ -388,11 +388,13 @@ const calendarDays = computed(() => {
   // Previous month days
   const prevMonthLastDay = new Date(year, month, 0).getDate();
   for (let i = startingDayOfWeek - 1; i >= 0; i--) {
+    const prevDate = prevMonthLastDay - i;
     days.push({
-      date: prevMonthLastDay - i,
+      date: prevDate,
       isCurrentMonth: false,
       isToday: false,
       isSelected: false,
+      fullDate: new Date(year, month - 1, prevDate),
     });
   }
 
@@ -414,14 +416,15 @@ const calendarDays = computed(() => {
     });
   }
 
-  // Next month days - only fill to complete 5 weeks (35 days total)
-  const remainingDays = 35 - days.length;
+  // Next month days - fill to complete 6 weeks (42 days total)
+  const remainingDays = 42 - days.length;
   for (let i = 1; i <= remainingDays; i++) {
     days.push({
       date: i,
       isCurrentMonth: false,
       isToday: false,
       isSelected: false,
+      fullDate: new Date(year, month + 1, i),
     });
   }
 
@@ -488,9 +491,8 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
 }
 
-.clock-wrapper {
-  min-height: 100vh;
-  max-height: 100vh;
+.wrapper {
+  height: 100%;
   display: flex;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #ebe7d1;
@@ -838,11 +840,13 @@ onBeforeUnmount(() => {
 /* Calendar Section */
 .calendar-section {
   border-radius: 16px;
-  padding: 32px;
+  padding: 24px;
   background: rgba(255, 255, 255, 0.6);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   backdrop-filter: blur(10px);
   height: 100%;
+  min-height: 400px;
+  max-height: 600px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -856,25 +860,28 @@ onBeforeUnmount(() => {
 }
 
 .calendar-title {
-  font-size: 22px;
+  font-size: clamp(18px, 3vw, 22px);
   font-weight: 600;
   letter-spacing: -0.5px;
   color: #3d3530;
+  text-align: center;
+  flex: 1;
 }
 
 .nav-button {
-  width: 36px;
-  height: 36px;
+  width: clamp(32px, 5vw, 36px);
+  height: clamp(32px, 5vw, 36px);
   border-radius: 8px;
   border: none;
   background: rgba(255, 255, 255, 0.8);
   color: #5a5046;
-  font-size: 20px;
+  font-size: clamp(16px, 3vw, 20px);
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .nav-button:hover {
@@ -884,21 +891,31 @@ onBeforeUnmount(() => {
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  grid-template-rows: auto repeat(5, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  gap: 6px;
   flex: 1;
-  overflow: hidden;
+  overflow: visible;
+  padding: 0 4px;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
 }
 
 .week-day {
   text-align: center;
-  font-size: 14px;
+  font-size: clamp(11px, 2vw, 14px);
   font-weight: 600;
   color: rgba(109, 98, 86, 0.6);
   padding: 12px 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .calendar-day {
@@ -907,12 +924,20 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  font-size: 18px;
+  font-size: clamp(12px, 2.5vw, 15px);
   font-weight: 500;
   color: #3d3530;
   cursor: pointer;
   transition: all 0.2s ease;
   background: rgba(255, 255, 255, 0.3);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  position: relative;
+  box-sizing: border-box;
 }
 
 .calendar-day:hover {
@@ -968,7 +993,7 @@ onBeforeUnmount(() => {
 
 /* Responsive */
 @media (max-width: 1200px) {
-  .clock-wrapper {
+  .wrapper {
     flex-direction: column;
     max-height: none;
     overflow: auto;
@@ -984,10 +1009,15 @@ onBeforeUnmount(() => {
   .updates-section {
     min-height: 300px;
   }
+
+  .calendar-section {
+    min-height: 350px;
+    max-height: 500px;
+  }
 }
 
 @media (max-width: 768px) {
-  .clock-wrapper {
+  .wrapper {
     padding: 16px;
     gap: 16px;
   }
@@ -1012,6 +1042,25 @@ onBeforeUnmount(() => {
 
   .date {
     font-size: 20px;
+  }
+
+  .calendar-section {
+    padding: 16px;
+    min-height: 320px;
+    max-height: 450px;
+  }
+
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day {
+    font-size: clamp(10px, 3vw, 14px);
+  }
+
+  .week-day {
+    font-size: clamp(9px, 2.5vw, 12px);
+    padding: 8px 0;
   }
 }
 </style>
