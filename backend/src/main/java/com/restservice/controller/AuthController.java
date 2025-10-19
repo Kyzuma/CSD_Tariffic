@@ -17,21 +17,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.AuthFlowType;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.AuthenticationResultType;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.ChallengeNameType;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.CognitoIdentityProviderException;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthRequest;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthResponse;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeRequest;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeResponse;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpRequest;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpResponse;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmSignUpRequest;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.GlobalSignOutRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.*;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -49,26 +38,25 @@ public class AuthController {
 
     private final CognitoIdentityProviderClient cognito;
     private final String clientId;
-    private final String clientSecret; // may be blank for public clients
+    private final String clientSecret;
 
     private static final String COOKIE_ACCESS = "ACCESS_TOKEN";
     private static final String COOKIE_ID = "ID_TOKEN";
     private static final String COOKIE_REFRESH = "REFRESH_TOKEN";
-    private static final String COOKIE_USERNAME = "USERNAME"; // keep for SECRET_HASH on refresh
+    private static final String COOKIE_USERNAME = "USERNAME";
 
     public AuthController(CognitoIdentityProviderClient cognito,
             @Value("${VITE_COGNITO_APP_CLIENT_ID}") String clientId,
-            @Value("${VITE_COGNITO_APP_CLIENT_SECRET:}") String clientSecret // empty if public client
-    ) {
+            @Value("${VITE_COGNITO_APP_CLIENT_SECRET:}") String clientSecret) {
         this.cognito = cognito;
         this.clientId = clientId;
         this.clientSecret = clientSecret;
     }
 
     @Autowired
-    private JwtDecoder jwtDecoder; // Inject the decoder
+    private JwtDecoder jwtDecoder;
 
-    // DTOs
+    // === DTOs ===
     public record LoginRequest(String username, String password) {
     }
 
@@ -88,21 +76,30 @@ public class AuthController {
     public record SimpleMessage(String message) {
     }
 
-    // Add alongside your other DTOs
     public record NewPasswordRequest(String username, String newPassword, String session,
             Map<String, String> attributes) {
     }
 
     public record RegisterRequest(String username, String password, String email, // not optional
-            String phoneNumber, // not optional; E.164 format like +15555550123
-            Map<String, String> attributes // optional extra user attributes (e.g., given_name, family_name)
-    ) {
+            String phoneNumber, Map<String, String> attributes) {
     }
 
     public record ConfirmRequest(String username, String code) {
     }
 
-    // Helpers
+    public record ProfileUpdateRequest(String givenName, String familyName) {
+    }
+
+    public record ForgotRequest(String username) {
+    }
+
+    public record ConfirmForgotRequest(String username, String code, String newPassword) {
+    }
+
+    public record ChangePasswordBody(String currentPassword, String newPassword) {
+    }
+
+    // === Helpers ===
     private void setCookie(HttpServletRequest req, HttpServletResponse res, String name, String value,
             int maxAgeSeconds, boolean httpOnly) {
         Cookie c = new Cookie(name, value);
@@ -278,26 +275,32 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<SimpleMessage> logout(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
-            HttpServletResponse res) {
-
-        // Invalidate tokens in Cognito
-        if (accessToken != null && !accessToken.isBlank()) {
-            try {
-                cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
-            } catch (CognitoIdentityProviderException e) {
-                // Log error but continue with cookie clearing
-                System.err.println("Global sign out failed: " + e.awsErrorDetails().errorMessage());
+    public ResponseEntity<Void> logout(HttpServletRequest req, HttpServletResponse res,
+            @CookieValue(name = COOKIE_ACCESS, required = false) String accessToken) {
+        try {
+            if (accessToken != null && !accessToken.isBlank()) {
+                try {
+                    cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
+                } catch (Exception e) {
+                    e.printStackTrace(); // keep going
+                }
             }
+            clearCookie(res, COOKIE_ACCESS);
+            clearCookie(res, COOKIE_REFRESH);
+            clearCookie(res, COOKIE_ID);
+            clearCookie(res, COOKIE_USERNAME);
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            e.printStackTrace();
+            try {
+                clearCookie(res, COOKIE_ACCESS);
+                clearCookie(res, COOKIE_REFRESH);
+                clearCookie(res, COOKIE_ID);
+                clearCookie(res, COOKIE_USERNAME);
+            } catch (Exception ignored) {
+            }
+            return ResponseEntity.noContent().build();
         }
-
-        // Clear cookies
-        clearCookie(res, COOKIE_ACCESS);
-        clearCookie(res, COOKIE_REFRESH);
-        clearCookie(res, COOKIE_ID);
-        clearCookie(res, COOKIE_USERNAME);
-
-        return ResponseEntity.ok(new SimpleMessage("Logged out"));
     }
 
     @GetMapping("/me")
@@ -366,15 +369,13 @@ public class AuthController {
             // Same cookie handling as your login
             setCookie(httpReq, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
             if (ar.refreshToken() != null && !ar.refreshToken().isEmpty()) {
-                setCookie(httpReq, res, COOKIE_REFRESH, ar.refreshToken(),
-                        (int) java.time.Duration.ofDays(14).toSeconds(), true);
+                setCookie(httpReq, res, COOKIE_REFRESH, ar.refreshToken(), (int) Duration.ofDays(14).toSeconds(), true);
             }
             setCookie(httpReq, res, COOKIE_ID, ar.idToken(), ar.expiresIn(), true);
-            setCookie(httpReq, res, COOKIE_USERNAME, req.username(), (int) java.time.Duration.ofDays(14).toSeconds(),
-                    true);
+            setCookie(httpReq, res, COOKIE_USERNAME, req.username(), (int) Duration.ofDays(14).toSeconds(), true);
 
             return ResponseEntity.ok(toBundle(ar));
-        } catch (software.amazon.awssdk.services.cognitoidentityprovider.model.CognitoIdentityProviderException e) {
+        } catch (CognitoIdentityProviderException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new SimpleMessage("NEW_PASSWORD_REQUIRED failed: " + e.awsErrorDetails().errorMessage()));
         } catch (Exception e) {
@@ -455,6 +456,152 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new SimpleMessage("Confirm error: " + e.getMessage()));
+        }
+    }
+
+    // === NEW: Forgot password (send code) ===
+    @PostMapping("/forgot")
+    public ResponseEntity<?> forgot(@RequestBody ForgotRequest body) {
+        if (body == null || body.username() == null || body.username().isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("username is required"));
+        }
+
+        try {
+            ForgotPasswordRequest.Builder req = ForgotPasswordRequest.builder().clientId(clientId)
+                    .username(body.username());
+
+            String sh = secretHash(body.username());
+            if (sh != null)
+                req = req.secretHash(sh);
+
+            cognito.forgotPassword(req.build());
+            // Avoid user enumeration — always return success
+            return ResponseEntity.ok(new SimpleMessage("Reset code sent."));
+        } catch (UserNotFoundException e) {
+            return ResponseEntity.ok(new SimpleMessage("Reset code sent."));
+        } catch (InvalidParameterException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Invalid request: " + e.awsErrorDetails().errorMessage()));
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Forgot password failed: " + e.awsErrorDetails().errorMessage()));
+        }
+    }
+
+    // === NEW: Forgot password confirm (submit code + new password) ===
+    @PostMapping("/forgot/confirm")
+    public ResponseEntity<?> confirmForgot(@RequestBody ConfirmForgotRequest body) {
+        if (body == null || body.username() == null || body.username().isBlank() || body.code() == null
+                || body.code().isBlank() || body.newPassword() == null || body.newPassword().isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("username, code and newPassword are required"));
+        }
+
+        try {
+            ConfirmForgotPasswordRequest.Builder req = ConfirmForgotPasswordRequest.builder().clientId(clientId)
+                    .username(body.username()).confirmationCode(body.code()).password(body.newPassword());
+
+            String sh = secretHash(body.username());
+            if (sh != null)
+                req = req.secretHash(sh);
+
+            cognito.confirmForgotPassword(req.build());
+            return ResponseEntity.ok(new SimpleMessage("Password has been reset."));
+        } catch (ExpiredCodeException | CodeMismatchException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Invalid or expired code."));
+        } catch (InvalidPasswordException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Password does not meet policy: " + e.awsErrorDetails().errorMessage()));
+        } catch (UserNotFoundException e) {
+            // Avoid enumerating users: reply with same generic error.
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Invalid or expired code."));
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Confirm reset failed: " + e.awsErrorDetails().errorMessage()));
+        }
+    }
+
+    @PutMapping("/profile")
+    public ResponseEntity<?> updateProfile(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
+            @RequestBody ProfileUpdateRequest req) {
+        if (accessToken == null || accessToken.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new SimpleMessage("Missing access token"));
+        }
+
+        java.util.List<AttributeType> attrs = new java.util.ArrayList<>();
+        if (req != null) {
+            if (req.givenName() != null) {
+                attrs.add(AttributeType.builder().name("given_name").value(req.givenName()).build());
+            }
+            if (req.familyName() != null) {
+                attrs.add(AttributeType.builder().name("family_name").value(req.familyName()).build());
+            }
+        }
+        if (attrs.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Nothing to update. Provide givenName and/or familyName."));
+        }
+
+        try {
+            cognito.updateUserAttributes(
+                    UpdateUserAttributesRequest.builder().accessToken(accessToken).userAttributes(attrs).build());
+
+            // 200 OK or 204 No Content both fine; here we echo what changed.
+            Map<String, Object> resp = new HashMap<>();
+            resp.put("message", "Profile updated.");
+            if (req.givenName() != null)
+                resp.put("given_name", req.givenName());
+            if (req.familyName() != null)
+                resp.put("family_name", req.familyName());
+            return ResponseEntity.ok(resp);
+
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Profile update failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Profile update error: " + e.getMessage()));
+        }
+    }
+
+    @PutMapping("/password")
+    public ResponseEntity<?> changePassword(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
+            @RequestBody ChangePasswordBody body) {
+
+        if (accessToken == null || accessToken.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new SimpleMessage("Missing access token"));
+        }
+        if (body == null || body.currentPassword() == null || body.currentPassword().isBlank()
+                || body.newPassword() == null || body.newPassword().isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("currentPassword and newPassword are required"));
+        }
+
+        try {
+            cognito.changePassword(software.amazon.awssdk.services.cognitoidentityprovider.model.ChangePasswordRequest
+                    .builder().accessToken(accessToken).previousPassword(body.currentPassword())
+                    .proposedPassword(body.newPassword()).build());
+
+            return ResponseEntity.ok(new SimpleMessage("Password changed."));
+        } catch (NotAuthorizedException e) {
+            // wrong current password or token invalid
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new SimpleMessage("Current password is incorrect or session is invalid."));
+        } catch (InvalidPasswordException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                    new SimpleMessage("New password does not meet policy: " + e.awsErrorDetails().errorMessage()));
+        } catch (PasswordResetRequiredException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Password reset is required; use the forgot-password flow."));
+        } catch (LimitExceededException e) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(new SimpleMessage("Too many attempts. Please try again later."));
+        } catch (CognitoIdentityProviderException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new SimpleMessage("Change password failed: " + e.awsErrorDetails().errorMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new SimpleMessage("Change password error: " + e.getMessage()));
         }
     }
 }

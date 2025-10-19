@@ -1,30 +1,21 @@
 <template>
-  <!-- Mobile overlay -->
-  <div
-    v-if="isMobileOpen"
-    class="fixed inset-0 z-40 bg-black/40 lg:hidden"
-    @click="toggleMobileSidebar"
-  />
-
   <aside
-    class="fixed z-50 lg:static top-0 left-0 h-screen bg-white border-r border-slate-200 transition-[width,transform] duration-300 ease-out flex flex-col transform lg:transform-none"
+    class="fixed top-0 left-0 z-50 bg-white border-r border-slate-200 transition-transform duration-300 ease-out flex flex-col h-screen overflow-hidden lg:sticky"
     :class="[
       isExpanded ? 'w-64' : 'w-20',
-      // slide behavior on mobile; force visible on lg
-      isMobileOpen ? 'translate-x-0' : '-translate-x-full',
-      'lg:translate-x-0',
+      isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
     ]"
-    @mouseenter="setIsHovered(true)"
-    @mouseleave="setIsHovered(false)"
+    @mouseenter="!isMobile && setIsHovered(true)"
+    @mouseleave="!isMobile && setIsHovered(false)"
   >
     <!-- Header -->
     <div
-      class="flex items-center justify-between gap-2 p-4 border-b border-slate-100"
+      class="flex items-center justify-between gap-2 p-4 border-b border-slate-100 shrink-0"
     >
       <div class="flex items-center gap-2 font-semibold">
         <div class="h-8 w-8 rounded-xl bg-brand-600"></div>
         <span
-          class="truncate transition-opacity"
+          class="truncate transition-opacity duration-200"
           :class="
             isExpanded
               ? 'opacity-100'
@@ -38,10 +29,23 @@
       <!-- Mobile close -->
       <button
         class="lg:hidden z-50 p-2 rounded-lg hover:bg-brand-50 text-slate-600 hover:text-brand-700 transition-colors"
-        @click="toggleMobileSidebar"
+        @click="closeMobile"
       >
         <span class="sr-only">Close</span>
-        ✕
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
       </button>
     </div>
 
@@ -59,7 +63,7 @@
                 ? 'bg-brand-100 text-brand-800'
                 : 'text-slate-700 hover:bg-brand-50 hover:text-brand-700'
             "
-            @click="setActiveItem(getName(item))"
+            @click="handleLinkClick(item)"
           >
             <!-- Active accent -->
             <span
@@ -75,7 +79,7 @@
             </span>
 
             <span
-              class="truncate transition-opacity"
+              class="truncate transition-opacity duration-200"
               :class="
                 isExpanded
                   ? 'opacity-100'
@@ -101,7 +105,6 @@
               v-if="openSubmenu === item.title"
               class="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r bg-brand-600"
             />
-
             <span
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="openSubmenu === item.title ? 'bg-brand-200' : ''"
@@ -110,7 +113,7 @@
             </span>
 
             <span
-              class="flex-1 text-left truncate transition-opacity"
+              class="flex-1 text-left truncate transition-opacity duration-200"
               :class="
                 isExpanded
                   ? 'opacity-100'
@@ -145,7 +148,7 @@
                       ? 'bg-brand-100 text-brand-800'
                       : 'text-slate-600 hover:bg-brand-50 hover:text-brand-700'
                   "
-                  @click="setActiveItem(getName(c))"
+                  @click="handleLinkClick(c)"
                 >
                   <span
                     class="grid place-items-center w-6 h-6 rounded transition-colors bg-brand-50 group-hover:bg-brand-100"
@@ -168,9 +171,9 @@
     </nav>
 
     <!-- Footer -->
-    <div class="p-3 border-t border-slate-100">
+    <div class="p-3 border-t border-slate-100 shrink-0">
       <div
-        class="text-xs text-slate-400 truncate transition-opacity"
+        class="text-xs text-slate-400 truncate transition-opacity duration-200"
         :class="
           isExpanded
             ? 'opacity-100'
@@ -184,24 +187,28 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, provide, inject } from "vue";
+import { ref, computed, onMounted, onUnmounted, provide, inject, watch } from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import router from "@/router";
+import { useAuthStore } from '@/stores/auth';
 
-/* ========= Composable lives in THIS file ========= */
+const auth = useAuthStore();
+
+const emit = defineEmits(["close-mobile"]);
+
+/* ========= Composable ========= */
 const SidebarSymbol = Symbol("SidebarContext");
 
 function toMenu(node) {
   const meta = node.meta || {};
   const s = meta.sidebar || {};
 
-  // Skip items that shouldn't be in the menu
   if (
-    meta.inmenu === false || // your flag
-    s.hidden === true || // optional: meta.sidebar.hidden
-    node.redirect || // redirects
-    node.path.includes(":") || // parametric
-    node.path.includes("*") // catch-all
+    meta.inmenu === false ||
+    s.hidden === true ||
+    node.redirect ||
+    node.path.includes(":") ||
+    node.path.includes("*")
   ) {
     return null;
   }
@@ -209,40 +216,32 @@ function toMenu(node) {
   const title = s.title || node.name || node.path;
   const to = node.name ? { name: String(node.name) } : { path: node.path };
 
-  const children = (node.children || []).map(toMenu).filter(Boolean);
-
   return {
     title: String(title),
     icon: s.icon,
     order: s.order ?? 100,
     to,
-    children,
   };
 }
 
 function buildMenuFromRoutes() {
   const all = router.getRoutes();
+  const me = auth.me;
+  const groups = Array.isArray(me?.["cognito:groups"]) ? me["cognito:groups"] : [];
 
-  // Top-level only: "/" or one segment like "/admin", "/TariffsCalculation"
-  const rootRoutes = all;
-  //   .filter(r =>
-  //     r.path === '/' || r.path.split('/').filter(Boolean).length === 1
-  //   )
+  const hasAccess = (meta) => {
+    const required = meta?.requiredRole;
+    if (!required || (Array.isArray(required) && required.length === 0))
+      return true;
+    const needed = Array.isArray(required) ? required : [required];
+    return needed.some((r) => groups.includes(r));
+  };
 
-  const items = rootRoutes
-    .map((r) => {
-      const children = all
-        .filter(
-          (k) =>
-            k.path.startsWith(r.path + "/") &&
-            k.path !== r.path &&
-            k.path.replace(r.path, "").split("/").filter(Boolean).length === 1,
-        )
-        .map((k) => ({ path: k.path, name: k.name, meta: k.meta }));
-
-      return toMenu({ path: r.path, name: r.name, meta: r.meta, children });
-    })
-    .filter(Boolean);
+  const items = all
+    .filter((r) => hasAccess(r.meta))
+    .map((r) => toMenu(r))
+    .filter(Boolean)
+    .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
 
   return items;
 }
@@ -259,7 +258,7 @@ function useSidebarProvider() {
 
   const handleResize = () => {
     const w = typeof window !== "undefined" ? window.innerWidth : 1024;
-    const mobile = w < 768;
+    const mobile = w < 1024;
     isMobile.value = mobile;
     if (!mobile) isMobileOpen.value = false;
   };
@@ -268,13 +267,14 @@ function useSidebarProvider() {
     handleResize();
     window.addEventListener("resize", handleResize);
     activeItem.value = route.name || route.path;
-    // auto-open submenu containing current route
     const parent = menuItems.value.find((p) =>
       (p.children || []).some(
         (c) => c.to?.name === route.name || c.to?.path === route.path,
       ),
     );
     if (parent) openSubmenu.value = parent.title;
+
+    // nothing else to do on mount; menuItems depends on auth.me reactively
   });
 
   onUnmounted(() => {
@@ -288,27 +288,36 @@ function useSidebarProvider() {
       isExpandedRaw.value = !isExpandedRaw.value;
     }
   };
+
   const toggleMobileSidebar = () => {
     isMobileOpen.value = !isMobileOpen.value;
   };
+
   const setIsHovered = (v) => {
     isHovered.value = v;
   };
+
   const setActiveItem = (item) => {
     activeItem.value = item;
   };
+
   const toggleSubmenu = (title) => {
     openSubmenu.value = openSubmenu.value === title ? null : title;
   };
 
   const isExpanded = computed(() =>
-    isMobile.value ? false : isExpandedRaw.value,
+    isMobile.value ? true : isExpandedRaw.value,
   );
-  const menuItems = computed(() => buildMenuFromRoutes());
+  const menuItems = computed(() => {
+    // depend on reactive auth.me so it recomputes when auth changes
+    const currentMe = auth.me;
+    return buildMenuFromRoutes();
+  });
 
   const context = {
     isExpanded,
     isMobileOpen,
+    isMobile,
     isHovered,
     activeItem,
     openSubmenu,
@@ -330,15 +339,14 @@ function useSidebar() {
   return ctx;
 }
 
-/* ========= Use it below ========= */
-
-// Try to inject; if absent, self-provide
+/* ========= Component logic ========= */
 let api = inject(SidebarSymbol, null);
 if (!api) api = useSidebarProvider();
 
 const {
   isExpanded,
   isMobileOpen,
+  isMobile,
   toggleSidebar,
   toggleMobileSidebar,
   setIsHovered,
@@ -359,6 +367,21 @@ const linkActive = (item) => {
   return route.name === name || activeItem.value === name;
 };
 
+const handleLinkClick = (item) => {
+  setActiveItem(getName(item));
+  // Close mobile menu when link is clicked
+  if (isMobile.value) {
+    closeMobile();
+  }
+};
+
+const closeMobile = () => {
+  if (isMobile.value && isMobileOpen.value) {
+    toggleMobileSidebar();
+    emit("close-mobile");
+  }
+};
+
 onMounted(() => {
   const open = menuItems.value.find(
     (p) => hasChildren(p) && p.children.some((c) => c?.to?.name === route.name),
@@ -373,7 +396,7 @@ defineExpose({
 });
 </script>
 
-<style>
+<style scoped>
 .fade-enter-active,
 .fade-leave-active {
   transition: opacity 0.15s ease;

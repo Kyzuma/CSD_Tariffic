@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { http } from "@/lib/http";
+import { fetchMe as apiFetchMe, ensureAuth as apiEnsureAuth } from '@/lib/authApi';
+import { useAuthStore } from '@/stores/auth';
+import { getCurrentInstance } from 'vue';
 
 /** ----------------- Routes ----------------- **/
 const routes = [
@@ -109,29 +112,9 @@ const router = createRouter({
 
 /** ----------------- Auth helpers ----------------- **/
 
-// GET /auth/me — returns JWT claims when authenticated
-async function fetchMe() {
-  const { data } = await http.get("/auth/me"); // cookies sent automatically
-  sessionStorage.setItem("me", JSON.stringify(data));
-  return data; // claims object
-}
-
-// Try /auth/me; if 401, try /auth/refresh once, then re-check /auth/me.
-async function ensureAuth() {
-  try {
-    return await fetchMe();
-  } catch (err) {
-    if (err && err.response && err.response.status === 401) {
-      try {
-        await http.post("/auth/refresh", {}); // silent refresh via cookie
-        return await fetchMe();
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  }
-}
+// Use centralized authApi helpers
+const fetchMe = apiFetchMe;
+const ensureAuth = apiEnsureAuth;
 
 // Role check using Cognito groups (e.g., meta.requiredRole: 'admin')
 function hasRequiredRole(claims, to) {
@@ -145,13 +128,26 @@ function hasRequiredRole(claims, to) {
 
 /** ----------------- Global guard ----------------- **/
 router.beforeEach(async (to) => {
+  // attempt a background fetch to keep sessionStorage in sync (non-blocking)
+  fetchMe();
+
   // ✅ Allow all public routes to pass through without authentication
   if (to.meta?.public === true) {
     return true;
   }
 
-  // Check authentication
-  const claims = await ensureAuth();
+  // Try to use Pinia store if available. Pinia may not be initialized at import
+  // time for some build setups, so we lazily attempt to get the store here.
+  let claims = null;
+  try {
+    // prefer the store's fetchAndSetMe so the store's sessionStorage sync runs
+    const authStore = useAuthStore();
+    claims = await authStore.fetchAndSetMe();
+  } catch (e) {
+    // If useAuthStore fails (Pinia not ready), fallback to the API helper
+    claims = await apiEnsureAuth();
+  }
+
   if (!claims) {
     // Not logged in → redirect to login page, preserve intended route
     return { path: "/login", query: { redirect: to.fullPath } };
