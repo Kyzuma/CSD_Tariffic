@@ -38,7 +38,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/**", "/public/**").permitAll()
                         .requestMatchers(antMatcher("/**/public/**")).permitAll() // works, not parsed by
-                                                                                    // PathPatternParser
+                        .requestMatchers("/admin/**").hasRole("ADMIN") // PathPatternParser
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         // 1) Validate Cognito JWTs
@@ -90,7 +90,6 @@ public class SecurityConfig {
             List<String> groups = (List<String>) jwt.getClaims().getOrDefault("cognito:groups", List.of());
             List<GrantedAuthority> roles = groups.stream()
                     .map(g -> new SimpleGrantedAuthority("ROLE_" + g.toUpperCase())).collect(Collectors.toList());
-
             return roles.stream().collect(Collectors.toSet()); // include only roles if you prefer
             // If you also want scopes, merge: new HashSet<>(Stream.concat(base.stream(),
             // roles.stream()).toList());
