@@ -67,4 +67,13 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
             + "AND t.originCountry.isocode = :originIso " + "AND t.destinationCountry.isocode = :destinationIso")
     List<Tariff> findByHsCodeAndOriginIsoAndDestinationIso(@Param("hsCode") String hsCode,
             @Param("originIso") String originIso, @Param("destinationIso") String destinationIso);
+
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry " + "ORDER BY t.rate ASC")
+    List<Tariff> findAllOrderByRateAsc();
+
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry " + "ORDER BY t.rate DESC")
+    List<Tariff> findAllOrderByRateDesc();
+
 }

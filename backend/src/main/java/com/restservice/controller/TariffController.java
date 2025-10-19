@@ -194,4 +194,16 @@ public class TariffController {
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtos);
     }
+
+    @GetMapping("/sorted")
+    public ResponseEntity<List<TariffDTO>> getTariffsSorted(@RequestParam(defaultValue = "asc") String order) { // desc
+                                                                                                                // or
+                                                                                                                // asc
+
+        List<TariffDTO> dtos = tariffService.getAllSortedByRate(order).stream().map(TariffDTO::from)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(dtos);
+    }
+
 }

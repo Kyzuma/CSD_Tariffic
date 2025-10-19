@@ -112,4 +112,14 @@ public class TariffService {
         }
         return repo.save(newTariff);
     }
+
+    @Transactional
+    public List<Tariff> getAllSortedByRate(String order) {
+        if ("desc".equalsIgnoreCase(order)) {
+            return repo.findAllOrderByRateDesc();
+        } else {
+            return repo.findAllOrderByRateAsc();
+        }
+    }
+
 }
