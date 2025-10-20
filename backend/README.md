@@ -1,6 +1,6 @@
-# 🧪 CS203 Backend Testing Setup  
->
-> *"Need that A+ so I'm trying hard 💪"*
+# 🧪 CS203 Backend Testing Setup
+
+> _"Need that A+ so I'm trying hard 💪"_
 
 ## ✅ Project Setup Overview
 
@@ -41,10 +41,10 @@ backend/
 
 - Simple REST API (`/greeting`)
 - Test coverage using **JUnit 5** and **MockMVC**
-- Follows a clean folder structure:  
-  - `controller/` for REST controllers  
-  - `model/` for data classes  
-  - `repository/` for data access  
+- Follows a clean folder structure:
+  - `controller/` for REST controllers
+  - `model/` for data classes
+  - `repository/` for data access
   - `service/` for business logic
 
 ### 2. SonarCloud (Free Tier)

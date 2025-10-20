@@ -36,10 +36,8 @@ export function renderGlobeLib({
 
   if (!svgEl || !topo) return { destroy() {} };
 
-  const getIsoCode = (location) =>
-    location ? String(location).split(" ")[0] : null;
-  const sourceIso = getIsoCode(theForm.from);
-  const destIso = getIsoCode(theForm.to);
+  const sourceIso = theForm.from?.isocode;
+  const destIso = theForm.to?.isocode;
 
   // bail if mapping isn't ready
   if (!isoMap || !Object.keys(isoMap).length) {
