@@ -38,18 +38,18 @@ const routes = [
     component: () => import("@/components/Tariffs.vue"),
     meta: { public: true },
   },
-  // {
-  //   path: "/Tariffs/:id",
-  //   name: "Tariffs Details",
-  //   component: () => import("@/components/TariffsDetails.vue"),
-  //   meta: { inmenu: false, public: true },
-  // },
-  // {
-  //   path: "/Tariffs/add",
-  //   name: "Create Tariffs",
-  //   component: () => import("@/components/TariffsDetails.vue"),
-  //   meta: { inmenu: false },
-  // },
+  {
+    path: "/Tariffs/:id",
+    name: "Tariffs Details",
+    component: () => import("@/components/TariffsDetails.vue"),
+    meta: { inmenu: false, public: true },
+  },
+  {
+    path: "/Tariffs/add",
+    name: "Create Tariffs",
+    component: () => import("@/components/TariffsDetails.vue"),
+    meta: { inmenu: false },
+  },
   {
     path: "/auth/callback",
     name: "auth-callback",
@@ -91,24 +91,24 @@ const routes = [
     component: () => import("@/components/HSCodes.vue"),
     meta: { public: true },
   },
-  {
-    path: "/hs/chapter/:code",
-    name: "hs-chapter",
-    component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/hs/heading/:code",
-    name: "hs-heading",
-    component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/hs/subheading/:code",
-    name: "hs-subheading",
-    component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false, public: true },
-  },
+  // {
+  //   path: "/hs/chapter/:code",
+  //   name: "hs-chapter",
+  //   component: () => import("@/components/HsDetail.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
+  // {
+  //   path: "/hs/heading/:code",
+  //   name: "hs-heading",
+  //   component: () => import("@/components/HsDetail.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
+  // {
+  //   path: "/hs/subheading/:code",
+  //   name: "hs-subheading",
+  //   component: () => import("@/components/HsDetail.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
 
   { path: "/:pathMatch(.*)*", redirect: "/", meta: { inmenu: false } },
 ];
