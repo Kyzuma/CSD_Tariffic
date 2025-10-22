@@ -1,8 +1,11 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { http } from "@/lib/http";
-import { fetchMe as apiFetchMe, ensureAuth as apiEnsureAuth } from '@/lib/authApi';
-import { useAuthStore } from '@/stores/auth';
-import { getCurrentInstance } from 'vue';
+import {
+  fetchMe as apiFetchMe,
+  ensureAuth as apiEnsureAuth,
+} from "@/lib/authApi";
+import { useAuthStore } from "@/stores/auth";
+import { getCurrentInstance } from "vue";
 
 /** ----------------- Routes ----------------- **/
 const routes = [

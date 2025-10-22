@@ -4,9 +4,7 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">HS Codes</h1>
-        <p class="text-slate-500">
-          Browse chapters, headings, and subheadings
-        </p>
+        <p class="text-slate-500">Browse chapters, headings, and subheadings</p>
       </div>
 
       <div class="flex items-center gap-2">
@@ -36,8 +34,17 @@
             class="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 grid place-items-center rounded text-slate-400 hover:bg-slate-100"
             aria-label="Clear search"
           >
-            <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-              <path fill-rule="evenodd" d="M4.22 4.22a.75.75 0 011.06 0L10 8.94l4.72-4.72a.75.75 0 111.06 1.06L11.06 10l4.72 4.72a.75.75 0 11-1.06 1.06L10 11.06l-4.72 4.72a.75.75 0 11-1.06-1.06L8.94 10 4.22 5.28a.75.75 0 010-1.06z" clip-rule="evenodd" />
+            <svg
+              class="h-3 w-3"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M4.22 4.22a.75.75 0 011.06 0L10 8.94l4.72-4.72a.75.75 0 111.06 1.06L11.06 10l4.72 4.72a.75.75 0 11-1.06 1.06L10 11.06l-4.72 4.72a.75.75 0 11-1.06-1.06L8.94 10 4.22 5.28a.75.75 0 010-1.06z"
+                clip-rule="evenodd"
+              />
             </svg>
           </button>
         </div>
@@ -59,17 +66,21 @@
         <tbody>
           <!-- CHAPTERS -->
           <template v-for="ch in filteredChapters" :key="`chapter-${ch.code}`">
-            <tr :class="[
-              'border-t border-slate-100 hover:bg-slate-50/60',
-              ch.highlight ? 'bg-yellow-100' : ''
-            ]">
+            <tr
+              :class="[
+                'border-t border-slate-100 hover:bg-slate-50/60',
+                ch.highlight ? 'bg-yellow-100' : '',
+              ]"
+            >
               <td class="px-2 py-2 align-top">
                 <button
                   class="h-7 w-7 grid place-items-center rounded-lg border border-slate-300 hover:bg-slate-100"
                   type="button"
                   @click="toggle('chapter', ch.code)"
                 >
-                  <span v-if="isOpen('chapter', ch.code)" class="text-xs">−</span>
+                  <span v-if="isOpen('chapter', ch.code)" class="text-xs"
+                    >−</span
+                  >
                   <span v-else class="text-xs">+</span>
                 </button>
               </td>
@@ -92,10 +103,12 @@
                       v-for="hd in ch.headings"
                       :key="`heading-${ch.code}-${hd.code}`"
                     >
-                      <tr :class="[
-                        'border-t border-slate-100 hover:bg-slate-50/40',
-                        hd.highlight ? 'bg-yellow-100' : ''
-                      ]">
+                      <tr
+                        :class="[
+                          'border-t border-slate-100 hover:bg-slate-50/40',
+                          hd.highlight ? 'bg-yellow-100' : '',
+                        ]"
+                      >
                         <td class="px-2 py-2 w-10">
                           <button
                             class="h-6 w-6 grid place-items-center rounded-lg border border-slate-300 hover:bg-slate-100"
@@ -130,10 +143,12 @@
                                 :key="`subheading-${ch.code}-${hd.code}-${sh.code}`"
                                 :class="[
                                   'border-t border-slate-100 hover:bg-slate-50/30',
-                                  sh.highlight ? 'bg-yellow-100' : ''
+                                  sh.highlight ? 'bg-yellow-100' : '',
                                 ]"
                               >
-                                <td class="px-4 py-2 w-36 font-medium text-slate-900">
+                                <td
+                                  class="px-4 py-2 w-36 font-medium text-slate-900"
+                                >
                                   {{ sh.code }}
                                 </td>
                                 <td class="px-4 py-2 text-slate-800">
@@ -144,7 +159,7 @@
 
                               <!-- Loading skeleton under a heading when more data coming -->
                               <tr
-                                v-for="n in (loading ? 2 : 0)"
+                                v-for="n in loading ? 2 : 0"
                                 :key="`sk-${hd.code}-${n}`"
                                 class="border-t border-slate-100"
                               >
@@ -178,14 +193,32 @@
       </table>
 
       <!-- Footer: auto-load status (no button) -->
-      <div class="p-4 flex items-center justify-between border-t border-slate-100">
+      <div
+        class="p-4 flex items-center justify-between border-t border-slate-100"
+      >
         <div class="flex items-center gap-2">
           <span class="text-xs text-slate-500">
             <template v-if="loading">
               <span class="inline-flex items-center gap-2">
-                <svg class="animate-spin h-4 w-4 text-brand-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <svg
+                  class="animate-spin h-4 w-4 text-brand-600"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
                 </svg>
                 Loading more HS codes...
               </span>
@@ -212,13 +245,13 @@ import { RouterLink } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
 
 /** ----------------- Remote state (cursor) ----------------- **/
-const rows = ref([]);     // stream of item rows from backend (hs_code_flat view)
-const next = ref(null);   // next cursor (full_code) from backend
+const rows = ref([]); // stream of item rows from backend (hs_code_flat view)
+const next = ref(null); // next cursor (full_code) from backend
 const loading = ref(false);
 const errorMsg = ref("");
-const hasFatalError = ref(false);  // flag to stop loading on server errors
+const hasFatalError = ref(false); // flag to stop loading on server errors
 
-const size = ref(200);     // window size per request (smaller batches for smoother scrolling)
+const size = ref(200); // window size per request (smaller batches for smoother scrolling)
 
 async function fetchWindow(after = null, limit = 200) {
   const params = new URLSearchParams();
@@ -227,11 +260,11 @@ async function fetchWindow(after = null, limit = 200) {
 
   try {
     const { data } = await http.get(
-      `/hscodesflat/public/cursor?${params.toString()}`
+      `/hscodesflat/public/cursor?${params.toString()}`,
     );
     return data;
   } catch (err) {
-    if(err.response && err.response.status === 404) {
+    if (err.response && err.response.status === 404) {
       // No more data
       return { items: [], next: null };
     }
@@ -240,7 +273,11 @@ async function fetchWindow(after = null, limit = 200) {
 }
 
 async function loadMore() {
-  if (loading.value || hasFatalError.value || (next.value === null && rows.value.length > 0)) {
+  if (
+    loading.value ||
+    hasFatalError.value ||
+    (next.value === null && rows.value.length > 0)
+  ) {
     return;
   }
   loading.value = true;
@@ -294,7 +331,7 @@ function setupObserver() {
         }
       }
     },
-    { root: null, rootMargin: "800px", threshold: 0 }
+    { root: null, rootMargin: "800px", threshold: 0 },
   );
   if (sentinel.value) {
     observer.observe(sentinel.value);
@@ -313,8 +350,7 @@ function setupScrollFallback() {
   onScroll = () => {
     if (loading.value || !next.value) return;
     const nearBottom =
-      window.innerHeight + window.scrollY >=
-      document.body.offsetHeight - 1000; // ~1000px from bottom for earlier trigger
+      window.innerHeight + window.scrollY >= document.body.offsetHeight - 1000; // ~1000px from bottom for earlier trigger
     if (nearBottom) loadMore();
   };
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -333,12 +369,12 @@ function setupInitialLoader() {
     if (!next.value || loading.value || hasFatalError.value) {
       return;
     }
-    
+
     await loadMore();
     // Check again after a short delay to allow DOM update
     initialLoaderTimer = setTimeout(checkAndLoad, 100);
   };
-  
+
   // Start checking after first load completes
   initialLoaderTimer = setTimeout(checkAndLoad, 500);
 }
@@ -361,15 +397,25 @@ const chapters = computed(() => {
     const chapterCode = r.chapterCode;
     const chapterTitle = r.chapterDesc;
     const headingCode = r.headingCode;
-    const headingDisplay = String(r.chapterCode ?? "") + String(r.headingCode ?? "");
+    const headingDisplay =
+      String(r.chapterCode ?? "") + String(r.headingCode ?? "");
     const headingTitle = r.headingDesc;
     const subCode = r.displayCode || r.fullCode;
     const subTitle = r.itemDesc || r.combinedDesc;
 
     // Check if this row matches the search at any level
-    const chapterMatch = !q || String(chapterCode).toLowerCase().includes(q) || String(chapterTitle).toLowerCase().includes(q);
-    const headingMatch = !q || String(headingDisplay).toLowerCase().includes(q) || String(headingTitle).toLowerCase().includes(q);
-    const subMatch = !q || String(subCode).toLowerCase().includes(q) || String(subTitle).toLowerCase().includes(q);
+    const chapterMatch =
+      !q ||
+      String(chapterCode).toLowerCase().includes(q) ||
+      String(chapterTitle).toLowerCase().includes(q);
+    const headingMatch =
+      !q ||
+      String(headingDisplay).toLowerCase().includes(q) ||
+      String(headingTitle).toLowerCase().includes(q);
+    const subMatch =
+      !q ||
+      String(subCode).toLowerCase().includes(q) ||
+      String(subTitle).toLowerCase().includes(q);
 
     // If searching and nothing matches, skip this row
     if (q && !chapterMatch && !headingMatch && !subMatch) {
@@ -397,7 +443,7 @@ const chapters = computed(() => {
       });
     }
     const hdNode = chNode.headings.get(headingDisplay);
-    
+
     // Add subheading
     hdNode.subheadings.push({
       code: subCode,
@@ -420,12 +466,21 @@ const chapters = computed(() => {
 
   // Convert to sorted array
   const out = [];
-  for (const ch of Array.from(chMap.values()).sort((a, b) => a.code.localeCompare(b.code))) {
-    const hdArray = Array.from(ch.headings.values()).sort((a, b) => a.code.localeCompare(b.code));
+  for (const ch of Array.from(chMap.values()).sort((a, b) =>
+    a.code.localeCompare(b.code),
+  )) {
+    const hdArray = Array.from(ch.headings.values()).sort((a, b) =>
+      a.code.localeCompare(b.code),
+    );
     for (const hd of hdArray) {
       hd.subheadings.sort((a, b) => a.code.localeCompare(b.code));
     }
-    out.push({ code: ch.code, title: ch.title, headings: hdArray, highlight: ch.highlight });
+    out.push({
+      code: ch.code,
+      title: ch.title,
+      headings: hdArray,
+      highlight: ch.highlight,
+    });
   }
   return out;
 });
