@@ -38,18 +38,18 @@ const routes = [
     component: () => import("@/components/Tariffs.vue"),
     meta: { public: true },
   },
-  {
-    path: "/Tariffs/:id",
-    name: "Tariffs Details",
-    component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/Tariffs/add",
-    name: "Create Tariffs",
-    component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false },
-  },
+  // {
+  //   path: "/Tariffs/:id",
+  //   name: "Tariffs Details",
+  //   component: () => import("@/components/TariffsDetails.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
+  // {
+  //   path: "/Tariffs/add",
+  //   name: "Create Tariffs",
+  //   component: () => import("@/components/TariffsDetails.vue"),
+  //   meta: { inmenu: false },
+  // },
   {
     path: "/auth/callback",
     name: "auth-callback",
