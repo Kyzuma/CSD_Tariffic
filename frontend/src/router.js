@@ -1,8 +1,11 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { http } from "@/lib/http";
-import { fetchMe as apiFetchMe, ensureAuth as apiEnsureAuth } from '@/lib/authApi';
-import { useAuthStore } from '@/stores/auth';
-import { getCurrentInstance } from 'vue';
+import {
+  fetchMe as apiFetchMe,
+  ensureAuth as apiEnsureAuth,
+} from "@/lib/authApi";
+import { useAuthStore } from "@/stores/auth";
+import { getCurrentInstance } from "vue";
 
 /** ----------------- Routes ----------------- **/
 const routes = [
@@ -35,18 +38,18 @@ const routes = [
     component: () => import("@/components/Tariffs.vue"),
     meta: { public: true },
   },
-  {
-    path: "/Tariffs/:id",
-    name: "Tariffs Details",
-    component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/Tariffs/add",
-    name: "Create Tariffs",
-    component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false },
-  },
+  // {
+  //   path: "/Tariffs/:id",
+  //   name: "Tariffs Details",
+  //   component: () => import("@/components/TariffsDetails.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
+  // {
+  //   path: "/Tariffs/add",
+  //   name: "Create Tariffs",
+  //   component: () => import("@/components/TariffsDetails.vue"),
+  //   meta: { inmenu: false },
+  // },
   {
     path: "/auth/callback",
     name: "auth-callback",
