@@ -1,10 +1,10 @@
 <template>
   <div class="wrapper">
-    <div class="left-section">
-      <div class="clock-body">
+    <!-- Hero Clock Section -->
+    <div class="hero-section">
+      <div class="hero-content">
         <div class="analog-clock-container">
           <div class="clock-glow"></div>
-
           <div class="clock-face">
             <div
               v-for="i in 12"
@@ -13,19 +13,15 @@
               :class="i % 3 === 0 ? 'major' : 'minor'"
               :style="{ transform: `rotate(${(i - 1) * 30}deg)` }"
             ></div>
-
             <div class="center-dot"></div>
-
             <div
               class="hand hour-hand"
               :style="{ transform: `rotate(${angles.hour}deg)` }"
             ></div>
-
             <div
               class="hand minute-hand"
               :style="{ transform: `rotate(${angles.minute}deg)` }"
             ></div>
-
             <div
               class="hand second-hand"
               :style="{ transform: `rotate(${angles.second}deg)` }"
@@ -33,60 +29,131 @@
           </div>
         </div>
 
-        <div class="digital-display">
-          <div class="day">{{ day }}</div>
-          <div class="date">{{ month }} {{ date }}, {{ year }}</div>
-          <div class="time-container">
-            <div class="time">
-              <span class="time-digit">{{ hours }}</span>
-              <span class="time-separator">:</span>
-              <span class="time-digit">{{ minutes }}</span>
-              <span class="time-separator">:</span>
-              <span class="time-digit seconds">{{ seconds }}</span>
+        <div class="hero-text">
+          <div class="date-display">
+            <div class="day">{{ day }}</div>
+            <div class="date">{{ month }} {{ date }}, {{ year }}</div>
+          </div>
+          <div class="time-display">
+            <span class="time-digit">{{ hours }}</span>
+            <span class="time-separator">:</span>
+            <span class="time-digit">{{ minutes }}</span>
+            <span class="time-separator">:</span>
+            <span class="time-digit seconds">{{ seconds }}</span>
+            <span class="period">{{ period }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div class="dashboard-grid">
+      <!-- Calendar Card -->
+      <div class="dashboard-card calendar-card">
+        <div class="card-header">
+          <h2 class="card-title">Calendar</h2>
+          <div class="calendar-controls">
+            <button @click="previousMonth" class="nav-button">‹</button>
+            <span class="calendar-month"
+              >{{ calendarMonth }} {{ calendarYear }}</span
+            >
+            <button @click="nextMonth" class="nav-button">›</button>
+          </div>
+        </div>
+
+        <div class="card-content">
+          <div class="calendar-grid">
+            <div v-for="day in weekDays" :key="day" class="week-day">
+              {{ day }}
             </div>
-            <div class="period">{{ period }}</div>
+            <div
+              v-for="(day, index) in calendarDays"
+              :key="index"
+              class="calendar-day"
+              :class="{
+                'other-month': !day.isCurrentMonth,
+                today: day.isToday,
+                'has-notification': hasNotificationOnDate(day.fullDate),
+              }"
+            >
+              {{ day.date }}
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="updates-section">
-        <h2 class="section-title">Recent Updates</h2>
-        <div class="updates-list">
-          <div v-if="recentUpdates.length === 0" class="empty-state">
-            <div class="empty-row"></div>
-            <div class="empty-row"></div>
-            <div class="empty-row"></div>
-          </div>
-          <div v-else>
-            <div
-              v-for="(update, index) in recentUpdates"
-              :key="index"
-              class="update-item"
-            >
-              <div class="update-date">{{ update.date }}</div>
-              <div class="update-text">{{ update.text }}</div>
+      <!-- Recent Updates Card -->
+      <div class="dashboard-card updates-card">
+        <div class="card-header">
+          <h2 class="card-title">Recent Updates</h2>
+        </div>
+
+        <div class="card-content">
+          <div class="updates-list">
+            <div v-if="recentUpdates.length === 0" class="empty-state">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                class="empty-icon"
+              >
+                <path
+                  d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c.966 0 1.89.166 2.75.47a.75.75 0 001-.708V4.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z"
+                />
+              </svg>
+              <p class="empty-text">No recent updates</p>
+            </div>
+            <div v-else>
+              <div
+                v-for="(update, index) in recentUpdates"
+                :key="index"
+                class="update-item"
+              >
+                <div class="update-indicator"></div>
+                <div class="update-details">
+                  <div class="update-date">{{ update.date }}</div>
+                  <div class="update-text">{{ update.text }}</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="updates-section">
-        <h2 class="section-title">Upcoming Changes</h2>
-        <div class="updates-list">
-          <div v-if="upcomingChanges.length === 0" class="empty-state">
-            <div class="empty-row"></div>
-            <div class="empty-row"></div>
-            <div class="empty-row"></div>
-          </div>
-          <div v-else>
-            <div
-              v-for="(change, index) in upcomingChanges"
-              :key="index"
-              class="update-item"
-            >
-              <div class="update-date">{{ change.date }}</div>
-              <div class="update-content">
-                <div class="update-text">{{ change.text }}</div>
+      <!-- Upcoming Changes Card -->
+      <div class="dashboard-card changes-card">
+        <div class="card-header">
+          <h2 class="card-title">Upcoming Changes</h2>
+        </div>
+
+        <div class="card-content">
+          <div class="updates-list">
+            <div v-if="upcomingChanges.length === 0" class="empty-state">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                class="empty-icon"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+              <p class="empty-text">No upcoming changes</p>
+            </div>
+            <div v-else>
+              <div
+                v-for="(change, index) in upcomingChanges"
+                :key="index"
+                class="update-item"
+              >
+                <div class="update-indicator upcoming"></div>
+                <div class="update-details">
+                  <div class="update-date">{{ change.date }}</div>
+                  <div class="update-text">{{ change.text }}</div>
+                </div>
                 <button
                   @click="toggleNotification(change)"
                   class="notify-button"
@@ -115,35 +182,6 @@
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="right-section">
-      <div class="calendar-section">
-        <div class="calendar-header">
-          <button @click="previousMonth" class="nav-button">‹</button>
-          <h2 class="calendar-title">{{ calendarMonth }} {{ calendarYear }}</h2>
-          <button @click="nextMonth" class="nav-button">›</button>
-        </div>
-
-        <div class="calendar-grid">
-          <div v-for="day in weekDays" :key="day" class="week-day">
-            {{ day }}
-          </div>
-
-          <div
-            v-for="(day, index) in calendarDays"
-            :key="index"
-            class="calendar-day"
-            :class="{
-              'other-month': !day.isCurrentMonth,
-              today: day.isToday,
-              'has-notification': hasNotificationOnDate(day.fullDate),
-            }"
-          >
-            {{ day.date }}
           </div>
         </div>
       </div>
@@ -494,39 +532,35 @@ onBeforeUnmount(() => {
 .wrapper {
   height: 100%;
   display: flex;
+  flex-direction: column;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #ebe7d1;
-  padding: 20px;
-  gap: 20px;
+  padding: 24px;
+  gap: 24px;
+}
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(
+    135deg,
+    rgba(193, 123, 99, 0.15) 0%,
+    rgba(139, 125, 107, 0.15) 100%
+  );
+  border-radius: 24px;
+  box-shadow:
+    0 8px 32px rgba(139, 125, 107, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
-.left-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-height: 65vh;
-}
-
-.right-section {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  max-height: 65vh;
-}
-
-/* Clock Section */
-.clock-body {
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(10px);
+.hero-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 20px 24px;
-  gap: 24px;
+  justify-content: center;
+  padding: 32px 48px;
+  gap: 48px;
 }
 
 .analog-clock-container {
@@ -539,49 +573,52 @@ onBeforeUnmount(() => {
 
 .clock-glow {
   position: absolute;
-  width: 110px;
-  height: 110px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(139, 125, 107, 0.08) 0%,
+    rgba(193, 123, 99, 0.15) 0%,
     transparent 70%
   );
-  filter: blur(10px);
+  filter: blur(20px);
 }
 
 .clock-face {
   position: relative;
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #e8e8e8 0%, #e8e5df 100%);
+  background: linear-gradient(145deg, #ffffff 0%, #f5f5f0 100%);
   box-shadow:
-    inset 0 2px 8px rgba(139, 125, 107, 0.08),
-    0 4px 16px rgba(139, 125, 107, 0.12),
-    0 8px 32px rgba(139, 125, 107, 0.06);
+    inset 0 2px 12px rgba(139, 125, 107, 0.1),
+    0 8px 32px rgba(139, 125, 107, 0.15),
+    0 16px 64px rgba(139, 125, 107, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.8);
 }
 
 .hour-marker {
   position: absolute;
   width: 2px;
   background: rgba(139, 125, 107, 0.4);
-  top: 5px;
+  top: 6px;
   left: 50%;
   margin-left: -1px;
-  transform-origin: 1px 45px;
+  transform-origin: 1px 54px;
   border-radius: 2px;
 }
 
 .hour-marker.major {
-  height: 8px;
+  height: 9px;
+  background: rgba(139, 125, 107, 0.6);
+  width: 2px;
 }
 
 .hour-marker.minor {
-  height: 5px;
+  height: 6px;
 }
 
 .center-dot {
@@ -589,9 +626,10 @@ onBeforeUnmount(() => {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #8b7d6b 0%, #6d6256 100%);
-  box-shadow: 0 2px 8px rgba(139, 125, 107, 0.3);
+  background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
+  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.4);
   z-index: 30;
+  border: 2px solid rgba(255, 255, 255, 0.8);
 }
 
 .hand {
@@ -604,41 +642,51 @@ onBeforeUnmount(() => {
 
 .hour-hand {
   width: 4px;
-  height: 30px;
+  height: 36px;
   background: linear-gradient(to bottom, #6d6256 0%, #5a5046 100%);
-  box-shadow: 0 2px 4px rgba(139, 125, 107, 0.3);
+  box-shadow: 0 2px 6px rgba(139, 125, 107, 0.4);
   z-index: 20;
+  border-radius: 3px;
 }
 
 .minute-hand {
   width: 3px;
-  height: 40px;
+  height: 48px;
   background: linear-gradient(to bottom, #5a5046 0%, #4a4039 100%);
-  box-shadow: 0 2px 4px rgba(139, 125, 107, 0.3);
+  box-shadow: 0 2px 6px rgba(139, 125, 107, 0.4);
   border-radius: 2px;
   z-index: 20;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .second-hand {
-  width: 1.5px;
-  height: 45px;
+  width: 2px;
+  height: 54px;
   background: linear-gradient(to bottom, #c17b63 0%, #a65f47 100%);
-  box-shadow: 0 2px 4px rgba(193, 123, 99, 0.4);
+  box-shadow: 0 2px 6px rgba(193, 123, 99, 0.5);
   border-radius: 1px;
-  z-index: 20;
+  z-index: 25;
   transition: transform 0.05s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.digital-display {
-  flex: 1;
+/* Hero Text */
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.date-display {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .day {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: rgba(109, 98, 86, 0.6);
-  margin-bottom: 3px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
@@ -647,24 +695,18 @@ onBeforeUnmount(() => {
   font-size: 20px;
   font-weight: 600;
   color: #5a5046;
-  margin-bottom: 12px;
   letter-spacing: -0.5px;
 }
 
-.time-container {
+.time-display {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-}
-
-.time {
-  display: flex;
-  gap: 2px;
-  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .time-digit {
-  font-size: 38px;
+  font-size: 42px;
   font-weight: 300;
   color: #3d3530;
   letter-spacing: -2px;
@@ -672,61 +714,102 @@ onBeforeUnmount(() => {
 }
 
 .time-separator {
-  font-size: 38px;
+  font-size: 42px;
   font-weight: 300;
   color: rgba(109, 98, 86, 0.3);
   line-height: 1;
+  margin: 0 -4px;
 }
 
 .time-digit.seconds {
   color: rgba(109, 98, 86, 0.5);
+  font-size: 36px;
 }
 
 .period {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   color: rgba(109, 98, 86, 0.7);
+  margin-left: 2px;
 }
 
-/* Updates Section */
-.updates-section {
-  border-radius: 16px;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(10px);
+/* Dashboard Grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 24px;
   flex: 1;
+}
+
+.dashboard-card {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  box-shadow:
+    0 8px 24px rgba(139, 125, 107, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition: all 0.3s ease;
+  max-height: 450px;
+  min-height: 300px;
 }
 
-.section-title {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 12px;
-  letter-spacing: -0.5px;
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid rgba(139, 125, 107, 0.1);
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 700;
   color: #3d3530;
+  letter-spacing: -0.5px;
 }
 
+.badge {
+  background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.3);
+}
+
+.card-content {
+  flex: 1;
+  padding: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Updates List */
 .updates-list {
   flex: 1;
   overflow-y: auto;
-  padding-right: 4px;
+  padding-right: 8px;
 }
 
 .updates-list::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 
 .updates-list::-webkit-scrollbar-track {
-  background: rgba(139, 125, 107, 0.1);
-  border-radius: 3px;
+  background: rgba(139, 125, 107, 0.08);
+  border-radius: 4px;
 }
 
 .updates-list::-webkit-scrollbar-thumb {
-  background: rgba(139, 125, 107, 0.3);
-  border-radius: 3px;
+  background: rgba(139, 125, 107, 0.25);
+  border-radius: 4px;
+  transition: background 0.2s ease;
 }
 
 .updates-list::-webkit-scrollbar-thumb:hover {
@@ -736,80 +819,91 @@ onBeforeUnmount(() => {
 .empty-state {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  gap: 12px;
 }
 
-.empty-row {
-  height: 40px;
-  border-radius: 8px;
-  background: rgba(139, 125, 107, 0.1);
-  animation: pulse 2s ease-in-out infinite;
+.empty-icon {
+  width: 48px;
+  height: 48px;
+  color: rgba(139, 125, 107, 0.3);
+  opacity: 0.6;
 }
 
-.empty-row:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.empty-row:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 0.7;
-  }
+.empty-text {
+  font-size: 14px;
+  color: rgba(109, 98, 86, 0.5);
+  font-weight: 500;
 }
 
 .update-item {
-  padding: 12px;
-  border-radius: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 12px;
+  border-radius: 10px;
   margin-bottom: 8px;
   background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(139, 125, 107, 0.08);
   transition: all 0.2s ease;
 }
 
 .update-item:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(139, 125, 107, 0.15);
   transform: translateX(4px);
-  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 12px rgba(139, 125, 107, 0.1);
+}
+
+.update-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b7d6b 0%, #6d6256 100%);
+  margin-top: 6px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(139, 125, 107, 0.3);
+}
+
+.update-indicator.upcoming {
+  background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
+  box-shadow: 0 2px 6px rgba(193, 123, 99, 0.3);
+}
+
+.update-details {
+  flex: 1;
+  min-width: 0;
 }
 
 .update-date {
-  font-size: 10px;
-  font-weight: 600;
-  margin-bottom: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
   color: rgba(109, 98, 86, 0.6);
 }
 
-.update-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .update-text {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: #5a5046;
-  flex: 1;
+  word-wrap: break-word;
 }
 
 .notify-button {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   border: none;
   background: rgba(139, 125, 107, 0.1);
   color: rgba(139, 125, 107, 0.5);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -817,67 +911,55 @@ onBeforeUnmount(() => {
 }
 
 .notify-button:hover {
-  background: rgba(139, 125, 107, 0.15);
-  color: rgba(139, 125, 107, 0.7);
-  transform: scale(1.05);
+  background: rgba(139, 125, 107, 0.2);
+  color: rgba(139, 125, 107, 0.8);
+  transform: scale(1.08);
 }
 
 .notify-button.active {
   background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
   color: white;
-  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.3);
+  box-shadow: 0 3px 12px rgba(193, 123, 99, 0.4);
 }
 
 .notify-button.active:hover {
   background: linear-gradient(135deg, #d08b73 0%, #b66f57 100%);
+  box-shadow: 0 4px 16px rgba(193, 123, 99, 0.5);
 }
 
 .bell-icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
-/* Calendar Section */
-.calendar-section {
-  border-radius: 16px;
-  padding: 24px;
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(10px);
-  height: 100%;
-  min-height: 400px;
-  max-height: 600px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.calendar-header {
+/* Calendar Controls */
+.calendar-controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
+  gap: 4px;
 }
 
-.calendar-title {
-  font-size: clamp(18px, 3vw, 22px);
+.calendar-month {
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.5px;
-  color: #3d3530;
+  color: #5a5046;
+  letter-spacing: -0.3px;
+  width: 120px;
   text-align: center;
-  flex: 1;
+  flex-shrink: 0;
 }
 
 .nav-button {
-  width: clamp(32px, 5vw, 36px);
-  height: clamp(32px, 5vw, 36px);
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   border: none;
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(139, 125, 107, 0.1);
   color: #5a5046;
-  font-size: clamp(16px, 3vw, 20px);
+  font-size: 20px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -885,182 +967,278 @@ onBeforeUnmount(() => {
 }
 
 .nav-button:hover {
-  background: rgba(255, 255, 255, 1);
-  transform: scale(1.05);
+  background: rgba(139, 125, 107, 0.2);
+  transform: scale(1.08);
+  color: #3d3530;
 }
 
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: auto repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, 1fr);
   gap: 6px;
-  flex: 1;
-  overflow: visible;
-  padding: 0 4px;
-  min-height: 0;
-  min-width: 0;
-  width: 100%;
+  margin-top: 8px;
+  min-height: 200px;
 }
 
 .week-day {
   text-align: center;
-  font-size: clamp(11px, 2vw, 14px);
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   color: rgba(109, 98, 86, 0.6);
-  padding: 12px 0;
+  padding: 8px 0;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
+  min-height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
 }
 
 .calendar-day {
-  aspect-ratio: 1;
+  min-height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  font-size: clamp(12px, 2.5vw, 15px);
+  font-size: 13px;
   font-weight: 500;
   color: #3d3530;
   cursor: pointer;
-  transition: all 0.2s ease;
-  background: rgba(255, 255, 255, 0.3);
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  max-height: 100%;
+  transition: all 0.25s ease;
+  background: rgba(255, 255, 255, 0.4);
   position: relative;
-  box-sizing: border-box;
+  border: 1px solid rgba(139, 125, 107, 0.08);
+  padding: 4px;
 }
 
 .calendar-day:hover {
-  background: rgba(255, 255, 255, 0.8);
-  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(139, 125, 107, 0.2);
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(139, 125, 107, 0.1);
 }
 
 .calendar-day.other-month {
   color: rgba(109, 98, 86, 0.25);
   background: transparent;
+  border-color: transparent;
   cursor: default;
 }
 
 .calendar-day.other-month:hover {
   transform: none;
+  box-shadow: none;
 }
 
 .calendar-day.today {
   background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
   color: white;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.3);
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(193, 123, 99, 0.4);
+}
+
+.calendar-day.today:hover {
+  box-shadow: 0 6px 20px rgba(193, 123, 99, 0.5);
 }
 
 .calendar-day.selected {
   background: linear-gradient(135deg, #8b7d6b 0%, #6d6256 100%);
   color: white;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(139, 125, 107, 0.3);
-}
-
-.calendar-day.today.selected {
-  background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
-  box-shadow: 0 2px 12px rgba(193, 123, 99, 0.5);
-}
-
-.calendar-day.has-notification {
-  position: relative;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(139, 125, 107, 0.4);
 }
 
 .calendar-day.has-notification::after {
   content: "";
   position: absolute;
-  bottom: 6px;
+  bottom: 4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 25px;
-  height: 5px;
-  border-radius: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
   background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
-  box-shadow: 0 1px 3px rgba(193, 123, 99, 0.4);
+  box-shadow: 0 1px 4px rgba(193, 123, 99, 0.6);
+}
+
+.calendar-day.today.has-notification::after {
+  background: white;
+  box-shadow: 0 1px 4px rgba(255, 255, 255, 0.6);
 }
 
 /* Responsive */
-@media (max-width: 1200px) {
-  .wrapper {
-    flex-direction: column;
-    max-height: none;
-    overflow: auto;
+@media (max-width: 1400px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
   }
 
-  .left-section,
-  .right-section {
-    flex: none;
-    width: 100%;
-    max-height: none;
-  }
-
-  .updates-section {
-    min-height: 300px;
-  }
-
-  .calendar-section {
-    min-height: 350px;
-    max-height: 500px;
+  .calendar-card {
+    order: -1;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .wrapper {
     padding: 16px;
     gap: 16px;
   }
 
-  .clock-body {
+  .hero-content {
     flex-direction: column;
-    padding: 24px;
-    gap: 20px;
+    padding: 32px 24px;
+    gap: 32px;
   }
 
-  .digital-display {
+  .hero-text {
+    align-items: center;
     text-align: center;
   }
 
-  .time-container {
+  .greeting {
+    font-size: 24px;
+  }
+
+  .time-display {
     justify-content: center;
   }
 
   .time-digit {
+    font-size: 48px;
+  }
+
+  .time-digit.seconds {
     font-size: 40px;
+  }
+
+  .period {
+    font-size: 20px;
   }
 
   .date {
     font-size: 20px;
   }
 
-  .calendar-section {
+  .dashboard-card {
+    border-radius: 16px;
+    max-height: 400px;
+    min-height: 280px;
+  }
+
+  .card-header {
+    padding: 20px 20px 14px;
+  }
+
+  .card-content {
     padding: 16px;
-    min-height: 320px;
-    max-height: 450px;
+  }
+}
+
+@media (max-width: 600px) {
+  .wrapper {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .hero-section {
+    border-radius: 16px;
+  }
+
+  .hero-content {
+    padding: 24px 16px;
+    gap: 24px;
+  }
+
+  .clock-face {
+    width: 120px;
+    height: 120px;
+  }
+
+  .clock-glow {
+    width: 150px;
+    height: 150px;
+  }
+
+  .greeting {
+    font-size: 20px;
+  }
+
+  .time-digit {
+    font-size: 40px;
+  }
+
+  .time-digit.seconds {
+    font-size: 32px;
+  }
+
+  .period {
+    font-size: 18px;
+  }
+
+  .dashboard-grid {
+    gap: 12px;
+  }
+
+  .dashboard-card {
+    border-radius: 12px;
+    max-height: 350px;
+    min-height: 250px;
   }
 
   .calendar-grid {
-    gap: 4px;
+    gap: 3px;
+    min-height: 180px;
   }
 
   .calendar-day {
-    font-size: clamp(10px, 3vw, 14px);
+    font-size: 11px;
+    border-radius: 6px;
+    min-height: 24px;
+    padding: 2px;
   }
 
   .week-day {
-    font-size: clamp(9px, 2.5vw, 12px);
-    padding: 8px 0;
+    font-size: 9px;
+    padding: 6px 0;
+    min-height: 20px;
+    letter-spacing: 0.4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar-grid {
+    gap: 2px;
+    min-height: 160px;
+  }
+
+  .calendar-day {
+    font-size: 10px;
+    border-radius: 4px;
+    min-height: 22px;
+    padding: 1px;
+  }
+
+  .week-day {
+    font-size: 8px;
+    padding: 4px 0;
+    min-height: 18px;
+    letter-spacing: 0.2px;
+  }
+
+  .calendar-controls {
+    gap: 2px;
+  }
+
+  .calendar-month {
+    font-size: 13px;
+    width: 100px;
+  }
+
+  .nav-button {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
   }
 }
 </style>
