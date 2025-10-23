@@ -1,0 +1,1 @@
+ALTER TABLE hs_code ADD COLUMN uom VARCHAR(5);
