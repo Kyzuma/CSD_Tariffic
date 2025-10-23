@@ -1,6 +1,9 @@
--- Add VAT/GST rate column to country table
-ALTER TABLE country
-ADD COLUMN vat_rate DECIMAL(5,2) DEFAULT 0.00;
+-- Add VAT/GST rate column to country table. Remove column first if it already exists
+ALTER TABLE country DROP COLUMN IF EXISTS vat_rate;
+
+-- Then add it back cleanly
+ALTER TABLE country ADD COLUMN vat_rate DECIMAL(5,2) DEFAULT 0.00;
+
 
 -- Update VAT rates for each country
 UPDATE country SET vat_rate = 0 WHERE isocode = 'AF';
