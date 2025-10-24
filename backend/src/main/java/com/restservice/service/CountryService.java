@@ -39,4 +39,8 @@ public class CountryService {
     public void delete(Long id) {
         repo.deleteById(id);
     }
+
+    public Country getByIsocode(String isocode) {
+        return repo.findByIsocode(isocode).orElse(null);
+    }
 }
