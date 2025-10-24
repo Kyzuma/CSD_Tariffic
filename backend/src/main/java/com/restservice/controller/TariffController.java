@@ -18,12 +18,14 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.restservice.controller.HsCodeController.HSCodeDTO;
+import com.restservice.dto.TariffInsightsResponse;
 import com.restservice.model.Country;
 import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
 import com.restservice.repository.CountryRepository;
 import com.restservice.repository.HsCodeRepository;
 import com.restservice.service.TariffService;
+import com.restservice.service.TariffService.CursorPage;
 
 @RestController
 @RequestMapping("/tariffs")
@@ -56,6 +58,9 @@ public class TariffController {
     }
 
     public record ConflictResponse(String code, String message, TariffDTO oldTariff) {
+    }
+
+    public record TariffPageResponse(List<TariffDTO> items, Integer nextCursor, boolean hasMore) {
     }
 
     // Helper method to convert TariffDTO to Tariff entity
@@ -130,9 +135,11 @@ public class TariffController {
 
     // Get all tariffs
     @GetMapping("/public")
-    public ResponseEntity<List<TariffDTO>> getAllTariffs() {
-        List<TariffDTO> dtos = tariffService.getAll().stream().map(TariffDTO::from).collect(Collectors.toList());
-        return ResponseEntity.ok(dtos);
+    public ResponseEntity<TariffPageResponse> getAllTariffs(@RequestParam(required = false) Integer cursor,
+            @RequestParam(defaultValue = "100") Integer limit) {
+        CursorPage<Tariff> page = tariffService.getPublicPage(cursor, limit);
+        List<TariffDTO> dtos = page.items().stream().map(TariffDTO::from).collect(Collectors.toList());
+        return ResponseEntity.ok(new TariffPageResponse(dtos, page.nextCursor(), page.hasMore()));
     }
 
     // Get tariff by ID --> DONE
@@ -143,6 +150,11 @@ public class TariffController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(TariffDTO.from(tariff));
+    }
+
+    @GetMapping("/public/insights")
+    public ResponseEntity<TariffInsightsResponse> getTariffInsights() {
+        return ResponseEntity.ok(tariffService.getInsights());
     }
 
     // Update tariffs
