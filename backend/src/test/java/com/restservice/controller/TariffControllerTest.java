@@ -19,8 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -53,7 +53,7 @@ public class TariffControllerTest {
         t.setDescription("d");
 
         TariffService.CursorPage<Tariff> page = new TariffService.CursorPage<>(List.of(t), null, false);
-        Mockito.when(tariffService.getPublicPage(isNull(), anyInt())).thenReturn(page);
+        Mockito.when(tariffService.getPublicPage(nullable(Integer.class), any(Integer.class))).thenReturn(page);
 
         mvc.perform(get("/tariffs/public")).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].description").value("d")).andExpect(jsonPath("$.hasMore").value(false));
@@ -61,7 +61,7 @@ public class TariffControllerTest {
 
     @Test
     void getTariffById_notFound() throws Exception {
-        Mockito.when(tariffService.getById(anyInt())).thenReturn(null);
+        Mockito.when(tariffService.getById(Mockito.anyInt())).thenReturn(null);
 
         mvc.perform(get("/tariffs/public/999")).andExpect(status().isNotFound());
     }
