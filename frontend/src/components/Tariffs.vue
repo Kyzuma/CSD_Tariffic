@@ -320,7 +320,6 @@ import { http, parseHttpError } from "@/lib/http";
 
 const showMessage = inject("showMessage");
 
-
 const rows = ref([]);
 const loading = ref(true);
 const loadError = ref("");
