@@ -185,10 +185,18 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, provide, inject, watch } from "vue";
+import {
+  ref,
+  computed,
+  onMounted,
+  onUnmounted,
+  provide,
+  inject,
+  watch,
+} from "vue";
 import { useRoute, RouterLink } from "vue-router";
 import router from "@/router";
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
 
@@ -225,7 +233,9 @@ function toMenu(node) {
 function buildMenuFromRoutes() {
   const all = router.getRoutes();
   const me = auth.me;
-  const groups = Array.isArray(me?.["cognito:groups"]) ? me["cognito:groups"] : [];
+  const groups = Array.isArray(me?.["cognito:groups"])
+    ? me["cognito:groups"]
+    : [];
 
   const hasAccess = (meta) => {
     const required = meta?.requiredRole;

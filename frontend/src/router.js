@@ -1,8 +1,11 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { http } from "@/lib/http";
-import { fetchMe as apiFetchMe, ensureAuth as apiEnsureAuth } from '@/lib/authApi';
-import { useAuthStore } from '@/stores/auth';
-import { getCurrentInstance } from 'vue';
+import {
+  fetchMe as apiFetchMe,
+  ensureAuth as apiEnsureAuth,
+} from "@/lib/authApi";
+import { useAuthStore } from "@/stores/auth";
+import { getCurrentInstance } from "vue";
 
 /** ----------------- Routes ----------------- **/
 const routes = [
@@ -88,24 +91,24 @@ const routes = [
     component: () => import("@/components/HSCodes.vue"),
     meta: { public: true },
   },
-  {
-    path: "/hs/chapter/:code",
-    name: "hs-chapter",
-    component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/hs/heading/:code",
-    name: "hs-heading",
-    component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/hs/subheading/:code",
-    name: "hs-subheading",
-    component: () => import("@/components/HsDetail.vue"),
-    meta: { inmenu: false, public: true },
-  },
+  // {
+  //   path: "/hs/chapter/:code",
+  //   name: "hs-chapter",
+  //   component: () => import("@/components/HsDetail.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
+  // {
+  //   path: "/hs/heading/:code",
+  //   name: "hs-heading",
+  //   component: () => import("@/components/HsDetail.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
+  // {
+  //   path: "/hs/subheading/:code",
+  //   name: "hs-subheading",
+  //   component: () => import("@/components/HsDetail.vue"),
+  //   meta: { inmenu: false, public: true },
+  // },
 
   { path: "/:pathMatch(.*)*", redirect: "/", meta: { inmenu: false } },
 ];

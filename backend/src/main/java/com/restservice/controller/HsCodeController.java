@@ -19,8 +19,15 @@ public class HsCodeController {
 
     public record HSCodeDTO(String hscode, String description, String heading, String category) {
         public static HSCodeDTO toDTO(HsCode x) {
-            return new HSCodeDTO(x.getHsCode(), x.getDescription(), x.getHsHeading().getDescription(),
-                    x.getHsHeading().getHsCategory().getDescription());
+            String headingDesc = null;
+            String categoryDesc = null;
+            if (x.getHsHeading() != null) {
+                headingDesc = x.getHsHeading().getDescription();
+                if (x.getHsHeading().getHsCategory() != null) {
+                    categoryDesc = x.getHsHeading().getHsCategory().getDescription();
+                }
+            }
+            return new HSCodeDTO(x.getHsCode(), x.getDescription(), headingDesc, categoryDesc);
         }
     };
 
