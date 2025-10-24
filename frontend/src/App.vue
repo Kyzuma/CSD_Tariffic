@@ -17,7 +17,7 @@
         @toggle-sidebar="onToggleSidebar"
         @open-profile="onOpenProfile"
       />
-      <main class="flex-1 p-4">
+      <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
         <RouterView />
         <ChatbotPopup />
       </main>

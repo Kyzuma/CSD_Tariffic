@@ -1,10 +1,12 @@
 package com.restservice.repository;
 
+import com.restservice.dto.TariffCategoryTrend;
 import com.restservice.model.Country;
 import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -43,6 +45,11 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
     List<Tariff> findByHsCodeStringAndDestinationCountryId(@Param("hsCode") String hsCode,
             @Param("destinationCountryId") Long destinationCountryId);
 
+    @Query("SELECT DISTINCT t FROM Tariff t " + "LEFT JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "LEFT JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE (:cursor IS NULL OR t.tariffId > :cursor) ORDER BY t.tariffId ASC")
+    List<Tariff> findPageAfter(@Param("cursor") Integer cursor, Pageable pageable);
+
     @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
             + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
             + "WHERE t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
@@ -75,5 +82,29 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
     @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
             + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry " + "ORDER BY t.rate DESC")
     List<Tariff> findAllOrderByRateDesc();
+
+    @Query("SELECT COUNT(t) FROM Tariff t")
+    long countTariffs();
+
+    @Query("SELECT COUNT(t) FROM Tariff t WHERE t.startDate <= :currentDate AND (t.endDate IS NULL OR t.endDate >= :currentDate)")
+    long countActiveTariffs(@Param("currentDate") LocalDateTime currentDate);
+
+    @Query("SELECT COUNT(DISTINCT t.originCountry.isocode) FROM Tariff t WHERE t.originCountry IS NOT NULL")
+    long countOriginMarkets();
+
+    @Query("SELECT COUNT(DISTINCT t.destinationCountry.isocode) FROM Tariff t WHERE t.destinationCountry IS NOT NULL")
+    long countDestinationMarkets();
+
+    @Query("SELECT MAX(t.startDate) FROM Tariff t")
+    LocalDateTime findLatestStartDate();
+
+    @Query("SELECT new com.restservice.dto.TariffCategoryTrend(cat.hsCatCode, cat.description, COUNT(t), AVG(t.rate)) "
+            + "FROM Tariff t " + "JOIN t.hsCode hc " + "JOIN hc.hsHeading hh " + "JOIN hh.hsCategory cat "
+            + "GROUP BY cat.hsCatCode, cat.description " + "ORDER BY COUNT(t) DESC")
+    List<TariffCategoryTrend> findCategoryTrends();
+
+    List<Tariff> findTop5ByOrderByStartDateDesc();
+
+    List<Tariff> findTop5ByEndDateAfterOrderByEndDateAsc(LocalDateTime currentDate);
 
 }

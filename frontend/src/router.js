@@ -13,7 +13,11 @@ const routes = [
     path: "/",
     name: "Dashboard",
     component: () => import("@/components/Home.vue"),
-    meta: { public: true },
+    meta: {
+      public: true,
+      pageTitle: "Overview",
+      sidebar: { title: "Overview", icon: "📊", order: 1 },
+    },
   },
   {
     path: "/login",
@@ -25,18 +29,31 @@ const routes = [
     path: "/TariffsCalculation",
     name: "Tariffs Calculation",
     component: () => import("@/components/TariffsCalculation.vue"),
-    meta: { public: true },
+    meta: {
+      public: true,
+      pageTitle: "Tariff Calculator",
+      sidebar: { title: "Tariff Calculator", icon: "🧮", order: 2 },
+    },
   },
   {
     path: "/TariffsComparison",
     name: "Tariffs Comparison",
     component: () => import("@/components/TariffsComparison.vue"),
+    meta: {
+      public: true,
+      pageTitle: "Agreement Comparison",
+      sidebar: { title: "Agreement Comparison", icon: "⚖️", order: 3 },
+    },
   },
   {
     path: "/Tariffs",
     name: "Tariffs",
     component: () => import("@/components/Tariffs.vue"),
-    meta: { public: true },
+    meta: {
+      public: true,
+      pageTitle: "Tariff Library",
+      sidebar: { title: "Tariff Library", icon: "📚", order: 4 },
+    },
   },
   {
     path: "/Tariffs/:id",
@@ -60,7 +77,7 @@ const routes = [
     path: "/Profile",
     name: "Profile",
     component: () => import("@/components/Profile.vue"),
-    meta: { inmenu: false },
+    meta: { inmenu: false, pageTitle: "Profile" },
   },
 
   // Admin pages
@@ -89,7 +106,31 @@ const routes = [
     path: "/hs",
     name: "HS Codes",
     component: () => import("@/components/HSCodes.vue"),
-    meta: { public: true },
+    meta: {
+      public: true,
+      pageTitle: "HS Directory",
+      sidebar: { title: "HS Directory", icon: "🗂️", order: 5 },
+    },
+  },
+  {
+    path: "/about",
+    name: "About",
+    component: () => import("@/components/About.vue"),
+    meta: {
+      public: true,
+      pageTitle: "About TARIFF",
+      sidebar: { title: "About TARIFF", icon: "ℹ️", order: 90 },
+    },
+  },
+  {
+    path: "/contact",
+    name: "Contact",
+    component: () => import("@/components/Contact.vue"),
+    meta: {
+      public: true,
+      pageTitle: "Contact",
+      sidebar: { title: "Contact", icon: "✉️", order: 91 },
+    },
   },
   // {
   //   path: "/hs/chapter/:code",
