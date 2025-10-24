@@ -112,7 +112,9 @@ const loadTariffs = async () => {
     let uuid = me.sub;
 
     // Retrieve data from backend API
-    const response = await http.get(`${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}?uuid=${uuid}`);
+    const response = await http.get(
+      `${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}?uuid=${uuid}`,
+    );
     tariffs.value = response.data;
   } catch (error) {
     console.error("Failed to load tariffs:", error);
