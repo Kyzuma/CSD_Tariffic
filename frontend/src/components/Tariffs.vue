@@ -1,314 +1,384 @@
 <template>
-  <section class="tariffs-wrapper">
-    <!-- Header -->
-    <div class="header-section">
-      <div>
-        <h1 class="page-title">Tariffs</h1>
-        <p class="page-subtitle">Browse, filter and manage tariffs.</p>
-      </div>
-      <div class="header-actions">
-        <RouterLink to="/Tariffs/add" class="add-button" role="button">
+  <section class="p-4 sm:p-6">
+    <div class="mx-auto max-w-7xl space-y-6">
+      <!-- Header -->
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Tariffs</h1>
+          <p class="text-slate-500">Browse, filter and manage tariffs.</p>
+        </div>
+        <RouterLink
+          to="/Tariffs/add"
+          class="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 md:w-auto"
+          role="button"
+        >
           + New Tariff
         </RouterLink>
       </div>
-    </div>
 
-    <!-- Filters -->
-    <div class="filters-grid">
-      <!-- Search -->
-      <div class="filter-item">
-        <label class="filter-label">Search</label>
-        <div class="search-input-wrapper">
-          <input
-            v-model="searchInput"
-            type="text"
-            placeholder="HS code, country or description…"
-            class="filter-input search-input"
-          />
-          <svg
-            class="search-icon"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M8.5 3.5a5 5 0 013.9 8.2l3.45 3.45a.75.75 0 01-1.06 1.06L11.3 12.8A5 5 0 118.5 3.5zm0 1.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"
-              clip-rule="evenodd"
+      <!-- Filters -->
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <!-- Search -->
+        <div class="space-y-1 xl:col-span-2">
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Search</label>
+          <div class="relative">
+            <input
+              v-model="searchInput"
+              type="text"
+              placeholder="HS code, country or description…"
+              class="w-full rounded-xl border border-slate-300 px-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
             />
-          </svg>
+            <svg
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M8.5 3.5a5 5 0 013.9 8.2l3.45 3.45a.75.75 0 01-1.06 1.06L11.3 12.8A5 5 0 118.5 3.5zm0 1.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
         </div>
-      </div>
 
-      <!-- Origin ISO -->
-      <div class="filter-item">
-        <label class="filter-label">Origin (ISO)</label>
-        <input
-          v-model="filters.originIso"
-          type="text"
-          placeholder="e.g. CN"
-          class="filter-input"
-        />
-      </div>
+        <!-- Origin ISO -->
+        <div class="space-y-1">
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Origin (ISO)</label>
+          <input
+            v-model="filters.originIso"
+            type="text"
+            placeholder="e.g. CN"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+          />
+        </div>
 
-      <!-- Destination ISO -->
-      <div class="filter-item">
-        <label class="filter-label">Destination (ISO)</label>
-        <input
-          v-model="filters.destIso"
-          type="text"
-          placeholder="e.g. HU"
-          class="filter-input"
-        />
-      </div>
+        <!-- Destination ISO -->
+        <div class="space-y-1">
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Destination (ISO)</label>
+          <input
+            v-model="filters.destIso"
+            type="text"
+            placeholder="e.g. HU"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+          />
+        </div>
 
-      <!-- From Date -->
-      <div class="filter-item">
-        <label class="filter-label">From</label>
-        <input v-model="filters.from" type="date" class="filter-input" />
-      </div>
+        <!-- From Date -->
+        <div class="space-y-1">
+          <label class="mb-1 block text-xs font-semibold text-slate-600">From</label>
+          <input
+            v-model="filters.from"
+            type="date"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+          />
+        </div>
 
-      <!-- To Date -->
-      <div class="filter-item">
-        <label class="filter-label">To</label>
-        <input v-model="filters.to" type="date" class="filter-input" />
-      </div>
+        <!-- To Date -->
+        <div class="space-y-1">
+          <label class="mb-1 block text-xs font-semibold text-slate-600">To</label>
+          <input
+            v-model="filters.to"
+            type="date"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+          />
+        </div>
 
-      <!-- Status -->
-      <div class="filter-item">
-        <label class="filter-label">Status</label>
-        <select v-model="filters.status" class="filter-input">
-          <option value="">All</option>
-          <option value="incoming">Incoming</option>
-          <option value="active">Active</option>
-          <option value="expired">Expired</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Toolbar -->
-    <div class="toolbar">
-      <div class="toolbar-info">
-        Showing
-        <span class="toolbar-number">{{ paged.items.length }}</span>
-        of
-        <span class="toolbar-number">{{ filteredAndSorted.length }}</span>
-        tariffs
-      </div>
-
-      <div class="toolbar-controls">
-        <label class="toolbar-label">Sort by</label>
-        <select v-model="sort.key" class="toolbar-select">
-          <option value="hs">HS Code</option>
-          <option value="origin">Origin (ISO)</option>
-          <option value="destination">Destination (ISO)</option>
-          <option value="rate">Rate</option>
-          <option value="status">Status</option>
-          <option value="startDate">Start Date</option>
-          <option value="endDate">End Date</option>
-        </select>
-        <button
-          class="sort-button"
-          :aria-label="`Sort ${sort.dir === 'asc' ? 'descending' : 'ascending'}`"
-          type="button"
-          @click="sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'"
-        >
-          <span v-if="sort.dir === 'asc'">▲</span><span v-else>▼</span>
-        </button>
-
-        <div class="per-page-wrapper">
-          <label class="toolbar-label">Per page</label>
-          <select v-model.number="page.size" class="toolbar-select">
-            <option :value="10">10</option>
-            <option :value="25">25</option>
-            <option :value="50">50</option>
+        <!-- Status -->
+        <div class="space-y-1">
+          <label class="mb-1 block text-xs font-semibold text-slate-600">Status</label>
+          <select
+            v-model="filters.status"
+            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+          >
+            <option value="">All</option>
+            <option value="incoming">Incoming</option>
+            <option value="active">Active</option>
+            <option value="expired">Expired</option>
           </select>
         </div>
       </div>
-    </div>
 
-    <!-- Table -->
-    <div class="table-container">
-      <table class="tariffs-table">
-        <colgroup>
-          <col class="w-[15%]" />
-          <col class="w-[10%]" />
-          <col class="w-[10%]" />
-          <col class="w-[8%]" />
+      <!-- Toolbar -->
+      <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-wrap items-center gap-1 text-xs text-slate-600">
+          <span>Showing</span>
+          <span class="font-medium text-slate-800">{{ paged.items.length }}</span>
+          <span>of</span>
+          <span class="font-medium text-slate-800">{{ filteredAndSorted.length }}</span>
+          <span>tariffs</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs text-slate-600">Sort by</label>
+          <select
+            v-model="sort.key"
+            class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400"
+          >
+            <option value="hs">HS Code</option>
+            <option value="origin">Origin (ISO)</option>
+            <option value="destination">Destination (ISO)</option>
+            <option value="rate">Rate</option>
+            <option value="status">Status</option>
+            <option value="startDate">Start Date</option>
+            <option value="endDate">End Date</option>
+          </select>
+          <button
+            class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
+            :aria-label="`Sort ${sort.dir === 'asc' ? 'descending' : 'ascending'}`"
+            type="button"
+            @click="sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'"
+          >
+            <span v-if="sort.dir === 'asc'">▲</span><span v-else>▼</span>
+          </button>
+
+          <div class="flex items-center gap-1">
+            <label class="text-xs text-slate-600">Per page</label>
+            <select
+              v-model.number="page.size"
+              class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400"
+            >
+              <option :value="10">10</option>
+              <option :value="25">25</option>
+              <option :value="50">50</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="loadError" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        {{ loadError }}
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="min-w-[920px] w-full table-fixed text-sm">
+            <colgroup>
+              <col class="w-[15%]" />
+              <col class="w-[10%]" />
+              <col class="w-[10%]" />
+              <col class="w-[8%]" />
           <col class="w-[8%]" />
           <col class="w-[9%]" />
           <col class="w-[9%]" />
           <col class="w-[23%]" />
           <col class="w-[8%]" />
         </colgroup>
-        <thead class="table-header">
+        <thead class="bg-slate-50 text-slate-600">
           <tr>
-            <th class="table-th" @click.stop="toggleSort('hs')">
-              <div class="th-content">
+            <th
+              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+              @click.stop="toggleSort('hs')"
+            >
+              <div class="flex items-center gap-1">
                 HS Code
-                <span v-if="sort.key === 'hs'" class="sort-indicator">{{
+                <span v-if="sort.key === 'hs'" class="text-xs">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th class="table-th" @click.stop="toggleSort('origin')">
-              <div class="th-content">
+            <th
+              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+              @click.stop="toggleSort('origin')"
+            >
+              <div class="flex items-center gap-1">
                 Origin
-                <span v-if="sort.key === 'origin'" class="sort-indicator">{{
+                <span v-if="sort.key === 'origin'" class="text-xs">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th class="table-th" @click.stop="toggleSort('destination')">
-              <div class="th-content">
+            <th
+              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+              @click.stop="toggleSort('destination')"
+            >
+              <div class="flex items-center gap-1">
                 Destination
-                <span
-                  v-if="sort.key === 'destination'"
-                  class="sort-indicator"
-                  >{{ sort.dir === "asc" ? "▲" : "▼" }}</span
-                >
+                <span v-if="sort.key === 'destination'" class="text-xs">{{
+                  sort.dir === "asc" ? "▲" : "▼"
+                }}</span>
               </div>
             </th>
-            <th class="table-th" @click.stop="toggleSort('rate')">
-              <div class="th-content">
+            <th
+              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+              @click.stop="toggleSort('rate')"
+            >
+              <div class="flex items-center gap-1">
                 Rate
-                <span v-if="sort.key === 'rate'" class="sort-indicator">{{
+                <span v-if="sort.key === 'rate'" class="text-xs">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th class="table-th" @click.stop="toggleSort('status')">
-              <div class="th-content">
+            <th
+              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+              @click.stop="toggleSort('status')"
+            >
+              <div class="flex items-center gap-1">
                 Status
-                <span v-if="sort.key === 'status'" class="sort-indicator">{{
+                <span v-if="sort.key === 'status'" class="text-xs">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th class="table-th" @click.stop="toggleSort('startDate')">
-              <div class="th-content">
+            <th
+              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+              @click.stop="toggleSort('startDate')"
+            >
+              <div class="flex items-center gap-1">
                 Start
-                <span v-if="sort.key === 'startDate'" class="sort-indicator">{{
+                <span v-if="sort.key === 'startDate'" class="text-xs">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th class="table-th" @click.stop="toggleSort('endDate')">
-              <div class="th-content">
+            <th
+              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+              @click.stop="toggleSort('endDate')"
+            >
+              <div class="flex items-center gap-1">
                 End
-                <span v-if="sort.key === 'endDate'" class="sort-indicator">{{
+                <span v-if="sort.key === 'endDate'" class="text-xs">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th class="table-th no-sort">Description</th>
-            <th class="table-th no-sort text-right">Actions</th>
+            <th class="px-4 py-3 text-left font-semibold">Description</th>
+            <th class="px-4 py-3 text-right font-semibold">Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <tr
-            v-for="t in paged.items"
-            :key="rowKey(t)"
-            :class="['table-row', isExpired(t) ? 'expired-row' : '']"
-          >
-            <td class="table-td">
-              <RouterLink :to="`/Tariffs/${t._id}`" class="table-link">
-                {{ hs(t) || "—" }}
-              </RouterLink>
-              <div v-if="t.hsCode?.description" class="table-subtitle">
-                {{ t.hsCode.description }}
-              </div>
-            </td>
-
-            <td class="table-td">
-              {{ originIso(t) || "—" }}
-              <div v-if="t.originCountry?.name" class="table-subtitle">
-                {{ t.originCountry.name }}
-              </div>
-            </td>
-
-            <td class="table-td">
-              {{ destIso(t) || "—" }}
-              <div v-if="t.destinationCountry?.name" class="table-subtitle">
-                {{ t.destinationCountry.name }}
-              </div>
-            </td>
-
-            <td class="table-td">{{ formatRate(t.rate) }}</td>
-            <td class="table-td">
-              <span :class="statusChip(getTariffStatus(t))">{{
-                prettyStatus(getTariffStatus(t))
-              }}</span>
-            </td>
-            <td class="table-td">
-              {{ formatDate(t.startDate) }}
-            </td>
-            <td class="table-td">
-              {{ formatDate(t.endDate) || "-" }}
-            </td>
-
-            <td class="table-td">
-              <span :title="t.description">{{
-                truncate(t.description, 64)
-              }}</span>
-            </td>
-
-            <td class="table-td text-right">
-              <RouterLink
-                :to="`/Tariffs/${t._id}`"
-                class="action-button"
-                role="button"
-                :aria-label="`Edit tariff ${hs(t)}`"
+            <tbody v-if="loading && !rows.length">
+              <tr>
+                <td colspan="9" class="px-4 py-10 text-center text-slate-500">
+                  Loading tariffs…
+                </td>
+              </tr>
+            </tbody>
+            <tbody v-else>
+              <tr
+                v-for="t in paged.items"
+                :key="rowKey(t)"
+                :class="[
+                  'border-t border-slate-100 transition-colors hover:bg-brand-50/50',
+                  isExpired(t) ? 'opacity-60' : '',
+                ]"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="action-icon"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                  />
-                </svg>
-              </RouterLink>
-            </td>
-          </tr>
+                <td class="px-4 py-3">
+                  <RouterLink :to="`/Tariffs/${t.id}`" class="text-brand-800 hover:underline">
+                    {{ hs(t) || '—' }}
+                  </RouterLink>
+                  <div v-if="t.hsCode?.description" class="mt-0.5 text-xs text-slate-400">
+                    {{ t.hsCode.description }}
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-slate-700">
+                  {{ originIso(t) || '—' }}
+                  <div v-if="t.originCountry?.name" class="text-xs text-slate-500">
+                    {{ t.originCountry.name }}
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-slate-700">
+                  {{ destIso(t) || '—' }}
+                  <div v-if="t.destinationCountry?.name" class="text-xs text-slate-500">
+                    {{ t.destinationCountry.name }}
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-slate-700">{{ formatRate(t.rate) }}</td>
+                <td class="px-4 py-3">
+                  <span :class="statusChip(getTariffStatus(t))">
+                    {{ prettyStatus(getTariffStatus(t)) }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-slate-700">{{ formatDate(t.startDate) }}</td>
+                <td class="px-4 py-3 text-slate-700">{{ formatDate(t.endDate) || '-' }}</td>
+                <td class="px-4 py-3 text-slate-700">
+                  <span :title="t.description">{{ truncate(t.description, 64) }}</span>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <RouterLink
+                    :to="`/Tariffs/${t.id}`"
+                    class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
+                    role="button"
+                    :aria-label="`Edit tariff ${hs(t)}`"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4 text-slate-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                  </RouterLink>
+                </td>
+              </tr>
 
-          <tr v-if="!paged.items.length">
-            <td colspan="9" class="empty-state">No tariffs found.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Pagination -->
-    <div class="pagination">
-      <div class="pagination-info">
-        Page
-        <span class="pagination-number">{{ page.index + 1 }}</span> of
-        <span class="pagination-number">{{ paged.totalPages }}</span>
+              <tr v-if="!paged.items.length">
+                <td colspan="9" class="px-4 py-10 text-center text-slate-500">
+                  No tariffs found.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div class="pagination-controls">
-        <button
-          class="pagination-button"
-          :disabled="page.index === 0"
-          type="button"
-          @click="prevPage"
-        >
-          Prev
-        </button>
-        <button
-          class="pagination-button"
-          :disabled="page.index >= paged.totalPages - 1"
-          type="button"
-          @click="nextPage"
-        >
-          Next
-        </button>
+
+      <div
+        v-if="(loadingMore || isPreloading) && rows.length"
+        class="flex items-center gap-2 text-xs text-slate-500"
+      >
+        <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+          ></path>
+        </svg>
+        Loading additional tariffs… {{ rows.length }} loaded
+      </div>
+
+      <!-- Pagination -->
+      <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-xs text-slate-600">
+          Page
+          <span class="font-medium text-slate-800">{{ page.index + 1 }}</span>
+          of
+          <span class="font-medium text-slate-800">{{ paged.totalPages }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="page.index === 0"
+            type="button"
+            @click="prevPage"
+          >
+            Prev
+          </button>
+          <button
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="page.index >= paged.totalPages - 1"
+            type="button"
+            @click="nextPage"
+          >
+            Next
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -320,10 +390,15 @@ import { http, parseHttpError } from "@/lib/http";
 
 const showMessage = inject("showMessage");
 
-
 const rows = ref([]);
 const loading = ref(true);
+const loadingMore = ref(false);
+const isPreloading = ref(false);
 const loadError = ref("");
+const serverCursor = ref(null);
+const serverHasMore = ref(true);
+const SERVER_BATCH_SIZE = 150;
+const knownTariffIds = new Set();
 
 const isExpired = (tariff) => {
   if (!tariff.endDate) return false;
@@ -365,36 +440,114 @@ const statusChip = (s) =>
   })[s] ||
   "inline-flex items-center rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-medium";
 
+const mapTariff = (tariff) => {
+  if (!tariff) return null;
+  const fallbackId = `${tariff?.hsCode?.hscode ?? tariff?.hsCode?.hsCode ?? "NA"}-${tariff?.originCountry?.isocode ?? "NA"}-${tariff?.destinationCountry?.isocode ?? "NA"}-${tariff?.startDate ?? "NA"}`;
+  const resolvedId = tariff.id ?? tariff.tariffId ?? fallbackId;
+  return { ...tariff, id: resolvedId };
+};
+
+async function fetchNextChunk({ initial = false } = {}) {
+  const params = { limit: SERVER_BATCH_SIZE };
+  const requestCursor = serverCursor.value;
+  if (requestCursor != null) {
+    params.cursor = requestCursor;
+  }
+
+  if (!initial) {
+    loadingMore.value = true;
+  }
+
+  try {
+    const { data } = await http.get("/tariffs/public", { params });
+    const items = Array.isArray(data?.items) ? data.items : [];
+
+    const appended = [];
+    for (const raw of items) {
+      const normalized = mapTariff(raw);
+      if (!normalized || knownTariffIds.has(normalized.id)) continue;
+      knownTariffIds.add(normalized.id);
+      appended.push(normalized);
+    }
+
+    if (appended.length) {
+      rows.value = initial ? appended : rows.value.concat(appended);
+    } else if (initial) {
+      rows.value = [];
+    }
+
+    const hasMoreFlag = Boolean(data?.hasMore && items.length > 0);
+    const lastRaw = items.length ? items[items.length - 1] : null;
+    const fallbackCursor = lastRaw?.id ?? lastRaw?.tariffId ?? null;
+    const proposedNextCursor = hasMoreFlag ? data?.nextCursor ?? fallbackCursor : null;
+    const canAdvance = hasMoreFlag && proposedNextCursor != null && proposedNextCursor !== requestCursor;
+
+    serverHasMore.value = canAdvance;
+    serverCursor.value = canAdvance ? proposedNextCursor : null;
+
+    return appended.length;
+  } catch (err) {
+    const e = parseHttpError(err);
+    if (initial) {
+      loadError.value = e.message;
+    }
+    serverHasMore.value = false;
+    serverCursor.value = null;
+    showMessage && showMessage("danger", e.message);
+    throw err;
+  } finally {
+    if (!initial) {
+      loadingMore.value = false;
+    }
+  }
+}
+
+async function preloadRemaining() {
+  if (isPreloading.value || !serverHasMore.value) return;
+  isPreloading.value = true;
+  try {
+    while (serverHasMore.value) {
+      await fetchNextChunk();
+    }
+  } catch (err) {
+    // Errors are surfaced via fetchNextChunk
+  } finally {
+    isPreloading.value = false;
+  }
+}
+
 async function loadAll() {
   loading.value = true;
   loadError.value = "";
+  rows.value = [];
+  serverCursor.value = null;
+  serverHasMore.value = true;
+  knownTariffIds.clear();
 
   try {
-    const { data } = await http.get("/tariffs/public");
-    rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 }));
+    await fetchNextChunk({ initial: true });
+    if (serverHasMore.value) {
+      preloadRemaining();
+    }
   } catch (err) {
-    const e = parseHttpError(err);
-    loadError.value = e.message;
-    showMessage && showMessage("danger", e.message);
+    // initial error already handled in fetchNextChunk
   } finally {
     loading.value = false;
   }
 }
 
 /** Quick getters for nested props */
-const hs = (r) => r?.hsCode?.hscode ?? "";
+const hs = (r) => r?.hsCode?.hscode ?? r?.hsCode?.hsCode ?? "";
 const originIso = (r) => r?.originCountry?.isocode ?? "";
 const destIso = (r) => r?.destinationCountry?.isocode ?? "";
 
 /** Search (debounced) */
 const searchInput = ref("");
 const search = ref("");
-let searchTimeout;
+let t;
 watch(searchInput, (v) => {
-  if (searchTimeout) {
-    window.clearTimeout(searchTimeout);
-  }
-  searchTimeout = window.setTimeout(() => {
+  clearTimeout(t);
+  t = setTimeout(() => {
     search.value = v.trim().toLowerCase();
   }, 250);
 });
@@ -541,8 +694,7 @@ watch(
 );
 
 /** Helpers */
-const rowKey = (r) =>
-  `${hs(r) || "NA"}-${originIso(r) || "NA"}-${destIso(r) || "NA"}-${r.startDate || "NA"}`;
+const rowKey = (r) => r?.id ?? `${hs(r) || "NA"}-${originIso(r) || "NA"}-${destIso(r) || "NA"}-${r?.startDate || "NA"}`;
 const truncate = (s, n) =>
   s && s.length > n ? s.slice(0, n - 1) + "…" : s || "";
 const formatDate = (iso) =>
@@ -576,452 +728,3 @@ const toggleSort = (key) => {
 
 onMounted(loadAll);
 </script>
-
-<style scoped>
-* {
-  box-sizing: border-box;
-}
-
-.tariffs-wrapper {
-  height: 100%;
-  padding: 24px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #ebe7d1;
-}
-
-/* Header */
-.header-section {
-  margin-bottom: 24px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 600;
-  color: #3d3530;
-  letter-spacing: -0.5px;
-  margin-bottom: 4px;
-}
-
-.page-subtitle {
-  font-size: 14px;
-  color: rgba(109, 98, 86, 0.7);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.add-button {
-  background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
-  color: white;
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.3);
-}
-
-.add-button:hover {
-  background: linear-gradient(135deg, #d08b73 0%, #b66f57 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(193, 123, 99, 0.4);
-}
-
-/* Filters */
-.filters-grid {
-  margin-bottom: 20px;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(10px);
-  padding: 20px;
-  border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-.filter-item {
-  display: flex;
-  flex-direction: column;
-}
-
-.filter-label {
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(109, 98, 86, 0.8);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.filter-input {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(139, 125, 107, 0.2);
-  background: rgba(255, 255, 255, 0.8);
-  color: #3d3530;
-  font-size: 13px;
-  transition: all 0.2s ease;
-}
-
-.filter-input:focus {
-  outline: none;
-  border-color: #c17b63;
-  background: white;
-  box-shadow: 0 0 0 3px rgba(193, 123, 99, 0.1);
-}
-
-.search-input-wrapper {
-  position: relative;
-}
-
-.search-input {
-  padding-left: 36px;
-}
-
-.search-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  color: rgba(109, 98, 86, 0.5);
-  pointer-events: none;
-}
-
-/* Toolbar */
-.toolbar {
-  margin-bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.toolbar-info {
-  font-size: 12px;
-  color: rgba(109, 98, 86, 0.7);
-}
-
-.toolbar-number {
-  font-weight: 600;
-  color: #5a5046;
-}
-
-.toolbar-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.toolbar-label {
-  font-size: 12px;
-  color: rgba(109, 98, 86, 0.7);
-}
-
-.toolbar-select {
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(139, 125, 107, 0.2);
-  background: rgba(255, 255, 255, 0.8);
-  color: #3d3530;
-  font-size: 13px;
-  transition: all 0.2s ease;
-}
-
-.toolbar-select:focus {
-  outline: none;
-  border-color: #c17b63;
-  box-shadow: 0 0 0 3px rgba(193, 123, 99, 0.1);
-}
-
-.sort-button {
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(139, 125, 107, 0.2);
-  background: rgba(255, 255, 255, 0.8);
-  color: #5a5046;
-  font-size: 12px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.sort-button:hover {
-  background: white;
-  border-color: rgba(139, 125, 107, 0.3);
-}
-
-.per-page-wrapper {
-  margin-left: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Table */
-.table-container {
-  border-radius: 16px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-.tariffs-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.table-header {
-  background: rgba(139, 125, 107, 0.08);
-}
-
-.table-th {
-  padding: 14px 16px;
-  text-align: left;
-  font-weight: 600;
-  color: #5a5046;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  user-select: none;
-}
-
-.table-th:hover {
-  background: rgba(139, 125, 107, 0.12);
-}
-
-.table-th.no-sort {
-  cursor: default;
-}
-
-.table-th.no-sort:hover {
-  background: rgba(139, 125, 107, 0.08);
-}
-
-.table-th.text-right {
-  text-align: right;
-}
-
-.th-content {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sort-indicator {
-  font-size: 10px;
-  color: #c17b63;
-}
-
-.table-row {
-  border-top: 1px solid rgba(139, 125, 107, 0.1);
-  transition: all 0.2s ease;
-}
-
-.table-row:hover {
-  background: rgba(193, 123, 99, 0.05);
-}
-
-.table-row.expired-row {
-  opacity: 0.5;
-}
-
-.table-td {
-  padding: 14px 16px;
-  color: #5a5046;
-}
-
-.table-td.text-right {
-  text-align: right;
-}
-
-.table-link {
-  color: #c17b63;
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.2s ease;
-}
-
-.table-link:hover {
-  color: #a65f47;
-  text-decoration: underline;
-}
-
-.table-subtitle {
-  font-size: 11px;
-  color: rgba(109, 98, 86, 0.6);
-  margin-top: 2px;
-}
-
-/* Status Chips */
-.status-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.status-incoming {
-  background: rgba(59, 130, 246, 0.15);
-  color: #2563eb;
-}
-
-.status-active {
-  background: rgba(193, 123, 99, 0.15);
-  color: #a65f47;
-}
-
-.status-expired {
-  background: rgba(139, 125, 107, 0.15);
-  color: #6d6256;
-}
-
-/* Action Button */
-.action-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid rgba(139, 125, 107, 0.2);
-  background: rgba(255, 255, 255, 0.5);
-  transition: all 0.2s ease;
-  text-decoration: none;
-}
-
-.action-button:hover {
-  background: white;
-  border-color: #c17b63;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.2);
-}
-
-.action-icon {
-  width: 16px;
-  height: 16px;
-  color: #5a5046;
-}
-
-/* Empty State */
-.empty-state {
-  padding: 48px 16px;
-  text-align: center;
-  color: rgba(109, 98, 86, 0.6);
-  font-size: 14px;
-}
-
-/* Pagination */
-.pagination {
-  margin-top: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.pagination-info {
-  font-size: 12px;
-  color: rgba(109, 98, 86, 0.7);
-}
-
-.pagination-number {
-  font-weight: 600;
-  color: #5a5046;
-}
-
-.pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pagination-button {
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: 1px solid rgba(139, 125, 107, 0.2);
-  background: rgba(255, 255, 255, 0.8);
-  color: #5a5046;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.pagination-button:hover:not(:disabled) {
-  background: white;
-  border-color: rgba(139, 125, 107, 0.3);
-  transform: translateY(-1px);
-}
-
-.pagination-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Responsive */
-@media (max-width: 1400px) {
-  .filters-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 1024px) {
-  .filters-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .tariffs-wrapper {
-    padding: 16px;
-  }
-
-  .header-section {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .filters-grid {
-    grid-template-columns: 1fr;
-    padding: 16px;
-  }
-
-  .toolbar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .toolbar-controls {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-
-  .table-container {
-    overflow-x: auto;
-  }
-
-  .tariffs-table {
-    min-width: 800px;
-  }
-
-  .pagination {
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
-  }
-}
-</style>

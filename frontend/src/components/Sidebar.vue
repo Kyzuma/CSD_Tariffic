@@ -75,7 +75,7 @@
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="linkActive(item) ? 'bg-brand-200' : ''"
             >
-              <span class="text-lg">🏷️</span>
+              <span class="text-lg">{{ item.icon || "🏷️" }}</span>
             </span>
 
             <span
@@ -109,7 +109,7 @@
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="openSubmenu === item.title ? 'bg-brand-200' : ''"
             >
-              <span class="text-lg">📁</span>
+              <span class="text-lg">{{ item.icon || "📁" }}</span>
             </span>
 
             <span

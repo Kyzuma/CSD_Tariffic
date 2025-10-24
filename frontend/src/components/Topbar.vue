@@ -28,7 +28,7 @@
 
       <!-- Title (optional) -->
       <h1 class="text-sm font-semibold text-slate-800 hidden sm:block truncate">
-        Dashboard
+        {{ pageTitle }}
       </h1>
 
       <div class="ml-auto flex items-center gap-2 sm:gap-3 min-w-0">
@@ -140,7 +140,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
-import { useRouter, RouterLink } from "vue-router";
+import { useRouter, useRoute, RouterLink } from "vue-router";
 import { http } from "@/lib/http";
 import { useAuthStore } from "@/stores/auth";
 
@@ -151,8 +151,11 @@ const profileName = ref("Guest");
 const profileRole = ref("Guest");
 const showLogout = ref(false);
 const router = useRouter();
+const route = useRoute();
 
 const auth = useAuthStore();
+
+const pageTitle = computed(() => route.meta?.pageTitle || route.name || "Dashboard");
 
 // react to reactive auth.me - watch the ref directly from the store
 watch(
