@@ -1,38 +1,32 @@
 <template>
-  <section class="p-6">
+  <section class="tariffs-wrapper">
     <!-- Header -->
-    <div class="mb-6 flex items-end justify-between gap-4">
+    <div class="header-section">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Tariffs</h1>
-        <p class="text-slate-500">Browse, filter and manage tariffs.</p>
+        <h1 class="page-title">Tariffs</h1>
+        <p class="page-subtitle">Browse, filter and manage tariffs.</p>
       </div>
-      <div class="flex items-center gap-2">
-        <RouterLink
-          to="/Tariffs/add"
-          class="rounded-xl bg-primary px-4 py-2 text-white text-sm font-medium hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-          role="button"
-        >
+      <div class="header-actions">
+        <RouterLink to="/Tariffs/add" class="add-button" role="button">
           + New Tariff
         </RouterLink>
       </div>
     </div>
 
     <!-- Filters -->
-    <div class="mb-8 grid grid-cols-6 gap-3">
+    <div class="filters-grid">
       <!-- Search -->
-      <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Search</label
-        >
-        <div class="relative">
+      <div class="filter-item">
+        <label class="filter-label">Search</label>
+        <div class="search-input-wrapper">
           <input
             v-model="searchInput"
             type="text"
             placeholder="HS code, country or description…"
-            class="w-full rounded-xl border border-slate-300 px-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
+            class="filter-input search-input"
           />
           <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            class="search-icon"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 20 20"
             fill="currentColor"
@@ -47,64 +41,43 @@
       </div>
 
       <!-- Origin ISO -->
-      <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Origin (ISO)</label
-        >
+      <div class="filter-item">
+        <label class="filter-label">Origin (ISO)</label>
         <input
           v-model="filters.originIso"
           type="text"
           placeholder="e.g. CN"
-          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+          class="filter-input"
         />
       </div>
 
       <!-- Destination ISO -->
-      <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Destination (ISO)</label
-        >
+      <div class="filter-item">
+        <label class="filter-label">Destination (ISO)</label>
         <input
           v-model="filters.destIso"
           type="text"
           placeholder="e.g. HU"
-          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+          class="filter-input"
         />
       </div>
 
       <!-- From Date -->
-      <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >From</label
-        >
-        <input
-          v-model="filters.from"
-          type="date"
-          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-        />
+      <div class="filter-item">
+        <label class="filter-label">From</label>
+        <input v-model="filters.from" type="date" class="filter-input" />
       </div>
 
       <!-- To Date -->
-      <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >To</label
-        >
-        <input
-          v-model="filters.to"
-          type="date"
-          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-        />
+      <div class="filter-item">
+        <label class="filter-label">To</label>
+        <input v-model="filters.to" type="date" class="filter-input" />
       </div>
 
       <!-- Status -->
-      <div class="col-span-1">
-        <label class="mb-1 block text-xs font-semibold text-slate-600"
-          >Status</label
-        >
-        <select
-          v-model="filters.status"
-          class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-        >
+      <div class="filter-item">
+        <label class="filter-label">Status</label>
+        <select v-model="filters.status" class="filter-input">
           <option value="">All</option>
           <option value="incoming">Incoming</option>
           <option value="active">Active</option>
@@ -114,23 +87,18 @@
     </div>
 
     <!-- Toolbar -->
-    <div class="mb-3 flex items-center justify-between gap-3">
-      <div class="text-xs text-slate-600">
+    <div class="toolbar">
+      <div class="toolbar-info">
         Showing
-        <span class="font-medium text-slate-800">{{ paged.items.length }}</span>
+        <span class="toolbar-number">{{ paged.items.length }}</span>
         of
-        <span class="font-medium text-slate-800">{{
-          filteredAndSorted.length
-        }}</span>
+        <span class="toolbar-number">{{ filteredAndSorted.length }}</span>
         tariffs
       </div>
 
-      <div class="flex items-center gap-2">
-        <label class="text-xs text-slate-600">Sort by</label>
-        <select
-          v-model="sort.key"
-          class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400"
-        >
+      <div class="toolbar-controls">
+        <label class="toolbar-label">Sort by</label>
+        <select v-model="sort.key" class="toolbar-select">
           <option value="hs">HS Code</option>
           <option value="origin">Origin (ISO)</option>
           <option value="destination">Destination (ISO)</option>
@@ -140,7 +108,7 @@
           <option value="endDate">End Date</option>
         </select>
         <button
-          class="rounded-lg border border-slate-300 px-2 py-1 text-xs hover:bg-slate-50"
+          class="sort-button"
           :aria-label="`Sort ${sort.dir === 'asc' ? 'descending' : 'ascending'}`"
           type="button"
           @click="sort.dir = sort.dir === 'asc' ? 'desc' : 'asc'"
@@ -148,12 +116,9 @@
           <span v-if="sort.dir === 'asc'">▲</span><span v-else>▼</span>
         </button>
 
-        <div class="ml-3 flex items-center gap-1">
-          <label class="text-xs text-slate-600">Per page</label>
-          <select
-            v-model.number="page.size"
-            class="rounded-xl border border-slate-300 px-2 py-1.5 text-sm focus:ring-2 focus:ring-brand-400"
-          >
+        <div class="per-page-wrapper">
+          <label class="toolbar-label">Per page</label>
+          <select v-model.number="page.size" class="toolbar-select">
             <option :value="10">10</option>
             <option :value="25">25</option>
             <option :value="50">50</option>
@@ -163,8 +128,8 @@
     </div>
 
     <!-- Table -->
-    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-      <table class="min-w-full text-sm table-fixed">
+    <div class="table-container">
+      <table class="tariffs-table">
         <colgroup>
           <col class="w-[15%]" />
           <col class="w-[10%]" />
@@ -176,159 +141,128 @@
           <col class="w-[23%]" />
           <col class="w-[8%]" />
         </colgroup>
-        <thead class="bg-slate-50 text-slate-600">
+        <thead class="table-header">
           <tr>
-            <th
-              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
-              @click.stop="toggleSort('hs')"
-            >
-              <div class="flex items-center gap-1">
+            <th class="table-th" @click.stop="toggleSort('hs')">
+              <div class="th-content">
                 HS Code
-                <span v-if="sort.key === 'hs'" class="text-xs">{{
+                <span v-if="sort.key === 'hs'" class="sort-indicator">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th
-              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
-              @click.stop="toggleSort('origin')"
-            >
-              <div class="flex items-center gap-1">
+            <th class="table-th" @click.stop="toggleSort('origin')">
+              <div class="th-content">
                 Origin
-                <span v-if="sort.key === 'origin'" class="text-xs">{{
+                <span v-if="sort.key === 'origin'" class="sort-indicator">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th
-              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
-              @click.stop="toggleSort('destination')"
-            >
-              <div class="flex items-center gap-1">
+            <th class="table-th" @click.stop="toggleSort('destination')">
+              <div class="th-content">
                 Destination
-                <span v-if="sort.key === 'destination'" class="text-xs">{{
-                  sort.dir === "asc" ? "▲" : "▼"
-                }}</span>
+                <span
+                  v-if="sort.key === 'destination'"
+                  class="sort-indicator"
+                  >{{ sort.dir === "asc" ? "▲" : "▼" }}</span
+                >
               </div>
             </th>
-            <th
-              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
-              @click.stop="toggleSort('rate')"
-            >
-              <div class="flex items-center gap-1">
+            <th class="table-th" @click.stop="toggleSort('rate')">
+              <div class="th-content">
                 Rate
-                <span v-if="sort.key === 'rate'" class="text-xs">{{
+                <span v-if="sort.key === 'rate'" class="sort-indicator">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th
-              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
-              @click.stop="toggleSort('status')"
-            >
-              <div class="flex items-center gap-1">
+            <th class="table-th" @click.stop="toggleSort('status')">
+              <div class="th-content">
                 Status
-                <span v-if="sort.key === 'status'" class="text-xs">{{
+                <span v-if="sort.key === 'status'" class="sort-indicator">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th
-              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
-              @click.stop="toggleSort('startDate')"
-            >
-              <div class="flex items-center gap-1">
+            <th class="table-th" @click.stop="toggleSort('startDate')">
+              <div class="th-content">
                 Start
-                <span v-if="sort.key === 'startDate'" class="text-xs">{{
+                <span v-if="sort.key === 'startDate'" class="sort-indicator">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th
-              class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
-              @click.stop="toggleSort('endDate')"
-            >
-              <div class="flex items-center gap-1">
+            <th class="table-th" @click.stop="toggleSort('endDate')">
+              <div class="th-content">
                 End
-                <span v-if="sort.key === 'endDate'" class="text-xs">{{
+                <span v-if="sort.key === 'endDate'" class="sort-indicator">{{
                   sort.dir === "asc" ? "▲" : "▼"
                 }}</span>
               </div>
             </th>
-            <th class="px-4 py-3 text-left font-semibold">Description</th>
-            <th class="px-4 py-3 text-right font-semibold">Actions</th>
+            <th class="table-th no-sort">Description</th>
+            <th class="table-th no-sort text-right">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="t in paged.items"
             :key="rowKey(t)"
-            :class="[
-              'border-t border-slate-100 hover:bg-brand-50/50 transition-colors',
-              isExpired(t) ? 'opacity-50' : '',
-            ]"
+            :class="['table-row', isExpired(t) ? 'expired-row' : '']"
           >
-            <td class="px-4 py-3">
-              <RouterLink
-                :to="`/Tariffs/${t._id}`"
-                class="text-brand-800 hover:underline"
-              >
+            <td class="table-td">
+              <RouterLink :to="`/Tariffs/${t._id}`" class="table-link">
                 {{ hs(t) || "—" }}
               </RouterLink>
-              <div
-                v-if="t.hsCode?.description"
-                class="text-xs text-slate-400 mt-0.5"
-              >
+              <div v-if="t.hsCode?.description" class="table-subtitle">
                 {{ t.hsCode.description }}
               </div>
             </td>
 
-            <td class="px-4 py-3 text-slate-700">
+            <td class="table-td">
               {{ originIso(t) || "—" }}
-              <div v-if="t.originCountry?.name" class="text-xs text-slate-500">
+              <div v-if="t.originCountry?.name" class="table-subtitle">
                 {{ t.originCountry.name }}
               </div>
             </td>
 
-            <td class="px-4 py-3 text-slate-700">
+            <td class="table-td">
               {{ destIso(t) || "—" }}
-              <div
-                v-if="t.destinationCountry?.name"
-                class="text-xs text-slate-500"
-              >
+              <div v-if="t.destinationCountry?.name" class="table-subtitle">
                 {{ t.destinationCountry.name }}
               </div>
             </td>
 
-            <td class="px-4 py-3 text-slate-700">{{ formatRate(t.rate) }}</td>
-            <td class="px-4 py-3">
+            <td class="table-td">{{ formatRate(t.rate) }}</td>
+            <td class="table-td">
               <span :class="statusChip(getTariffStatus(t))">{{
                 prettyStatus(getTariffStatus(t))
               }}</span>
             </td>
-            <td class="px-4 py-3 text-slate-700">
+            <td class="table-td">
               {{ formatDate(t.startDate) }}
             </td>
-            <td class="px-4 py-3 text-slate-700">
+            <td class="table-td">
               {{ formatDate(t.endDate) || "-" }}
             </td>
 
-            <td class="px-4 py-3 text-slate-700">
+            <td class="table-td">
               <span :title="t.description">{{
                 truncate(t.description, 64)
               }}</span>
             </td>
 
-            <td class="px-4 py-3 text-right">
+            <td class="table-td text-right">
               <RouterLink
                 :to="`/Tariffs/${t._id}`"
-                class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 hover:bg-slate-50 hover:border-brand-400 transition-colors"
+                class="action-button"
                 role="button"
                 :aria-label="`Edit tariff ${hs(t)}`"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  class="h-4 w-4 text-slate-600"
+                  class="action-icon"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -345,24 +279,22 @@
           </tr>
 
           <tr v-if="!paged.items.length">
-            <td colspan="9" class="px-4 py-10 text-center text-slate-500">
-              No tariffs found.
-            </td>
+            <td colspan="9" class="empty-state">No tariffs found.</td>
           </tr>
         </tbody>
       </table>
     </div>
 
     <!-- Pagination -->
-    <div class="mt-4 flex items-center justify-between">
-      <div class="text-xs text-slate-600">
+    <div class="pagination">
+      <div class="pagination-info">
         Page
-        <span class="font-medium text-slate-800">{{ page.index + 1 }}</span> of
-        <span class="font-medium text-slate-800">{{ paged.totalPages }}</span>
+        <span class="pagination-number">{{ page.index + 1 }}</span> of
+        <span class="pagination-number">{{ paged.totalPages }}</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="pagination-controls">
         <button
-          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
+          class="pagination-button"
           :disabled="page.index === 0"
           type="button"
           @click="prevPage"
@@ -370,7 +302,7 @@
           Prev
         </button>
         <button
-          class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
+          class="pagination-button"
           :disabled="page.index >= paged.totalPages - 1"
           type="button"
           @click="nextPage"
@@ -385,11 +317,9 @@
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from "vue";
 import { http, parseHttpError } from "@/lib/http";
-import { LoadingScreen } from "@/components/LoadingScreen";
 
 const showMessage = inject("showMessage");
 
-let loadingScreen = null;
 
 const rows = ref([]);
 const loading = ref(true);
@@ -439,31 +369,10 @@ async function loadAll() {
   loading.value = true;
   loadError.value = "";
 
-  // Show loading screen
-  if (!loadingScreen) {
-    loadingScreen = new LoadingScreen();
-  }
-  loadingScreen.show();
-
   try {
     const { data } = await http.get("/tariffs/public");
-
-    // Simulate progress updates (since we don't have real progress tracking)
-    let progress = 0;
-    const progressInterval = setInterval(() => {
-      progress += 20;
-      loadingScreen.updateProgress(progress);
-      if (progress >= 100) {
-        clearInterval(progressInterval);
-      }
-    }, 100);
-
     rows.value = (data || []).map((t, idx) => ({ ...t, _id: idx + 1 }));
-
-    // Complete the progress
-    loadingScreen.updateProgress(100);
   } catch (err) {
-    loadingScreen.hide(); // Hide on error
     const e = parseHttpError(err);
     loadError.value = e.message;
     showMessage && showMessage("danger", e.message);
@@ -480,10 +389,12 @@ const destIso = (r) => r?.destinationCountry?.isocode ?? "";
 /** Search (debounced) */
 const searchInput = ref("");
 const search = ref("");
-let t;
+let searchTimeout;
 watch(searchInput, (v) => {
-  clearTimeout(t);
-  t = setTimeout(() => {
+  if (searchTimeout) {
+    window.clearTimeout(searchTimeout);
+  }
+  searchTimeout = window.setTimeout(() => {
     search.value = v.trim().toLowerCase();
   }, 250);
 });
@@ -665,3 +576,452 @@ const toggleSort = (key) => {
 
 onMounted(loadAll);
 </script>
+
+<style scoped>
+* {
+  box-sizing: border-box;
+}
+
+.tariffs-wrapper {
+  height: 100%;
+  padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #ebe7d1;
+}
+
+/* Header */
+.header-section {
+  margin-bottom: 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #3d3530;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: rgba(109, 98, 86, 0.7);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-button {
+  background: linear-gradient(135deg, #c17b63 0%, #a65f47 100%);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.3);
+}
+
+.add-button:hover {
+  background: linear-gradient(135deg, #d08b73 0%, #b66f57 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(193, 123, 99, 0.4);
+}
+
+/* Filters */
+.filters-grid {
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-label {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(109, 98, 86, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 125, 107, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  color: #3d3530;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.filter-input:focus {
+  outline: none;
+  border-color: #c17b63;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(193, 123, 99, 0.1);
+}
+
+.search-input-wrapper {
+  position: relative;
+}
+
+.search-input {
+  padding-left: 36px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: rgba(109, 98, 86, 0.5);
+  pointer-events: none;
+}
+
+/* Toolbar */
+.toolbar {
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toolbar-info {
+  font-size: 12px;
+  color: rgba(109, 98, 86, 0.7);
+}
+
+.toolbar-number {
+  font-weight: 600;
+  color: #5a5046;
+}
+
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-label {
+  font-size: 12px;
+  color: rgba(109, 98, 86, 0.7);
+}
+
+.toolbar-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 125, 107, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  color: #3d3530;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.toolbar-select:focus {
+  outline: none;
+  border-color: #c17b63;
+  box-shadow: 0 0 0 3px rgba(193, 123, 99, 0.1);
+}
+
+.sort-button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 125, 107, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  color: #5a5046;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sort-button:hover {
+  background: white;
+  border-color: rgba(139, 125, 107, 0.3);
+}
+
+.per-page-wrapper {
+  margin-left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Table */
+.table-container {
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.tariffs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table-header {
+  background: rgba(139, 125, 107, 0.08);
+}
+
+.table-th {
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #5a5046;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  user-select: none;
+}
+
+.table-th:hover {
+  background: rgba(139, 125, 107, 0.12);
+}
+
+.table-th.no-sort {
+  cursor: default;
+}
+
+.table-th.no-sort:hover {
+  background: rgba(139, 125, 107, 0.08);
+}
+
+.table-th.text-right {
+  text-align: right;
+}
+
+.th-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sort-indicator {
+  font-size: 10px;
+  color: #c17b63;
+}
+
+.table-row {
+  border-top: 1px solid rgba(139, 125, 107, 0.1);
+  transition: all 0.2s ease;
+}
+
+.table-row:hover {
+  background: rgba(193, 123, 99, 0.05);
+}
+
+.table-row.expired-row {
+  opacity: 0.5;
+}
+
+.table-td {
+  padding: 14px 16px;
+  color: #5a5046;
+}
+
+.table-td.text-right {
+  text-align: right;
+}
+
+.table-link {
+  color: #c17b63;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.table-link:hover {
+  color: #a65f47;
+  text-decoration: underline;
+}
+
+.table-subtitle {
+  font-size: 11px;
+  color: rgba(109, 98, 86, 0.6);
+  margin-top: 2px;
+}
+
+/* Status Chips */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.status-incoming {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+
+.status-active {
+  background: rgba(193, 123, 99, 0.15);
+  color: #a65f47;
+}
+
+.status-expired {
+  background: rgba(139, 125, 107, 0.15);
+  color: #6d6256;
+}
+
+/* Action Button */
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 125, 107, 0.2);
+  background: rgba(255, 255, 255, 0.5);
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.action-button:hover {
+  background: white;
+  border-color: #c17b63;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(193, 123, 99, 0.2);
+}
+
+.action-icon {
+  width: 16px;
+  height: 16px;
+  color: #5a5046;
+}
+
+/* Empty State */
+.empty-state {
+  padding: 48px 16px;
+  text-align: center;
+  color: rgba(109, 98, 86, 0.6);
+  font-size: 14px;
+}
+
+/* Pagination */
+.pagination {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pagination-info {
+  font-size: 12px;
+  color: rgba(109, 98, 86, 0.7);
+}
+
+.pagination-number {
+  font-weight: 600;
+  color: #5a5046;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pagination-button {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 125, 107, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  color: #5a5046;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination-button:hover:not(:disabled) {
+  background: white;
+  border-color: rgba(139, 125, 107, 0.3);
+  transform: translateY(-1px);
+}
+
+.pagination-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+  .filters-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .tariffs-wrapper {
+    padding: 16px;
+  }
+
+  .header-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filters-grid {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .toolbar-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .tariffs-table {
+    min-width: 800px;
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+}
+</style>
