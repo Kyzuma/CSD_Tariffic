@@ -1,26 +1,26 @@
 package com.restservice.controller;
 
+import com.restservice.config.SecurityTestConfig;
 import com.restservice.model.Tariff;
-import com.restservice.service.TariffService;
 import com.restservice.repository.CountryRepository;
 import com.restservice.repository.HsCodeRepository;
+import com.restservice.service.TariffService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.context.annotation.Import;
-import com.restservice.config.SecurityTestConfig;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.security.test.context.support.WithMockUser;
 
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,9 +52,11 @@ public class TariffControllerTest {
         Tariff t = new Tariff();
         t.setDescription("d");
 
-        Mockito.when(tariffService.getAll()).thenReturn(List.of(t));
+        TariffService.CursorPage<Tariff> page = new TariffService.CursorPage<>(List.of(t), null, false);
+        Mockito.when(tariffService.getPublicPage(isNull(), anyInt())).thenReturn(page);
 
-        mvc.perform(get("/tariffs/public")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get("/tariffs/public")).andExpect(status().isOk()).andExpect(jsonPath("$.items.length()").value(1))
+                .andExpect(jsonPath("$.items[0].description").value("d")).andExpect(jsonPath("$.hasMore").value(false));
     }
 
     @Test
