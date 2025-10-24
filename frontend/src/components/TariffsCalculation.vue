@@ -425,6 +425,12 @@
               >
               <span class="font-semibold">{{ toCurrency(tariffAmount) }}</span>
             </div>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="text-sm text-slate-600"
+                >VAT {{ vatRate  }}%</span
+              >
+              <span class="font-semibold">{{ toCurrency(vatTotal) }}</span>
+            </div>
             <div
               class="mt-3 flex items-center justify-between border-t border-slate-200 pt-3"
             >
@@ -554,6 +560,7 @@ const allLocations = ref([]);
 const locations = ref([]); // full list for UI
 const sourceLocations = ref([]);
 const destinationLocations = ref([]);
+const vatRate = ref(0); //numberic
 
 // HS data
 const chapters = ref([]);
@@ -702,7 +709,11 @@ const tariffAmount = computed(
 );
 
 const total = computed(
-  () => +(beforeTariff.value + tariffAmount.value).toFixed(2),
+  () => +(beforeTariff.value + tariffAmount.value + vatTotal.value).toFixed(2),
+);
+
+const vatTotal = computed(
+  () => +((beforeTariff.value+ tariffAmount.value + importPrice.value ) * (vatRate.value / 100)).toFixed(2)
 );
 // #endregion
 
@@ -787,6 +798,25 @@ const updateTariffRate = (sourceIso, destIso) => {
         t.originCountry?.isocode === sourceIso &&
         t.destinationCountry?.isocode === destIso,
     ) || null;
+};
+
+const fetchVatRateByDestination = async (destIso) => {
+  if (!destIso) {
+    vatRate.value = 0;
+    return;
+  }
+
+  try {
+    const response = await http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/isocode/${destIso}`);
+    const data = response.data;
+    console.log("Fetched country data:", data);
+
+    vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
+    console.log("VAT rate set to:", vatRate.value);
+  } catch (err) {
+    console.error("Failed to get VAT rate:", parseHttpError(err));
+    vatRate.value = 0;
+  }
 };
 // #endregion
 
@@ -1079,6 +1109,7 @@ watch(
     filterSourcesByDestination(destIso);
     const sourceIso = getIso(form.from);
     if (sourceIso) updateTariffRate(sourceIso, destIso);
+    fetchVatRateByDestination(destIso);
   },
 );
 
