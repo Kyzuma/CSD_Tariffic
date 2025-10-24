@@ -1,0 +1,70 @@
+-- Add VAT/GST rate column to country table. Remove column first if it already exists
+ALTER TABLE country DROP COLUMN IF EXISTS vat_rate;
+
+-- Then add it back cleanly
+ALTER TABLE country ADD COLUMN vat_rate DECIMAL(5,2) DEFAULT 0.00;
+
+
+-- Update VAT rates for each country
+UPDATE country SET vat_rate = 0 WHERE isocode = 'AF';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'AL';
+UPDATE country SET vat_rate = 19 WHERE isocode = 'DZ';
+UPDATE country SET vat_rate = 21 WHERE isocode = 'AR';
+UPDATE country SET vat_rate = 10 WHERE isocode = 'AU';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'AT';
+UPDATE country SET vat_rate = 15 WHERE isocode = 'BD';
+UPDATE country SET vat_rate = 21 WHERE isocode = 'BE';
+UPDATE country SET vat_rate = 7 WHERE isocode = 'BR';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'BG';
+UPDATE country SET vat_rate = 5 WHERE isocode = 'CA';
+UPDATE country SET vat_rate = 19 WHERE isocode = 'CL';
+UPDATE country SET vat_rate = 13 WHERE isocode = 'CN';
+UPDATE country SET vat_rate = 19 WHERE isocode = 'CO';
+UPDATE country SET vat_rate = 25 WHERE isocode = 'HR';
+UPDATE country SET vat_rate = 21 WHERE isocode = 'CZ';
+UPDATE country SET vat_rate = 25 WHERE isocode = 'DK';
+UPDATE country SET vat_rate = 14 WHERE isocode = 'EG';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'EE';
+UPDATE country SET vat_rate = 24 WHERE isocode = 'FI';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'FR';
+UPDATE country SET vat_rate = 19 WHERE isocode = 'DE';
+UPDATE country SET vat_rate = 24 WHERE isocode = 'GR';
+UPDATE country SET vat_rate = 27 WHERE isocode = 'HU';
+UPDATE country SET vat_rate = 24 WHERE isocode = 'IS';
+UPDATE country SET vat_rate = 18 WHERE isocode = 'IN';
+UPDATE country SET vat_rate = 10 WHERE isocode = 'ID';
+UPDATE country SET vat_rate = 23 WHERE isocode = 'IE';
+UPDATE country SET vat_rate = 17 WHERE isocode = 'IL';
+UPDATE country SET vat_rate = 22 WHERE isocode = 'IT';
+UPDATE country SET vat_rate = 10 WHERE isocode = 'JP';
+UPDATE country SET vat_rate = 12 WHERE isocode = 'KZ';
+UPDATE country SET vat_rate = 14 WHERE isocode = 'KE';
+UPDATE country SET vat_rate = 21 WHERE isocode = 'LV';
+UPDATE country SET vat_rate = 21 WHERE isocode = 'LT';
+UPDATE country SET vat_rate = 17 WHERE isocode = 'LU';
+UPDATE country SET vat_rate = 10 WHERE isocode = 'MY';
+UPDATE country SET vat_rate = 16 WHERE isocode = 'MX';
+UPDATE country SET vat_rate = 21 WHERE isocode = 'NL';
+UPDATE country SET vat_rate = 15 WHERE isocode = 'NZ';
+UPDATE country SET vat_rate = 7.5 WHERE isocode = 'NG';
+UPDATE country SET vat_rate = 25 WHERE isocode = 'NO';
+UPDATE country SET vat_rate = 18 WHERE isocode = 'PK';
+UPDATE country SET vat_rate = 12 WHERE isocode = 'PH';
+UPDATE country SET vat_rate = 23 WHERE isocode = 'PL';
+UPDATE country SET vat_rate = 23 WHERE isocode = 'PT';
+UPDATE country SET vat_rate = 19 WHERE isocode = 'RO';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'RU';
+UPDATE country SET vat_rate = 5 WHERE isocode = 'SA';
+UPDATE country SET vat_rate = 9 WHERE isocode = 'SG';
+UPDATE country SET vat_rate = 0 WHERE isocode = 'SK';
+UPDATE country SET vat_rate = 22 WHERE isocode = 'SI';
+UPDATE country SET vat_rate = 15 WHERE isocode = 'ZA';
+UPDATE country SET vat_rate = 10 WHERE isocode = 'KR';
+UPDATE country SET vat_rate = 21 WHERE isocode = 'ES';
+UPDATE country SET vat_rate = 25 WHERE isocode = 'SE';
+UPDATE country SET vat_rate = 7.7 WHERE isocode = 'CH';
+UPDATE country SET vat_rate = 7 WHERE isocode = 'TH';
+UPDATE country SET vat_rate = 18 WHERE isocode = 'TR';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'UA';
+UPDATE country SET vat_rate = 5 WHERE isocode = 'AE';
+UPDATE country SET vat_rate = 20 WHERE isocode = 'GB';
