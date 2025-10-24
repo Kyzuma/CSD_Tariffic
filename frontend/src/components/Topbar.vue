@@ -142,7 +142,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { useRouter, RouterLink } from "vue-router";
 import { http } from "@/lib/http";
-import { useAuthStore } from '@/stores/auth';
+import { useAuthStore } from "@/stores/auth";
 
 defineEmits(["toggle-sidebar"]);
 
@@ -155,10 +155,14 @@ const router = useRouter();
 const auth = useAuthStore();
 
 // react to reactive auth.me - watch the ref directly from the store
-watch(() => auth.me, (val) => applyMe(val), { immediate: true, deep: false });
+watch(
+  () => auth.me,
+  (val) => applyMe(val),
+  { immediate: true, deep: false },
+);
 /* ---------------- Helpers ---------------- */
 function applyMe(me) {
-  console.log('[Topbar] applyMe called with:', me);
+  console.log("[Topbar] applyMe called with:", me);
   if (!me) {
     isLoggedIn.value = false;
     profileName.value = "Guest";
@@ -187,7 +191,7 @@ function applyMe(me) {
 
 /* ---------------- Lifecycle ---------------- */
 onMounted(() => {
-  console.log('[Topbar] Mounted, calling fetchAndSetMe');
+  console.log("[Topbar] Mounted, calling fetchAndSetMe");
   // try to refresh claims from server on mount
   auth.fetchAndSetMe();
 });
@@ -207,7 +211,7 @@ async function handleLogout() {
     console.error("Logout failed (client will clear state anyway):", error);
   } finally {
     auth.setMe(null);
-    router.push('/');
+    router.push("/");
   }
 }
 </script>

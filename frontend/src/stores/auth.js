@@ -1,10 +1,10 @@
-import { defineStore } from 'pinia';
-import { ref } from 'vue';
-import { fetchMe as apiFetchMe } from '@/lib/authApi';
+import { defineStore } from "pinia";
+import { ref } from "vue";
+import { fetchMe as apiFetchMe } from "@/lib/authApi";
 
-const STORAGE_KEY = 'me';
+const STORAGE_KEY = "me";
 
-export const useAuthStore = defineStore('auth', () => {
+export const useAuthStore = defineStore("auth", () => {
   const me = ref(null);
 
   function loadFromStorage() {
@@ -24,7 +24,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function setMe(v) {
-    console.log('[AuthStore] setMe called with:', v);
+    console.log("[AuthStore] setMe called with:", v);
     if (v == null) {
       sessionStorage.removeItem(STORAGE_KEY);
       me.value = null;
@@ -34,7 +34,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(v));
     } catch (e) {
-      console.error('Failed to write me to sessionStorage', e);
+      console.error("Failed to write me to sessionStorage", e);
     }
   }
 
@@ -56,8 +56,8 @@ export const useAuthStore = defineStore('auth', () => {
   // init
   loadFromStorage();
 
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', (e) => {
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", (e) => {
       if (e.storageArea === sessionStorage && e.key === STORAGE_KEY) {
         loadFromStorage();
       }
