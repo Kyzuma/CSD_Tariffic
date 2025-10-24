@@ -16,4 +16,11 @@ public class SecurityTestConfig {
         // return a Mockito mock so controllers depending on JwtDecoder can start
         return Mockito.mock(JwtDecoder.class);
     }
+
+    @Bean
+    @Primary
+    public software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient cognitoClient() {
+        return Mockito
+                .mock(software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient.class);
+    }
 }
