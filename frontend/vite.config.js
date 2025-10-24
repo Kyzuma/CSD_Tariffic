@@ -1,3 +1,4 @@
+// ...existing code...
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
@@ -16,6 +17,15 @@ export default defineConfig({
       "/api": {
         target: "http://localhost:8080",
         changeOrigin: true,
+      },
+      // Added proxy for Python RAG service
+      "/rag": {
+        target: "http://localhost:5000",
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/rag/, ""),
+        // optional: rewrite cookie domain when backend sets cookies
+        cookieDomainRewrite: "localhost",
       },
     },
   },
