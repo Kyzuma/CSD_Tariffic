@@ -5,8 +5,9 @@
         <span class="badge">Contact</span>
         <h1>We're here to help you operationalise trade policy</h1>
         <p>
-          Whether you need onboarding assistance, bespoke analysis, or governance support, the
-          TARIFF team will connect you with the right specialist.
+          Whether you need onboarding assistance, bespoke analysis, or
+          governance support, the TARIFF team will connect you with the right
+          specialist.
         </p>
       </div>
       <div class="card">
@@ -20,35 +21,59 @@
       <article>
         <h3>Email</h3>
         <p>Route structured questions and documentation to our shared inbox.</p>
-        <a class="link" href="mailto:tariff-support@example.com">tariff-support@example.com</a>
+        <a class="link" href="mailto:tariff-support@example.com"
+          >tariff-support@example.com</a
+        >
       </article>
       <article>
         <h3>Advisory workshop</h3>
-        <p>Book a guided session to map your import exposure and prioritise actions.</p>
-        <a class="link" href="https://cal.example.com/tariff" target="_blank" rel="noreferrer"
+        <p>
+          Book a guided session to map your import exposure and prioritise
+          actions.
+        </p>
+        <a
+          class="link"
+          href="https://cal.example.com/tariff"
+          target="_blank"
+          rel="noreferrer"
           >Schedule time</a
         >
       </article>
       <article>
         <h3>Knowledge base</h3>
         <p>Browse implementation playbooks, API docs, and release notes.</p>
-        <RouterLink class="link" to="/Tariffs">Jump to documentation</RouterLink>
+        <RouterLink class="link" to="/Tariffs"
+          >Jump to documentation</RouterLink
+        >
       </article>
     </section>
 
     <section class="form">
       <div>
         <h2>Send a quick brief</h2>
-        <p>Share the trade lane, HS scope, and desired outcome. We'll reply within one business day.</p>
+        <p>
+          Share the trade lane, HS scope, and desired outcome. We'll reply
+          within one business day.
+        </p>
       </div>
       <form @submit.prevent="submit">
         <label>
           Name
-          <input v-model="form.name" type="text" required placeholder="Ada Lovelace" />
+          <input
+            v-model="form.name"
+            type="text"
+            required
+            placeholder="Ada Lovelace"
+          />
         </label>
         <label>
           Work email
-          <input v-model="form.email" type="email" required placeholder="ada@company.com" />
+          <input
+            v-model="form.email"
+            type="email"
+            required
+            placeholder="ada@company.com"
+          />
         </label>
         <label>
           Topic
@@ -142,7 +167,11 @@ const submit = () => {
 }
 
 .card {
-  background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(30, 64, 175, 0.85));
+  background: linear-gradient(
+    160deg,
+    rgba(15, 23, 42, 0.92),
+    rgba(30, 64, 175, 0.85)
+  );
   color: #f8fafc;
   border-radius: 22px;
   padding: 1.75rem;
@@ -198,7 +227,11 @@ const submit = () => {
 }
 
 .form {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(56, 189, 248, 0.1));
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.1),
+    rgba(56, 189, 248, 0.1)
+  );
   border-radius: 24px;
   padding: clamp(2rem, 4vw, 2.75rem);
   display: grid;
@@ -235,7 +268,9 @@ textarea {
   font: inherit;
   color: inherit;
   background: #fff;
-  transition: border 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 input:focus,

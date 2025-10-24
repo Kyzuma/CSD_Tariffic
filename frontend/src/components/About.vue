@@ -5,9 +5,10 @@
         <span class="badge">About TARIFF</span>
         <h1>A governance cockpit for international duties</h1>
         <p>
-          TARIFF (Trade Agreements Regulating Imports and Foreign Fees) unifies regulatory research,
-          operational workflows, and documentation into a single decision layer. Teams use it to
-          understand exposure, simulate changes, and coordinate actions when policies shift.
+          TARIFF (Trade Agreements Regulating Imports and Foreign Fees) unifies
+          regulatory research, operational workflows, and documentation into a
+          single decision layer. Teams use it to understand exposure, simulate
+          changes, and coordinate actions when policies shift.
         </p>
       </div>
       <div class="intro__illustration" aria-hidden="true">
@@ -23,22 +24,22 @@
         <article class="pillar">
           <h3>Clarity</h3>
           <p>
-            Harmonized HS data, tariff history, and agreement metadata stitched together to give a
-            single source of truth across regions.
+            Harmonized HS data, tariff history, and agreement metadata stitched
+            together to give a single source of truth across regions.
           </p>
         </article>
         <article class="pillar">
           <h3>Confidence</h3>
           <p>
-            Automated calculators, scenario planning, and alerts that surface when duties are about
-            to change or thresholds are breached.
+            Automated calculators, scenario planning, and alerts that surface
+            when duties are about to change or thresholds are breached.
           </p>
         </article>
         <article class="pillar">
           <h3>Control</h3>
           <p>
-            Approval workflows, audit packs, and integrations that keep compliance, logistics, and
-            finance teams in lockstep.
+            Approval workflows, audit packs, and integrations that keep
+            compliance, logistics, and finance teams in lockstep.
           </p>
         </article>
       </div>
@@ -51,14 +52,20 @@
           <span class="step">1</span>
           <div>
             <h3>Capture</h3>
-            <p>Import agreements, HS references, exemptions, and supporting documents.</p>
+            <p>
+              Import agreements, HS references, exemptions, and supporting
+              documents.
+            </p>
           </div>
         </li>
         <li>
           <span class="step">2</span>
           <div>
             <h3>Compute</h3>
-            <p>Apply tariff rules, preferential rates, and surcharges per corridor.</p>
+            <p>
+              Apply tariff rules, preferential rates, and surcharges per
+              corridor.
+            </p>
           </div>
         </li>
         <li>
@@ -76,19 +83,30 @@
       <div class="module-grid">
         <article>
           <h3>Tariff intelligence</h3>
-          <p>Real-time tracking of rates, expiries, and renegotiation cycles.</p>
+          <p>
+            Real-time tracking of rates, expiries, and renegotiation cycles.
+          </p>
         </article>
         <article>
           <h3>Scenario studio</h3>
-          <p>Model landed cost sensitivities and what-if pathways with pinned assumptions.</p>
+          <p>
+            Model landed cost sensitivities and what-if pathways with pinned
+            assumptions.
+          </p>
         </article>
         <article>
           <h3>Agreement navigator</h3>
-          <p>Search trade deals by HS taxonomy, country pairings, and review stage.</p>
+          <p>
+            Search trade deals by HS taxonomy, country pairings, and review
+            stage.
+          </p>
         </article>
         <article>
           <h3>Control tower</h3>
-          <p>Push outcomes to downstream systems and build dashboards tailored to leadership.</p>
+          <p>
+            Push outcomes to downstream systems and build dashboards tailored to
+            leadership.
+          </p>
         </article>
       </div>
     </section>
@@ -96,9 +114,13 @@
     <section class="cta">
       <div>
         <h2>See how TARIFF supports your mandate</h2>
-        <p>Take a guided tour or jump directly into a live tariff assessment.</p>
+        <p>
+          Take a guided tour or jump directly into a live tariff assessment.
+        </p>
       </div>
-      <RouterLink class="cta-button" to="/TariffsCalculation">Launch the calculator</RouterLink>
+      <RouterLink class="cta-button" to="/TariffsCalculation"
+        >Launch the calculator</RouterLink
+      >
     </section>
   </div>
 </template>
@@ -120,7 +142,12 @@ import { RouterLink } from "vue-router";
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: clamp(2rem, 5vw, 3rem);
-  background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 60%),
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(37, 99, 235, 0.12),
+      transparent 60%
+    ),
     #f8fafc;
   border-radius: 28px;
   padding: clamp(2rem, 4vw, 3rem);
@@ -251,7 +278,11 @@ import { RouterLink } from "vue-router";
 }
 
 .modules article {
-  background: linear-gradient(140deg, rgba(59, 130, 246, 0.18), rgba(37, 99, 235, 0.08));
+  background: linear-gradient(
+    140deg,
+    rgba(59, 130, 246, 0.18),
+    rgba(37, 99, 235, 0.08)
+  );
   border-radius: 18px;
   padding: 1.4rem;
   border: 1px solid rgba(30, 64, 175, 0.1);

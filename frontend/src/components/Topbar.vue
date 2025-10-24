@@ -155,7 +155,9 @@ const route = useRoute();
 
 const auth = useAuthStore();
 
-const pageTitle = computed(() => route.meta?.pageTitle || route.name || "Dashboard");
+const pageTitle = computed(
+  () => route.meta?.pageTitle || route.name || "Dashboard",
+);
 
 // react to reactive auth.me - watch the ref directly from the store
 watch(
