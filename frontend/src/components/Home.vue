@@ -4,18 +4,30 @@
     <section class="hero">
       <div class="hero__grid">
         <div class="hero__copy">
-          <span class="hero__badge">TARIFF · Trade Agreements Regulating Imports &amp; Fees</span>
+          <span class="hero__badge"
+            >TARIFF · Trade Agreements Regulating Imports &amp; Fees</span
+          >
           <h1>Clarity for cross-border pricing decisions.</h1>
           <p>
-            TARIFF transforms dense agreements into actionable intelligence so policy teams can
-            model, compare, and document import duties in minutes instead of days.
+            TARIFF transforms dense agreements into actionable intelligence so
+            policy teams can model, compare, and document import duties in
+            minutes instead of days.
           </p>
           <div class="hero__actions">
-            <RouterLink class="cta primary" to="/TariffsCalculation">Start a calculation</RouterLink>
-            <RouterLink class="cta secondary" to="/Tariffs">Browse tariff library</RouterLink>
+            <RouterLink class="cta primary" to="/TariffsCalculation"
+              >Start a calculation</RouterLink
+            >
+            <RouterLink class="cta secondary" to="/Tariffs"
+              >Browse tariff library</RouterLink
+            >
           </div>
           <div class="hero__stats" role="list">
-            <div v-for="stat in heroStats" :key="stat.label" class="hero__stat" role="listitem">
+            <div
+              v-for="stat in heroStats"
+              :key="stat.label"
+              class="hero__stat"
+              role="listitem"
+            >
               <div class="stat__value">{{ stat.value }}</div>
               <div class="stat__label">{{ stat.label }}</div>
             </div>
@@ -33,8 +45,8 @@
             </li>
           </ol>
           <p class="panel__footer">
-            Everything captured in a consistent audit trail, ready to export when decisions go to
-            committee.
+            Everything captured in a consistent audit trail, ready to export
+            when decisions go to committee.
           </p>
         </div>
       </div>
@@ -47,7 +59,12 @@
           <span class="eyebrow">Live trade picture</span>
           <h2>Where the numbers stand today</h2>
         </div>
-        <button class="refresh" type="button" @click="fetchInsights" :disabled="loading">
+        <button
+          class="refresh"
+          type="button"
+          @click="fetchInsights"
+          :disabled="loading"
+        >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path
               d="M10 4a6 6 0 00-5.196 3H3l2.5 3L8 7H6.32A4 4 0 1110 14a4 4 0 01-3.66-2.4H4.22A6 6 0 1010 4z"
@@ -61,15 +78,20 @@
       <div class="insight-grid">
         <article class="insight-card">
           <h3>Total tariffs tracked</h3>
-          <p class="insight-value">{{ formatNumber(activeInsights.totalTariffs) }}</p>
+          <p class="insight-value">
+            {{ formatNumber(activeInsights.totalTariffs) }}
+          </p>
           <p class="insight-copy">
-            Comprehensive coverage across {{ activeInsights.originMarkets }} origin markets and
+            Comprehensive coverage across
+            {{ activeInsights.originMarkets }} origin markets and
             {{ activeInsights.destinationMarkets }} destinations.
           </p>
         </article>
         <article class="insight-card">
           <h3>Active trade lanes</h3>
-          <p class="insight-value">{{ formatNumber(activeInsights.activeTariffs) }}</p>
+          <p class="insight-value">
+            {{ formatNumber(activeInsights.activeTariffs) }}
+          </p>
           <p class="insight-copy">
             Agreements currently in force and monitored for compliance triggers.
           </p>
@@ -80,20 +102,27 @@
             {{ lastUpdatedLabel }}
           </p>
           <p class="insight-copy">
-            Timestamped automatically so global teams work from the same source of truth.
+            Timestamped automatically so global teams work from the same source
+            of truth.
           </p>
         </article>
         <article class="insight-card">
           <h3>Coverage health</h3>
           <p class="insight-value">{{ coverageHealth }}</p>
-          <p class="insight-copy">Weighted view of active routes versus overall catalog.</p>
+          <p class="insight-copy">
+            Weighted view of active routes versus overall catalog.
+          </p>
         </article>
       </div>
 
       <div class="categories" v-if="categoryTrends.length">
         <h3>Strategic focus by HS category</h3>
         <div class="category-grid">
-          <article v-for="trend in categoryTrends" :key="trend.categoryCode" class="category-card">
+          <article
+            v-for="trend in categoryTrends"
+            :key="trend.categoryCode"
+            class="category-card"
+          >
             <div class="category-code">HS {{ trend.categoryCode }}</div>
             <div class="category-name">{{ trend.categoryDescription }}</div>
             <dl class="category-metrics">
@@ -121,33 +150,41 @@
               <div class="dot introduced"></div>
               <div class="timeline-content">
                 <div class="timeline-title">
-                  {{ event.hsCode || "HS" }} · {{ summarize(event.description) }}
+                  {{ event.hsCode || "HS" }} ·
+                  {{ summarize(event.description) }}
                 </div>
                 <div class="timeline-meta">
                   {{ event.origin }} → {{ event.destination }} ·
-                  {{ formatDate(event.effectiveDate) }} · {{ formatRate(event.rate) }}
+                  {{ formatDate(event.effectiveDate) }} ·
+                  {{ formatRate(event.rate) }}
                 </div>
               </div>
             </li>
-            <li v-if="!recentAdjustments.length" class="empty">No changes recorded this month.</li>
+            <li v-if="!recentAdjustments.length" class="empty">
+              No changes recorded this month.
+            </li>
           </ul>
         </section>
 
         <section class="timeline-card">
           <header>
             <h3>Upcoming reviews</h3>
-            <p>Tariffs scheduled to expire – confirm replacements or renewals.</p>
+            <p>
+              Tariffs scheduled to expire – confirm replacements or renewals.
+            </p>
           </header>
           <ul>
             <li v-for="event in upcomingReviews" :key="`end-${event.tariffId}`">
               <div class="dot expiring"></div>
               <div class="timeline-content">
                 <div class="timeline-title">
-                  {{ event.hsCode || "HS" }} · {{ summarize(event.description) }}
+                  {{ event.hsCode || "HS" }} ·
+                  {{ summarize(event.description) }}
                 </div>
                 <div class="timeline-meta">
                   {{ event.origin }} → {{ event.destination }} ·
-                  {{ formatDate(event.effectiveDate) }} · {{ formatRate(event.rate) }}
+                  {{ formatDate(event.effectiveDate) }} ·
+                  {{ formatRate(event.rate) }}
                 </div>
               </div>
             </li>
@@ -164,13 +201,17 @@
       <div class="support__content">
         <h2>Need to align stakeholders?</h2>
         <p>
-          Generate briefing packs with a single click or reach out to the TARIFF governance team for
-          bespoke support.
+          Generate briefing packs with a single click or reach out to the TARIFF
+          governance team for bespoke support.
         </p>
       </div>
       <div class="support__actions">
-        <RouterLink class="cta primary" to="/TariffsComparison">Compare agreements</RouterLink>
-        <RouterLink class="cta outline" to="/contact">Talk to an advisor</RouterLink>
+        <RouterLink class="cta primary" to="/TariffsComparison"
+          >Compare agreements</RouterLink
+        >
+        <RouterLink class="cta outline" to="/contact"
+          >Talk to an advisor</RouterLink
+        >
       </div>
     </section>
   </div>
@@ -231,9 +272,15 @@ const heroStats = computed(() => [
   },
 ]);
 
-const categoryTrends = computed(() => activeInsights.value.categoryTrends ?? []);
-const recentAdjustments = computed(() => activeInsights.value.recentAdjustments ?? []);
-const upcomingReviews = computed(() => activeInsights.value.upcomingReviews ?? []);
+const categoryTrends = computed(
+  () => activeInsights.value.categoryTrends ?? [],
+);
+const recentAdjustments = computed(
+  () => activeInsights.value.recentAdjustments ?? [],
+);
+const upcomingReviews = computed(
+  () => activeInsights.value.upcomingReviews ?? [],
+);
 
 const lastUpdatedLabel = computed(() => {
   if (!activeInsights.value.lastUpdated) return "Awaiting data";
@@ -242,7 +289,8 @@ const lastUpdatedLabel = computed(() => {
 
 const coverageHealth = computed(() => {
   if (!activeInsights.value.totalTariffs) return "0%";
-  const ratio = activeInsights.value.activeTariffs / activeInsights.value.totalTariffs;
+  const ratio =
+    activeInsights.value.activeTariffs / activeInsights.value.totalTariffs;
   return `${Math.round(ratio * 100)}% active`;
 });
 
@@ -290,7 +338,11 @@ onMounted(() => {
 }
 
 .hero {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 64, 175, 0.88));
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.92),
+    rgba(30, 64, 175, 0.88)
+  );
   border-radius: 28px;
   padding: clamp(2.5rem, 5vw, 3.5rem);
   color: #f8fafc;
@@ -303,7 +355,11 @@ onMounted(() => {
   position: absolute;
   inset: 12% -20% auto;
   height: 140%;
-  background: radial-gradient(circle at top, rgba(59, 130, 246, 0.4), transparent 60%);
+  background: radial-gradient(
+    circle at top,
+    rgba(59, 130, 246, 0.4),
+    transparent 60%
+  );
   opacity: 0.9;
   pointer-events: none;
 }
@@ -358,7 +414,10 @@ onMounted(() => {
   border-radius: 999px;
   font-weight: 600;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
 .cta.primary {
@@ -516,7 +575,9 @@ onMounted(() => {
   border: none;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .refresh svg {
@@ -582,7 +643,11 @@ onMounted(() => {
 .category-card {
   border-radius: 20px;
   padding: 1.4rem;
-  background: linear-gradient(150deg, rgba(191, 219, 254, 0.45), rgba(59, 130, 246, 0.1));
+  background: linear-gradient(
+    150deg,
+    rgba(191, 219, 254, 0.45),
+    rgba(59, 130, 246, 0.1)
+  );
   border: 1px solid rgba(30, 64, 175, 0.1);
   display: flex;
   flex-direction: column;
@@ -696,7 +761,11 @@ onMounted(() => {
 }
 
 .support {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(56, 189, 248, 0.12));
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.12),
+    rgba(56, 189, 248, 0.12)
+  );
   border-radius: 24px;
   padding: clamp(2rem, 4vw, 2.75rem);
   display: flex;
