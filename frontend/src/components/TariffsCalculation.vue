@@ -135,6 +135,85 @@
 
           <div class="border-t border-slate-200"></div>
 
+          <!-- Product Name Input Section -->
+          <div class="mb-2 2xl border border-slate-200 bg-white p-4">
+            <div class="flex gap-4">
+              <div class="flex-1">
+                <label class="mb-2 block text-xs font-semibold text-slate-600">
+                  Product Name
+                </label>
+                <input
+                  v-model="productName"
+                  type="text"
+                  placeholder="Enter product name (e.g., 'Smartphone', 'Cotton T-shirt')…"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                  @keydown.enter="generateHsCode"
+                />
+              </div>
+              <div class="flex items-end">
+                <button
+                  class="group flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-700 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  @click="generateHsCode"
+                  :disabled="!productName || isGenerating"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform"
+                    :class="{ 'animate-spin': isGenerating }"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      v-if="!isGenerating"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
+                    <path
+                      v-else
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                  <span>{{ isGenerating ? "Thinking..." : "Generate" }}</span>
+                </button>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">
+              Enter a product name and we'll suggest the most relevant HS codes
+              using AI.
+            </p>
+
+            <!-- Suggested HS codes (buttons) -->
+            <div
+              v-if="suggestedHsCodes.length"
+              class="mt-4 flex flex-wrap gap-2"
+            >
+              <button
+                v-for="(code, i) in suggestedHsCodes"
+                :disabled="isGenerating"
+                :key="code + i"
+                @click="applyHsCode(code)"
+                type="button"
+                class="group relative z-[100] inline-flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition transform hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm"
+              >
+                <span class="truncate">{{ code }}</span>
+
+                <!-- Tooltip: show description or loading / fallback -->
+                <span
+                  v-if="!isGenerating"
+                  role="tooltip"
+                  class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-[2147483647] inline-block max-w-xs whitespace-normal rounded-md bg-slate-900 px-3 py-2 text-xs text-white opacity-0 scale-95 transition-all duration-150 transform origin-top group-hover:opacity-100 group-hover:scale-100"
+                >
+                  {{ getHsDescription(code) }}
+                </span>
+              </button>
+            </div>
+          </div>
+
           <!-- HS section -->
           <div class="p-4">
             <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -580,6 +659,14 @@ let globeCleanup = null;
 // Save functionality
 const saveName = ref("");
 
+// AI Product Search
+const productName = ref("");
+const isGenerating = ref(false);
+
+// Suggested HS codes returned from RAG (array)
+const suggestedHsCodes = ref([]);
+
+const hsCodeDescriptions = ref({});
 // #endregion
 
 // #region Filtering + Keyboard Navigation
@@ -936,6 +1023,67 @@ const formatImportPrice = () => {
 };
 // #endregion
 
+// #region AI HS Code Generation
+const generateHsCode = async () => {
+  if (!productName.value.trim()) {
+    showMessage && showMessage("warning", "Please enter a product name");
+    return;
+  }
+
+  isGenerating.value = true;
+  try {
+    const { data } = await http.post("http://localhost:5000/predict", {
+      request: productName.value,
+    });
+
+    console.log(data.hscode);
+
+    suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
+  } catch (err) {
+    console.error("Failed to generate HS code:", parseHttpError(err));
+    showMessage &&
+      showMessage("error", "Failed to generate HS code suggestions");
+  } finally {
+    isGenerating.value = false;
+  }
+};
+
+// apply a 6-digit HS code by selecting matching chapter/heading/subheading
+const applyHsCode = async (code) => {
+  if (!code || code.length < 6) return;
+  const chapter = code.substring(0, 2);
+  const heading = code.substring(2, 4);
+  const subheading = code.substring(4, 6);
+
+  // find matching chapter item (e.g., "01 Some description")
+  const matchingChapter = chapters.value.find((c) => c.startsWith(chapter));
+  if (matchingChapter) {
+    await selectChapter(matchingChapter);
+
+    await nextTick();
+    const matchingHeading = headings.value.find((h) => h.startsWith(heading));
+    if (matchingHeading) {
+      await selectHeading(matchingHeading);
+
+      await nextTick();
+      const matchingSubheading = subheadings.value.find((s) =>
+        s.startsWith(subheading),
+      );
+      if (matchingSubheading) {
+        selectSubheading(matchingSubheading);
+      }
+    }
+  } else {
+    showMessage && showMessage("warning", `Chapter ${chapter} not found`);
+  }
+};
+
+// Get description from preloaded map (called in tooltip)
+const getHsDescription = (code) => {
+  return hsCodeDescriptions.value[code] || "Description not available";
+};
+// #endregion
+
 const downloadExcel = () => {
   const data = [
     ["TARIFF CALCULATION REPORT"],
@@ -1124,10 +1272,12 @@ onMounted(async () => {
 
   // Fetch countries, HS chapters, and world data
   try {
-    const [{ data: countries }, { data: chaptersResp }] = await Promise.all([
-      http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`),
-      http.get(`${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`),
-    ]);
+    const [{ data: countries }, { data: chaptersResp }, { data: hsCodes }] =
+      await Promise.all([
+        http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`),
+        http.get(`${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`),
+        http.get(`${API_CONFIG.ENDPOINTS.HSCODES}/public`),
+      ]);
 
     const locationList = (countries ?? []).map((c) => ({
       id: c.id,
@@ -1144,6 +1294,14 @@ onMounted(async () => {
     chapters.value = (chaptersResp ?? []).map(
       (x) => `${x.catCode} ${x.description}`,
     );
+
+    // Build map: hscode -> description
+    hsCodeDescriptions.value = (hsCodes ?? []).reduce((acc, item) => {
+      if (item.hscode && item.description) {
+        acc[item.hscode] = item.description;
+      }
+      return acc;
+    }, {});
   } catch (err) {
     console.error("Init fetch failed:", parseHttpError(err));
   }
