@@ -18,9 +18,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/ws") // frontend connects to ws://host/ws
+        registry.addEndpoint("/ws")
                 .setAllowedOriginPatterns("*") // Use allowedOriginPatterns instead of allowedOrigins
-                .withSockJS(); // fallback for browsers
+                .withSockJS(); 
     }
 
     @Override

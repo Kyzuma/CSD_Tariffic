@@ -207,6 +207,9 @@
                         console.log('Connected: ' + frame);
                         this.connectionStatus = 'connected';
                         
+                        // Check for offline notifications
+                        this.checkMessages();
+                        
                         // Subscribe to user-specific notifications
                         const subscriptionPath = '/user/' + this.userId + '/notifications';
                         console.log('Subscribing to: ' + subscriptionPath);

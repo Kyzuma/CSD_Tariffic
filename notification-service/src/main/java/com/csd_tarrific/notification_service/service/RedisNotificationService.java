@@ -12,7 +12,6 @@ public class RedisNotificationService {
 
     private final RedisTemplate<String, Object> redisTemplate;
     private static final String OFFLINE_NOTIFICATIONS_KEY = "offline_notifications:";
-    private static final long NOTIFICATION_TTL_HOURS = 24; // Notifications expire after 24 hours
 
     @Autowired
     public RedisNotificationService(RedisTemplate<String, Object> redisTemplate) {
@@ -25,8 +24,11 @@ public class RedisNotificationService {
     public void storeOfflineNotification(String userId, String message) {
         String key = OFFLINE_NOTIFICATIONS_KEY + userId;
         redisTemplate.opsForList().rightPush(key, message);
-        redisTemplate.expire(key, NOTIFICATION_TTL_HOURS, TimeUnit.HOURS);
-        System.out.println("Stored offline notification for user: " + userId + ", message: " + message);
+        
+        // Get current count of messages for this user
+        Long messageCount = redisTemplate.opsForList().size(key);
+        System.out.println("REDIS: Stored offline notification for user: " + userId + 
+                          " (Total messages: " + messageCount + "), message: " + message);
     }
 
     /**
@@ -72,5 +74,14 @@ public class RedisNotificationService {
         boolean isOnline = exists != null && exists;
         System.out.println("User " + userId + " is " + (isOnline ? "online" : "offline"));
         return isOnline;
+    }
+
+    /**
+     * Get the count of pending offline notifications for a user
+     */
+    public long getOfflineNotificationCount(String userId) {
+        String key = OFFLINE_NOTIFICATIONS_KEY + userId;
+        Long count = redisTemplate.opsForList().size(key);
+        return count != null ? count : 0;
     }
 }

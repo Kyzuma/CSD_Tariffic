@@ -21,7 +21,7 @@ public class WebSocketNotificationController {
         this.webSocketNotificationService = webSocketNotificationService;
     }
     
-    // Client → Server: Check for messages in Redis queue (also marks user as online)
+    // Client → Server: Check for messages in Redis queue
     @MessageMapping("/checkMessages")  
     public void checkMessages(String userId, StompHeaderAccessor headerAccessor) {
         System.out.println("User " + userId + " checking messages");
