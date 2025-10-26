@@ -20,6 +20,7 @@
       <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
         <RouterView />
         <ChatbotPopup />
+        <ToastTariff />
       </main>
     </div>
     <div id="snackbar"></div>
@@ -32,6 +33,7 @@ import { useRoute, RouterView } from "vue-router";
 import Sidebar from "@/components/Sidebar.vue";
 import TopBar from "@/components/TopBar.vue";
 import ChatbotPopup from "./components/AskJamie.vue";
+import ToastTariff from "./components/ToastTariff.vue";
 import { showMessage } from "@/lib/snackbar";
 
 const route = useRoute();

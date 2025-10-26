@@ -189,7 +189,7 @@
               <col class="w-[9%]" />
               <col class="w-[9%]" />
               <col class="w-[23%]" />
-              <col class="w-[8%]" />
+              <col class="w-[12%]" />
             </colgroup>
             <thead class="bg-slate-50 text-slate-600">
               <tr>
@@ -342,27 +342,58 @@
                   }}</span>
                 </td>
                 <td class="px-4 py-3 text-right">
-                  <RouterLink
-                    :to="`/Tariffs/${t.id}`"
-                    class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
-                    role="button"
-                    :aria-label="`Edit tariff ${hs(t)}`"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="h-4 w-4 text-slate-600"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2"
+                  <div class="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      :class="[
+                        'inline-flex items-center justify-center rounded-lg border p-2 transition-colors',
+                        notificationStates[t.id]
+                          ? 'border-blue-400 bg-blue-50 hover:bg-blue-100'
+                          : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
+                      ]"
+                      :aria-label="`Set notification for tariff ${hs(t)}`"
+                      @click="toggleNotification(t.id)"
                     >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                      />
-                    </svg>
-                  </RouterLink>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        :class="[
+                          'h-4 w-4 transition-colors',
+                          notificationStates[t.id] ? 'text-blue-600' : 'text-slate-600'
+                        ]"
+                        :fill="notificationStates[t.id] ? 'currentColor' : 'none'"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                        />
+                      </svg>
+                    </button>
+                    <RouterLink
+                      :to="`/Tariffs/${t.id}`"
+                      class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
+                      role="button"
+                      :aria-label="`Edit tariff ${hs(t)}`"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-4 w-4 text-slate-600"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        />
+                      </svg>
+                    </RouterLink>
+                  </div>
                 </td>
               </tr>
 
@@ -446,6 +477,7 @@ const serverCursor = ref(null);
 const serverHasMore = ref(true);
 const SERVER_BATCH_SIZE = 150;
 const knownTariffIds = new Set();
+const notificationStates = reactive({});
 
 const isExpired = (tariff) => {
   if (!tariff.endDate) return false;
@@ -778,6 +810,12 @@ const toggleSort = (key) => {
     sort.key = key;
     sort.dir = "asc";
   }
+};
+
+const toggleNotification = (tariffId) => {
+  notificationStates[tariffId] = !notificationStates[tariffId];
+  // TODO: Add your notification logic here
+  // Example: Send API request to subscribe/unsubscribe to notifications
 };
 
 onMounted(loadAll);
