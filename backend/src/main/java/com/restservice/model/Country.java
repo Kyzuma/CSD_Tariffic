@@ -1,12 +1,19 @@
 package com.restservice.model;
 
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "country", uniqueConstraints = {@UniqueConstraint(columnNames = {"name", "isocode"})})
 public class Country {
@@ -16,6 +23,9 @@ public class Country {
     private Long id;
     private String name;
     private String isocode;
+
+    @Column(name = "vat_rate", precision = 5, scale = 2)
+    private BigDecimal vatRate;
 
     public Country() {
     }

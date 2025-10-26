@@ -1,8 +1,7 @@
 package com.restservice.controller;
 
-import com.restservice.model.Country;
-import com.restservice.service.CountryService;
 import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +11,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.restservice.model.Country;
+import com.restservice.service.CountryService;
 
 @RestController
 @RequestMapping("/country")
@@ -61,4 +63,14 @@ public class CountryController {
         countryService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/isocode/{isocode}")
+    public ResponseEntity<Country> getCountryByIsocode(@PathVariable String isocode) {
+        Country country = countryService.getByIsocode(isocode);
+        if (country == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(country);
+    }
+
 }

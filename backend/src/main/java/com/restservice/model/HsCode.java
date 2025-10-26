@@ -39,22 +39,4 @@ public class HsCode {
     @OneToMany(mappedBy = "hsCode")
     private List<Tariff> tariffs;
 
-    @Override
-    public String toString() {
-        // only include primitive/scalar fields, not relationships
-        return "HsCode{hsCode='" + hsCode + "'}";
-    }
-
-    public String getHsCode() {
-        return hsCode;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public HsHeading getHsHeading() {
-        return hsHeading;
-    }
-
 }

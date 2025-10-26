@@ -1,7 +1,9 @@
 <template>
-  <section class="p-6">
+  <section class="p-4 sm:p-6">
     <!-- Header -->
-    <div class="mb-6 flex items-end justify-between gap-4">
+    <div
+      class="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between"
+    >
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
         <p class="text-slate-500">
@@ -9,7 +11,7 @@
         </p>
       </div>
       <button
-        class="group flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-700 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
+        class="group flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 md:w-auto"
         @click="downloadExcel"
       >
         <svg
@@ -29,49 +31,89 @@
       </button>
     </div>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[0.7fr_1.6fr_0.7fr]">
-      <!-- Left: Globe -->
-      <aside class="lg:col-span-1">
-        <div class="sticky top-6 space-y-4">
-          <!-- Globe Visualization -->
+    <nav
+      class="mb-6 rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm backdrop-blur-sm"
+    >
+      <ol
+        class="flex flex-col gap-3 sm:grid sm:grid-cols-2 xl:flex xl:flex-wrap"
+      >
+        <li v-for="(step, index) in steps" :key="step.id" class="min-w-0">
+          <div
+            :class="[
+              'flex items-center gap-3 rounded-xl border px-3 py-2 transition',
+              activeStep === step.id
+                ? 'border-brand-200 bg-brand-50 text-brand-700 shadow-sm'
+                : 'border-transparent text-slate-500',
+            ]"
+          >
+            <span
+              :class="[
+                'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border text-sm font-semibold',
+                activeStep === step.id
+                  ? 'border-brand-500 bg-brand-500 text-white'
+                  : 'border-slate-300 bg-white text-slate-500',
+              ]"
+            >
+              {{ index + 1 }}
+            </span>
+            <div class="min-w-0">
+              <p
+                :class="[
+                  'text-sm font-semibold',
+                  activeStep === step.id ? 'text-brand-700' : 'text-slate-600',
+                ]"
+              >
+                {{ step.label }}
+              </p>
+              <p class="text-xs text-slate-500">{{ step.description }}</p>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[0.85fr_1.6fr_0.85fr]">
+      <!-- Globe -->
+      <aside class="order-2 xl:order-1 xl:col-span-1">
+        <div class="space-y-4 xl:sticky xl:top-6">
           <div class="rounded-2xl border border-slate-200 bg-white p-4">
-            <h3 class="text-sm font-semibold text-slate-700 mb-3">
+            <h3 class="mb-3 text-sm font-semibold text-slate-700">
               Trade Route
             </h3>
             <svg
               ref="globeSvg"
-              class="w-full h-auto"
+              class="h-auto w-full"
               viewBox="0 0 400 400"
             ></svg>
             <div class="mt-4 space-y-2 text-xs">
               <div class="flex items-center gap-2">
-                <div class="w-4 h-4 rounded bg-emerald-500"></div>
+                <div class="h-4 w-4 rounded bg-emerald-500"></div>
                 <span class="text-slate-600">Origin Country</span>
               </div>
               <div class="flex items-center gap-2">
-                <div class="w-4 h-4 rounded bg-blue-500"></div>
+                <div class="h-4 w-4 rounded bg-blue-500"></div>
                 <span class="text-slate-600">Destination Country</span>
               </div>
               <div class="flex items-center gap-2">
                 <div
-                  class="w-8 h-0.5 border-t-2 border-dashed border-amber-500"
+                  class="h-0.5 w-8 border-t-2 border-dashed border-amber-500"
                 ></div>
                 <span class="text-slate-600">Trade Route</span>
               </div>
             </div>
-            <p class="mt-3 text-xs text-slate-500 italic">
+            <p class="mt-3 text-xs italic text-slate-500">
               Drag to rotate the globe
             </p>
           </div>
         </div>
       </aside>
 
-      <!-- Middle: form -->
-      <div class="lg:col-span-1">
+      <!-- Form -->
+      <div class="order-1 xl:order-2 xl:col-span-1">
         <div class="rounded-2xl border border-slate-200 bg-white">
           <!-- Product & Import Prices -->
           <div class="p-4">
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
                   >Product Price</label
@@ -82,6 +124,7 @@
                   type="text"
                   placeholder="Enter displayed product price…"
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  @focus="setActiveStep('pricing')"
                   @blur="formatDisplayedProductPrice"
                 />
               </div>
@@ -95,6 +138,7 @@
                   type="text"
                   placeholder="Enter import price…"
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  @focus="setActiveStep('pricing')"
                   @blur="formatImportPrice"
                 />
               </div>
@@ -103,10 +147,94 @@
 
           <div class="border-t border-slate-200"></div>
 
+          <!-- Product Name Input Section -->
+          <div class="mb-2 2xl border border-slate-200 bg-white p-4">
+            <div class="flex gap-4">
+              <div class="flex-1">
+                <label class="mb-2 block text-xs font-semibold text-slate-600">
+                  Product Name
+                </label>
+                <input
+                  v-model="productName"
+                  type="text"
+                  placeholder="Enter product name (e.g., 'Smartphone', 'Cotton T-shirt')…"
+                  class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                  @keydown.enter="generateHsCode"
+                  @focus="
+                    () => {
+                      open.chapter = true;
+                      setActiveStep('classification');
+                    }
+                  "
+                />
+              </div>
+              <div class="flex items-end">
+                <button
+                  class="group flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-emerald-700 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  @click="generateHsCode"
+                  :disabled="!productName || isGenerating"
+                >
+                  <svg
+                    class="w-4 h-4 transition-transform"
+                    :class="{ 'animate-spin': isGenerating }"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      v-if="!isGenerating"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                    />
+                    <path
+                      v-else
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                    />
+                  </svg>
+                  <span>{{ isGenerating ? "Thinking..." : "Generate" }}</span>
+                </button>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">
+              Enter a product name and we'll suggest the most relevant HS codes
+              using AI.
+            </p>
+
+            <!-- Suggested HS codes (buttons) -->
+            <div
+              v-if="suggestedHsCodes.length"
+              class="mt-4 flex flex-wrap gap-2"
+            >
+              <button
+                v-for="(code, i) in suggestedHsCodes"
+                :disabled="isGenerating"
+                :key="code + i"
+                @click="applyHsCode(code)"
+                type="button"
+                class="group relative z-[100] inline-flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition transform hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-300 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm"
+              >
+                <span class="truncate">{{ code }}</span>
+
+                <!-- Tooltip: show description or loading / fallback -->
+                <span
+                  v-if="!isGenerating"
+                  role="tooltip"
+                  class="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 z-[2147483647] inline-block max-w-xs whitespace-normal rounded-md bg-slate-900 px-3 py-2 text-xs text-white opacity-0 scale-95 transition-all duration-150 transform origin-top group-hover:opacity-100 group-hover:scale-100"
+                >
+                  {{ getHsDescription(code) }}
+                </span>
+              </button>
+            </div>
+          </div>
+
           <!-- HS section -->
           <div class="p-4">
-            <div class="grid grid-cols-3 gap-4">
-              <!-- Chapter -->
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
                   >HS Chapter</label
@@ -117,7 +245,12 @@
                     type="text"
                     :placeholder="form.chapter || 'Search chapter…'"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-                    @focus="open.chapter = true"
+                    @focus="
+                      () => {
+                        open.chapter = true;
+                        setActiveStep('classification');
+                      }
+                    "
                     @keydown="onKey('chapter', $event, selectChapter)"
                     @input="open.chapter = true"
                   />
@@ -154,7 +287,6 @@
                 </div>
               </div>
 
-              <!-- Heading -->
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
                   >HS Heading</label
@@ -166,7 +298,12 @@
                     :placeholder="form.heading || 'Search heading…'"
                     :disabled="!form.chapter"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
-                    @focus="open.heading = true"
+                    @focus="
+                      () => {
+                        open.heading = true;
+                        setActiveStep('classification');
+                      }
+                    "
                     @keydown="onKey('heading', $event, selectHeading)"
                     @input="open.heading = true"
                   />
@@ -205,7 +342,6 @@
                 </div>
               </div>
 
-              <!-- Subheading -->
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
                   >HS Subheading</label
@@ -217,7 +353,12 @@
                     :placeholder="form.subheading || 'Search subheading…'"
                     :disabled="!form.heading"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500"
-                    @focus="open.subheading = true"
+                    @focus="
+                      () => {
+                        open.subheading = true;
+                        setActiveStep('classification');
+                      }
+                    "
                     @keydown="onKey('subheading', $event, selectSubheading)"
                     @input="open.subheading = true"
                   />
@@ -271,8 +412,8 @@
                 <label class="mb-2 block text-xs font-semibold text-slate-600"
                   >From location → To location</label
                 >
-                <div class="flex gap-2">
-                  <div class="flex-1 relative">
+                <div class="flex flex-col gap-2 sm:flex-row">
+                  <div class="relative flex-1">
                     <select
                       v-model="form.from"
                       class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
@@ -284,6 +425,7 @@
                       :disabled="
                         !sourceLocations || sourceLocations.length === 0
                       "
+                      @focus="setActiveStep('route')"
                     >
                       <option
                         value=""
@@ -305,10 +447,8 @@
                       </option>
                     </select>
                   </div>
-
                   <div class="grid place-items-center text-slate-500">→</div>
-
-                  <div class="flex-1 relative">
+                  <div class="relative flex-1">
                     <select
                       v-model="form.to"
                       class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
@@ -322,6 +462,7 @@
                         !destinationLocations ||
                         destinationLocations.length === 0
                       "
+                      @focus="setActiveStep('route')"
                     >
                       <option
                         value=""
@@ -347,7 +488,6 @@
                     </select>
                   </div>
                 </div>
-
                 <p
                   v-if="
                     !sourceLocations ||
@@ -355,9 +495,9 @@
                     !destinationLocations ||
                     destinationLocations.length === 0
                   "
-                  class="mt-2 text-xs text-amber-600 flex items-center gap-1"
+                  class="mt-2 flex items-center gap-1 text-xs text-amber-600"
                 >
-                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                  <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fill-rule="evenodd"
                       d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
@@ -402,10 +542,9 @@
         </div>
       </div>
 
-      <!-- Right: totals -->
-      <aside class="lg:col-span-1">
-        <div class="sticky top-6 space-y-4">
-          <!-- Totals Card -->
+      <!-- Totals -->
+      <aside class="order-3 xl:order-3 xl:col-span-1">
+        <div class="space-y-4 xl:sticky xl:top-6">
           <div class="rounded-2xl border border-slate-200 bg-white p-4">
             <div class="flex items-center justify-between">
               <span class="text-sm text-slate-600">Product Price</span>
@@ -421,23 +560,28 @@
               >
               <span class="font-semibold">{{ toCurrency(tariffAmount) }}</span>
             </div>
+            <div class="mt-2 flex items-center justify-between">
+              <span class="text-sm text-slate-600">VAT {{ vatRate }}%</span>
+              <span class="font-semibold">{{ toCurrency(vatTotal) }}</span>
+            </div>
             <div
-              class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between"
+              class="mt-3 flex items-center justify-between border-t border-slate-200 pt-3"
             >
               <span class="text-sm font-semibold text-slate-800">Total</span>
               <span class="text-lg font-bold text-slate-900">{{
                 toCurrency(total)
               }}</span>
             </div>
-            <!-- Save Tariff Name -->
             <input
               v-model="saveName"
               type="text"
               placeholder="Enter tariff name…"
               class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+              @focus="setActiveStep('summary')"
             />
             <button
-              class="mt-4 w-full rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-slate-800 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="mt-4 w-full rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              @focus="setActiveStep('summary')"
               @click="saveTariff"
             >
               Save Tariff
@@ -502,6 +646,33 @@ const filterLocationsByIso = (all, isoSet) =>
 // #endregion
 
 // #region Core State
+const steps = [
+  {
+    id: "pricing",
+    label: "1. Costs",
+    description: "Enter product and import prices",
+  },
+  {
+    id: "classification",
+    label: "2. Classification",
+    description: "Select HS chapter, heading and subheading",
+  },
+  {
+    id: "route",
+    label: "3. Route",
+    description: "Choose origin and destination",
+  },
+  {
+    id: "summary",
+    label: "4. Summary",
+    description: "Review totals and save",
+  },
+];
+const activeStep = ref(steps[0].id);
+const setActiveStep = (id) => {
+  activeStep.value = id;
+};
+
 const form = reactive({
   chapter: "",
   heading: "",
@@ -524,6 +695,7 @@ const allLocations = ref([]);
 const locations = ref([]); // full list for UI
 const sourceLocations = ref([]);
 const destinationLocations = ref([]);
+const vatRate = ref(0); //numberic
 
 // HS data
 const chapters = ref([]);
@@ -543,6 +715,14 @@ let globeCleanup = null;
 // Save functionality
 const saveName = ref("");
 
+// AI Product Search
+const productName = ref("");
+const isGenerating = ref(false);
+
+// Suggested HS codes returned from RAG (array)
+const suggestedHsCodes = ref([]);
+
+const hsCodeDescriptions = ref({});
 // #endregion
 
 // #region Filtering + Keyboard Navigation
@@ -672,7 +852,15 @@ const tariffAmount = computed(
 );
 
 const total = computed(
-  () => +(beforeTariff.value + tariffAmount.value).toFixed(2),
+  () => +(beforeTariff.value + tariffAmount.value + vatTotal.value).toFixed(2),
+);
+
+const vatTotal = computed(
+  () =>
+    +(
+      (beforeTariff.value + tariffAmount.value + importPrice.value) *
+      (vatRate.value / 100)
+    ).toFixed(2),
 );
 // #endregion
 
@@ -757,6 +945,27 @@ const updateTariffRate = (sourceIso, destIso) => {
         t.originCountry?.isocode === sourceIso &&
         t.destinationCountry?.isocode === destIso,
     ) || null;
+};
+
+const fetchVatRateByDestination = async (destIso) => {
+  if (!destIso) {
+    vatRate.value = 0;
+    return;
+  }
+
+  try {
+    const response = await http.get(
+      `${API_CONFIG.ENDPOINTS.COUNTRY}/isocode/${destIso}`,
+    );
+    const data = response.data;
+    console.log("Fetched country data:", data);
+
+    vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
+    console.log("VAT rate set to:", vatRate.value);
+  } catch (err) {
+    console.error("Failed to get VAT rate:", parseHttpError(err));
+    vatRate.value = 0;
+  }
 };
 // #endregion
 
@@ -873,6 +1082,67 @@ const formatImportPrice = () => {
   const numeric = parseMoney(importPriceInput.value);
   form.userPrice = numeric;
   importPriceInput.value = toCurrency(numeric);
+};
+// #endregion
+
+// #region AI HS Code Generation
+const generateHsCode = async () => {
+  if (!productName.value.trim()) {
+    showMessage && showMessage("warning", "Please enter a product name");
+    return;
+  }
+
+  isGenerating.value = true;
+  try {
+    const { data } = await http.post("http://localhost:5000/predict", {
+      request: productName.value,
+    });
+
+    console.log(data.hscode);
+
+    suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
+  } catch (err) {
+    console.error("Failed to generate HS code:", parseHttpError(err));
+    showMessage &&
+      showMessage("error", "Failed to generate HS code suggestions");
+  } finally {
+    isGenerating.value = false;
+  }
+};
+
+// apply a 6-digit HS code by selecting matching chapter/heading/subheading
+const applyHsCode = async (code) => {
+  if (!code || code.length < 6) return;
+  const chapter = code.substring(0, 2);
+  const heading = code.substring(2, 4);
+  const subheading = code.substring(4, 6);
+
+  // find matching chapter item (e.g., "01 Some description")
+  const matchingChapter = chapters.value.find((c) => c.startsWith(chapter));
+  if (matchingChapter) {
+    await selectChapter(matchingChapter);
+
+    await nextTick();
+    const matchingHeading = headings.value.find((h) => h.startsWith(heading));
+    if (matchingHeading) {
+      await selectHeading(matchingHeading);
+
+      await nextTick();
+      const matchingSubheading = subheadings.value.find((s) =>
+        s.startsWith(subheading),
+      );
+      if (matchingSubheading) {
+        selectSubheading(matchingSubheading);
+      }
+    }
+  } else {
+    showMessage && showMessage("warning", `Chapter ${chapter} not found`);
+  }
+};
+
+// Get description from preloaded map (called in tooltip)
+const getHsDescription = (code) => {
+  return hsCodeDescriptions.value[code] || "Description not available";
 };
 // #endregion
 
@@ -1049,6 +1319,7 @@ watch(
     filterSourcesByDestination(destIso);
     const sourceIso = getIso(form.from);
     if (sourceIso) updateTariffRate(sourceIso, destIso);
+    fetchVatRateByDestination(destIso);
   },
 );
 
@@ -1063,10 +1334,12 @@ onMounted(async () => {
 
   // Fetch countries, HS chapters, and world data
   try {
-    const [{ data: countries }, { data: chaptersResp }] = await Promise.all([
-      http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`),
-      http.get(`${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`),
-    ]);
+    const [{ data: countries }, { data: chaptersResp }, { data: hsCodes }] =
+      await Promise.all([
+        http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`),
+        http.get(`${API_CONFIG.ENDPOINTS.HSCHAPTER}/public`),
+        http.get(`${API_CONFIG.ENDPOINTS.HSCODES}/public`),
+      ]);
 
     const locationList = (countries ?? []).map((c) => ({
       id: c.id,
@@ -1083,6 +1356,14 @@ onMounted(async () => {
     chapters.value = (chaptersResp ?? []).map(
       (x) => `${x.catCode} ${x.description}`,
     );
+
+    // Build map: hscode -> description
+    hsCodeDescriptions.value = (hsCodes ?? []).reduce((acc, item) => {
+      if (item.hscode && item.description) {
+        acc[item.hscode] = item.description;
+      }
+      return acc;
+    }, {});
   } catch (err) {
     console.error("Init fetch failed:", parseHttpError(err));
   }
