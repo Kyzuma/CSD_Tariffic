@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
+import java.util.List;
 
 @Controller
 public class WebSocketNotificationController {
@@ -30,11 +31,11 @@ public class WebSocketNotificationController {
         headerAccessor.getSessionAttributes().put("userId", userId);
         
         // Get and send any queued notifications
-        Object result = webSocketNotificationService.getOfflineNotifications(userId);
-        System.out.println("Returning: " + result);
+        List<Object> result = webSocketNotificationService.getOfflineNotifications(userId);
         
-        // Send the response to the user
-        messagingTemplate.convertAndSendToUser(userId, "/notifications", result);
-        System.out.println("Sent response to user: " + userId);
+        for (Object notification : result) {
+            // Send the response to the user
+            messagingTemplate.convertAndSendToUser(userId, "/notifications", notification);
+        }
     }
 }

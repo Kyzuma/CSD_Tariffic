@@ -51,6 +51,13 @@ logging:
     org.hibernate.SQL: warn
     org.hibernate.orm.jdbc.bind: warn
 
+# AWS Configuration
+aws:
+  sqs:
+    queue:
+      url: ${AWS_SQS_QUEUE_URL}
+  region: ${AWS_SQS_REGION}
+
 ---
 # Prod Profile
 spring:

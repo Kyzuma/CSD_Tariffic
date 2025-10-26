@@ -52,11 +52,11 @@ public class WebSocketNotificationService {
     }
 
     // Get offline notifications from Redis (called by client)
-    public Object getOfflineNotifications(String userId) {
+    public List<Object> getOfflineNotifications(String userId) {
         List<Object> notifications = redisNotificationService.getOfflineNotifications(userId);
         
         if (notifications == null || notifications.isEmpty()) {
-            return "No offline notifications for user: " + userId;
+            return List.of(); // Return empty list instead of string
         }
         
         // Clear the notifications after retrieving them

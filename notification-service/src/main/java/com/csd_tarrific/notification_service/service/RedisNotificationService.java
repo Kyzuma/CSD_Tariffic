@@ -5,13 +5,14 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Service
 public class RedisNotificationService {
-
     private final RedisTemplate<String, Object> redisTemplate;
     private static final String OFFLINE_NOTIFICATIONS_KEY = "offline_notifications:";
+    private static final String USER_TARIFF_SUBSCRIPTIONS_KEY = "user:tariffs:";
 
     @Autowired
     public RedisNotificationService(RedisTemplate<String, Object> redisTemplate) {
@@ -83,5 +84,60 @@ public class RedisNotificationService {
         String key = OFFLINE_NOTIFICATIONS_KEY + userId;
         Long count = redisTemplate.opsForList().size(key);
         return count != null ? count : 0;
+    }
+
+    /**
+     * Subscribe a user to a tariff (using Redis Set)
+     */
+    public void subscribeToTariff(String userId, String tariffId) {
+        String key = USER_TARIFF_SUBSCRIPTIONS_KEY + userId;
+        redisTemplate.opsForSet().add(key, tariffId);
+        System.out.println("User " + userId + " subscribed to tariff: " + tariffId);
+    }
+
+    /**
+     * Unsubscribe a user from a tariff
+     */
+    public void unsubscribeFromTariff(String userId, String tariffId) {
+        String key = USER_TARIFF_SUBSCRIPTIONS_KEY + userId;
+        redisTemplate.opsForSet().remove(key, tariffId);
+        System.out.println("User " + userId + " unsubscribed from tariff: " + tariffId);
+    }
+
+    /**
+     * Check if a user is subscribed to a specific tariff
+     */
+    public boolean isSubscribedToTariff(String userId, String tariffId) {
+        String key = USER_TARIFF_SUBSCRIPTIONS_KEY + userId;
+        Boolean isMember = redisTemplate.opsForSet().isMember(key, tariffId);
+        return isMember != null && isMember;
+    }
+
+    /**
+     * Get all tariffs a user is subscribed to
+     */
+    public Set<Object> getUserTariffSubscriptions(String userId) {
+        String key = USER_TARIFF_SUBSCRIPTIONS_KEY + userId;
+        Set<Object> subscriptions = redisTemplate.opsForSet().members(key);
+        System.out.println("User " + userId + " has " + (subscriptions != null ? subscriptions.size() : 0) + " tariff subscriptions");
+        return subscriptions;
+    }
+
+    /**
+     * Get count of tariff subscriptions for a user
+     */
+    public long getUserTariffSubscriptionCount(String userId) {
+        String key = USER_TARIFF_SUBSCRIPTIONS_KEY + userId;
+        Long count = redisTemplate.opsForSet().size(key);
+        return count != null ? count : 0;
+    }
+
+    /**
+     * Remove all tariff subscriptions for a user
+     */
+    public void clearUserTariffSubscriptions(String userId) {
+        String key = USER_TARIFF_SUBSCRIPTIONS_KEY + userId;
+        redisTemplate.delete(key);
+        System.out.println("Cleared all tariff subscriptions for user: " + userId);
     }
 }
