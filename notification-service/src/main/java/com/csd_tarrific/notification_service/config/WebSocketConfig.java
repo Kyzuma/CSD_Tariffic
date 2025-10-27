@@ -1,4 +1,4 @@
-package com.csd_tarrific.notification_service.websocket;
+package com.csd_tarrific.notification_service.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.Message;

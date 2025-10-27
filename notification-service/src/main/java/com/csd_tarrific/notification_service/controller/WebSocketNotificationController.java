@@ -1,14 +1,10 @@
-package com.csd_tarrific.notification_service.websocket;
+package com.csd_tarrific.notification_service.controller;
 
 import com.csd_tarrific.notification_service.service.WebSocketNotificationService;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 @Controller

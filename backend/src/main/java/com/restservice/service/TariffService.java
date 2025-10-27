@@ -95,6 +95,10 @@ public class TariffService {
         return repo.findActiveTariffs(LocalDateTime.now());
     }
 
+    public List<Tariff> findByStartDateToday() {
+        return repo.findByStartDateToday(LocalDateTime.now());
+    }
+
     public List<Tariff> findByHsCodeAndDestinationCountry(HsCode hsCode, Country destination) {
         return repo.findByHsCodeAndDestinationCountry(hsCode, destination);
     }

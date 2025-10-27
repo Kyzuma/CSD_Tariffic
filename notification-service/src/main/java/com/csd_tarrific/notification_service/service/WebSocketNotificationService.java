@@ -20,11 +20,6 @@ public class WebSocketNotificationService {
         this.redisNotificationService = redisNotificationService;
     }
 
-    public String processNotification(String userId, String message) {
-        // Add any business logic here (e.g., validation, formatting, logging)
-        return "Processed notification for user " + userId + ": " + message;
-    }
-
     // Send notification to user using TariffNotificationMessage object
     // This service will determine if user is online or offline and send the notification accordingly
     public void sendNotificationToUser(String userId, TariffNotificationMessage tariffNotification) {
@@ -38,16 +33,13 @@ public class WebSocketNotificationService {
             tariffNotification.getStartDate()
         );
         
-        // Process the notification through business logic
-        String processedMessage = processNotification(userId, message);
-        
         // Check if user is online
         if (redisNotificationService.isUserOnline(userId)) {
             // User is online, send via WebSocket
-            messagingTemplate.convertAndSendToUser(userId, "/notifications", processedMessage);
+            messagingTemplate.convertAndSendToUser(userId, "/notifications", message);
         } else {
             // User is offline, store in Redis
-            redisNotificationService.storeOfflineNotification(userId, processedMessage);
+            redisNotificationService.storeOfflineNotification(userId, message);
         }
     }
 

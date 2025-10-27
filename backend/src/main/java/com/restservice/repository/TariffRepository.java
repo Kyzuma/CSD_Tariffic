@@ -107,4 +107,9 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
 
     List<Tariff> findTop5ByEndDateAfterOrderByEndDateAsc(LocalDateTime currentDate);
 
+    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
+            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
+            + "WHERE DATE(t.startDate) = DATE(:today)")
+    List<Tariff> findByStartDateToday(@Param("today") LocalDateTime today);
+
 }

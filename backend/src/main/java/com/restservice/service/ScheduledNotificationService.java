@@ -1,5 +1,8 @@
 package com.restservice.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.restservice.dto.TariffNotificationMessage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -9,64 +12,83 @@ import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import java.time.LocalDateTime;
 import java.util.List;
 import com.restservice.model.Tariff;
-import com.restservice.repository.TariffRepository;
 
 @Slf4j
 @Service
 public class ScheduledNotificationService {
 
-    private final SqsClient sqsClient;
-    
-    @Value("${aws.sqs.queue.url}")
-    private String queueUrl;
+  private final SqsClient sqsClient;
+  private final TariffService tariffService;
+  private final UserTariffsSubscriptionsService userTariffsSubscriptionsService;
+  private final ObjectMapper objectMapper;
 
-    @Autowired
-    public ScheduledNotificationService(AwsCredentialsProvider credentialsProvider, 
-                                       @Value("${VITE_COGNITO_REGION}") String region) {
-        this.sqsClient = SqsClient.builder()
-                .region(Region.of(region))
-                .credentialsProvider(credentialsProvider)
-                .build();
-    }
+  @Value("${aws.sqs.queue.url}")
+  private String queueUrl;
 
-    @Scheduled(cron = "0 0 0 * * *") // Run at midnight every day
-    public void sendScheduledNotification() {
+  @Autowired
+  public ScheduledNotificationService(AwsCredentialsProvider credentialsProvider,
+      @Value("${VITE_COGNITO_REGION}") String region,
+      TariffService tariffService,
+      UserTariffsSubscriptionsService userTariffsSubscriptionsService,
+      ObjectMapper objectMapper) {
+    this.sqsClient = SqsClient.builder()
+        .region(Region.of(region))
+        .credentialsProvider(credentialsProvider)
+        .build();
+    this.tariffService = tariffService;
+    this.userTariffsSubscriptionsService = userTariffsSubscriptionsService;
+    this.objectMapper = objectMapper;
+  }
+
+  @Scheduled(cron = "0 0 0 * * *") // Run at midnight every day
+  public void sendScheduledNotification() {
+    try {
+      List<Tariff> newTariffs = tariffService.findByStartDateToday();
+
+      if (newTariffs.isEmpty()) {
+        log.info("No new tariffs found for today");
+        return;
+      }
+
+      for (Tariff tariff : newTariffs) {
         try {
-            LocalDateTime today = LocalDateTime.now();
-            // Find all new tarrifs with today's date
-            System.out.println("Finding new tariffs for today: " + today);
+          // Get subscribers for tariff
+          List<String> subscribers = userTariffsSubscriptionsService.getSubscribersForTariff(tariff.getTariffId());
 
-            // Message body will be a JSON object with the following fields:
-            // Build JSON string for the message body exactly as required
-            String messageBody = """
-            {
-              "tariffId": "940310",
-              "hsCode": "940310",
-              "startDate": "2025-10-14",
-              "rate": "25.00%",
-              "origin": "CN",
-              "destination": "US",
-              "description": "Additional tariff on kitchen cabinets and upholstered furniture",
-              "subscribers": [
-                "user-123",
-                "user-456"
-              ]
-            }
-            """;
+          // Create notification message DTO
+          TariffNotificationMessage notificationMessage = new TariffNotificationMessage(
+              tariff.getTariffId(),
+              tariff.getHsCode() != null ? tariff.getHsCode().getHsCode() : null,
+              tariff.getStartDate(),
+              tariff.getRate(),
+              tariff.getOriginCountry() != null ? tariff.getOriginCountry().getName() : null,
+              tariff.getDestinationCountry() != null ? tariff.getDestinationCountry().getName() : null,
+              tariff.getDescription(),
+              subscribers);
 
-            // SendMessageRequest request = SendMessageRequest.builder()
-            //         .queueUrl(queueUrl)
-            //         .messageBody(messageBody)
-            //         .build();
+          // Serialize to JSON
+          String messageBody = objectMapper.writeValueAsString(notificationMessage);
 
-            // sqsClient.sendMessage(request);
+          // Send to SQS
+          SendMessageRequest request = SendMessageRequest.builder()
+              .queueUrl(queueUrl)
+              .messageBody(messageBody)
+              .build();
+
+          sqsClient.sendMessage(request);
+          log.info("Successfully sent notification for tariff ID: {}", tariff.getTariffId());
+
+        } catch (JsonProcessingException e) {
 
         } catch (Exception e) {
-            System.err.println("Error sending scheduled notification: " + e.getMessage());
-            e.printStackTrace();
+
         }
+      }
+
+    } catch (Exception e) {
+      log.error("Error in scheduled notification process: {}", e.getMessage(), e);
     }
+  }
 }
