@@ -25,10 +25,6 @@ public class UserTariffsSubscriptions {
     @Column(name = "tariff_id", nullable = false)
     private Integer tariffId;
 
-    @ManyToOne
-    @JoinColumn(name = "tariff_id", insertable = false, updatable = false)
-    private Tariff tariff;
-
     @Column(name = "subscription_date", nullable = false)
     private LocalDateTime subscriptionDate;
 }

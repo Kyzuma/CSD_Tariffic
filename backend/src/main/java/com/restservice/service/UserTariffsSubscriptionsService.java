@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.restservice.model.UserTariffsSubscriptions;
 import com.restservice.repository.UserTariffsSubscriptionsRepository;
 
+import org.springframework.transaction.annotation.Transactional;
+
 @Service
 public class UserTariffsSubscriptionsService {
     private UserTariffsSubscriptionsRepository userTariffsSubscriptionsRepository;
@@ -16,6 +18,7 @@ public class UserTariffsSubscriptionsService {
         this.userTariffsSubscriptionsRepository = userTariffsSubscriptionsRepository;
     }
 
+    @Transactional
     public void subscribe(String userId, Integer tariffId) {
         UserTariffsSubscriptions subscription = new UserTariffsSubscriptions();
         subscription.setUserId(userId);
@@ -24,6 +27,7 @@ public class UserTariffsSubscriptionsService {
         userTariffsSubscriptionsRepository.save(subscription);
     }
 
+    @Transactional
     public void unsubscribe(String userId, Integer tariffId) {
         // Delete the subscription (no error if it doesn't exist)
         userTariffsSubscriptionsRepository.deleteByUserIdAndTariffId(userId, tariffId);

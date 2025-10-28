@@ -481,16 +481,13 @@ const SERVER_BATCH_SIZE = 150;
 const knownTariffIds = new Set();
 
 // Saved tariffs state
-const savedTariffs = ref([]); // Stores user's tariff subscriptions from backend
+const savedTariffs = ref([]); 
+// Map for faster lookup on tarriff table load
 const savedTariffsMap = computed(() => {
   const map = {};
   savedTariffs.value.forEach(st => {
-    // Map the tariff's ID to the subscription record
-    // UserTariffsSubscriptions has a 'tariff' property which contains the tariff object
-    const tariffId = st.tariff?.id || st.tariff?.tariffId;
-    if (tariffId) {
-      map[tariffId] = st;
-    }
+    const tariffId = st.tariffId;
+    map[tariffId] = st;
   });
   return map;
 });
@@ -842,9 +839,11 @@ async function fetchSavedTariffs() {
       userId: userUuid
     });
     console.log("Raw response from usersubscriptions:", data);
-    savedTariffs.value = Array.isArray(data) ? data : [];
+    
+    // Store the data in the savedTariffs state
+    savedTariffs.value = data;
     console.log("Updated savedTariffs:", savedTariffs.value);
-    console.log("Updated savedTariffsMap:", savedTariffsMap.value);
+
   } catch (err) {
     const e = parseHttpError(err);
     console.error("Failed to load saved tariffs:", e.message);

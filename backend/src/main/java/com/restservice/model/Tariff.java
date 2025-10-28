@@ -51,7 +51,4 @@ public class Tariff {
     @ManyToOne
     @JoinColumn(name = "destination_country_id", nullable = false)
     private Country destinationCountry;
-
-    @OneToMany(mappedBy = "tariff", cascade = CascadeType.ALL)
-    private List<UserTariffsSubscriptions> userTariffsSubscriptions;
 }

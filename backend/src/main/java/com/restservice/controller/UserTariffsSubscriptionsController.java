@@ -47,7 +47,9 @@ public class UserTariffsSubscriptionsController {
     public ResponseEntity<List<UserTariffsSubscriptions>> getUserSubscriptions(
             @RequestBody Map<String, String> request) {
         String userId = request.get("userId");
+        System.out.println("Getting user subscriptions for user: " + userId);
         List<UserTariffsSubscriptions> subscriptions = userTariffsSubscriptionsService.getUserSubscriptions(userId);
+        System.out.println("User subscriptions: " + subscriptions);
         return ResponseEntity.ok(subscriptions);
     }
 }
