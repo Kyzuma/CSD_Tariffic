@@ -29,7 +29,7 @@ public class ScheduledNotificationService {
 
   @Autowired
   public ScheduledNotificationService(AwsCredentialsProvider credentialsProvider,
-      @Value("${VITE_COGNITO_REGION}") String region,
+      @Value("${aws.sqs.region}") String region,
       TariffService tariffService,
       UserTariffsSubscriptionsService userTariffsSubscriptionsService,
       ObjectMapper objectMapper) {
@@ -42,11 +42,11 @@ public class ScheduledNotificationService {
     this.objectMapper = objectMapper;
   }
 
-  @Scheduled(cron = "0 0 0 * * *") // Run at midnight every day
+  @Scheduled(cron = "0 * * * * *") // Run every 1 minute
   public void sendScheduledNotification() {
     try {
       List<Tariff> newTariffs = tariffService.findByStartDateToday();
-
+      log.info("New tariffs found for today: {}", newTariffs.size());
       if (newTariffs.isEmpty()) {
         log.info("No new tariffs found for today");
         return;
@@ -56,22 +56,23 @@ public class ScheduledNotificationService {
         try {
           // Get subscribers for tariff
           List<String> subscribers = userTariffsSubscriptionsService.getSubscribersForTariff(tariff.getTariffId());
-
+          log.info("Subscribers for tariff {}: {}", tariff.getTariffId(), subscribers.size());
           // Create notification message DTO
-          TariffNotificationMessage notificationMessage = new TariffNotificationMessage(
-              tariff.getTariffId(),
-              tariff.getHsCode() != null ? tariff.getHsCode().getHsCode() : null,
-              tariff.getStartDate(),
-              tariff.getRate(),
-              tariff.getOriginCountry() != null ? tariff.getOriginCountry().getName() : null,
-              tariff.getDestinationCountry() != null ? tariff.getDestinationCountry().getName() : null,
-              tariff.getDescription(),
-              subscribers);
+          TariffNotificationMessage notificationMessage = new TariffNotificationMessage();
+          notificationMessage.setHsCode(tariff.getHsCode() != null ? tariff.getHsCode().getHsCode() : null);
+          notificationMessage.setStartDate(tariff.getStartDate() != null ? tariff.getStartDate().toString() : null);
+          notificationMessage.setRate(tariff.getRate() != null ? tariff.getRate().toString() : null);
+          notificationMessage.setOrigin(tariff.getOriginCountry() != null ? tariff.getOriginCountry().getName() : null);
+          notificationMessage.setDestination(tariff.getDestinationCountry() != null ? tariff.getDestinationCountry().getName() : null);
+          notificationMessage.setDescription(tariff.getDescription());
+          notificationMessage.setSubscribers(subscribers);
 
           // Serialize to JSON
           String messageBody = objectMapper.writeValueAsString(notificationMessage);
 
-          // Send to SQS
+          log.info("Queue URL: {}", queueUrl);
+          log.info("Message body: {}", messageBody);
+          // Send to SQS and change region to ap-southeast-1
           SendMessageRequest request = SendMessageRequest.builder()
               .queueUrl(queueUrl)
               .messageBody(messageBody)
@@ -81,9 +82,9 @@ public class ScheduledNotificationService {
           log.info("Successfully sent notification for tariff ID: {}", tariff.getTariffId());
 
         } catch (JsonProcessingException e) {
-
+          log.error("Error serializing notification message for tariff ID: {}", tariff.getTariffId(), e);
         } catch (Exception e) {
-
+          log.error("Error sending notification for tariff ID: {}", tariff.getTariffId(), e); 
         }
       }
 

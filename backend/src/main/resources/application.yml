@@ -56,7 +56,7 @@ aws:
   sqs:
     queue:
       url: ${AWS_SQS_QUEUE_URL}
-  region: ${AWS_SQS_REGION}
+    region: ${AWS_SQS_REGION}
 
 ---
 # Prod Profile
