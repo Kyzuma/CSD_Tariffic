@@ -481,12 +481,13 @@ const SERVER_BATCH_SIZE = 150;
 const knownTariffIds = new Set();
 
 // Saved tariffs state
-const savedTariffs = ref([]); // Stores user's saved tariffs from backend
+const savedTariffs = ref([]); // Stores user's tariff subscriptions from backend
 const savedTariffsMap = computed(() => {
   const map = {};
   savedTariffs.value.forEach(st => {
-    // Map the tariff's ID to the saved record
-    const tariffId = st.tariff?.tariffId || st.tariff?.id;
+    // Map the tariff's ID to the subscription record
+    // UserTariffsSubscriptions has a 'tariff' property which contains the tariff object
+    const tariffId = st.tariff?.id || st.tariff?.tariffId;
     if (tariffId) {
       map[tariffId] = st;
     }
@@ -836,11 +837,14 @@ async function fetchSavedTariffs() {
   }
 
   try {
-    const { data } = await http.get("/usersavedtariffs", {
-      params: { uuid: userUuid }
+    console.log("Fetching saved tariffs for user:", userUuid);
+    const { data } = await http.post("/usertariffssubscriptions/usersubscriptions", {
+      userId: userUuid
     });
+    console.log("Raw response from usersubscriptions:", data);
     savedTariffs.value = Array.isArray(data) ? data : [];
-    console.log("Loaded saved tariffs:", savedTariffs.value);
+    console.log("Updated savedTariffs:", savedTariffs.value);
+    console.log("Updated savedTariffsMap:", savedTariffsMap.value);
   } catch (err) {
     const e = parseHttpError(err);
     console.error("Failed to load saved tariffs:", e.message);
@@ -856,51 +860,63 @@ async function saveTariff(tariff) {
     return;
   }
 
-  const payload = {
-    uuid: userUuid,
-    tariff: { tariffId: tariff.id },
-    tariffName: `${hs(tariff)} - ${originIso(tariff)} to ${destIso(tariff)}`,
-    productPrice: "0.00",
-    importPrice: "0.00"
-  };
-
   try {
-    console.log("Saving tariff with payload:", payload);
-    const { data } = await http.post("/usersavedtariffs", payload);
-    savedTariffs.value.push(data);
-    showMessage && showMessage("success", "Tariff saved successfully!");
+    console.log("Subscribing to tariff:", tariff.id);
+    const { data } = await http.post("/usertariffssubscriptions/subscribe", null, {
+      params: {
+        userId: userUuid,
+        tariffId: tariff.id
+      }
+    });
+    console.log("Subscribe response:", data);
+    // Refresh subscriptions list after subscribing
+    await fetchSavedTariffs();
+    console.log("Updated savedTariffs after subscribe:", savedTariffs.value);
+    console.log("Updated savedTariffsMap after subscribe:", savedTariffsMap.value);
+    showMessage && showMessage("success", "Successfully subscribed to tariff!");
     return data;
   } catch (err) {
     const e = parseHttpError(err);
-    console.error("Failed to save tariff:", err);
-    console.error("Payload:", payload);
-    showMessage && showMessage("danger", `Failed to save tariff: ${e.message}`);
+    console.error("Failed to subscribe to tariff:", err);
+    showMessage && showMessage("danger", `Failed to subscribe: ${e.message}`);
     throw err;
   }
 }
 
 // Delete a saved tariff (unsubscribe)
-async function deleteSavedTariff(savedTariffId) {
+async function deleteSavedTariff(userUuid, tariffId) {
   try {
-    await http.delete(`/usersavedtariffs/${savedTariffId}`);
-    savedTariffs.value = savedTariffs.value.filter(st => st.id !== savedTariffId);
-    showMessage && showMessage("success", "Tariff removed from saved list");
+    await http.post("/usertariffssubscriptions/unsubscribe", null, {
+      params: {
+        userId: userUuid,
+        tariffId: tariffId
+      }
+    });
+    // Refresh subscriptions list after unsubscribing
+    await fetchSavedTariffs();
+    showMessage && showMessage("success", "Successfully unsubscribed from tariff");
   } catch (err) {
     const e = parseHttpError(err);
-    showMessage && showMessage("danger", `Failed to remove tariff: ${e.message}`);
+    showMessage && showMessage("danger", `Failed to unsubscribe: ${e.message}`);
     throw err;
   }
 }
 
 // Toggle save/unsave (subscribe/unsubscribe)
 const toggleNotification = async (tariffId) => {
+  const userUuid = authStore.me?.sub || authStore.me?.uuid;
+  if (!userUuid) {
+    showMessage && showMessage("danger", "Please log in to manage subscriptions");
+    return;
+  }
+
   const savedRecord = savedTariffsMap.value[tariffId];
 
   if (savedRecord) {
-    // Already saved - unsave it
-    await deleteSavedTariff(savedRecord.id);
+    // Already subscribed - unsubscribe
+    await deleteSavedTariff(userUuid, tariffId);
   } else {
-    // Not saved - save it
+    // Not subscribed - subscribe
     const tariff = rows.value.find(t => t.id === tariffId);
     if (tariff) {
       await saveTariff(tariff);
