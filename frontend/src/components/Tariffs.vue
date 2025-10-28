@@ -347,20 +347,20 @@
                       type="button"
                       :class="[
                         'inline-flex items-center justify-center rounded-lg border p-2 transition-colors',
-                        notificationStates[t.id]
+                        savedTariffsMap[t.id]
                           ? 'border-blue-400 bg-blue-50 hover:bg-blue-100'
                           : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
                       ]"
-                      :aria-label="`Set notification for tariff ${hs(t)}`"
+                      :aria-label="savedTariffsMap[t.id] ? `Remove tariff ${hs(t)} from saved` : `Save tariff ${hs(t)}`"
                       @click="toggleNotification(t.id)"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         :class="[
                           'h-4 w-4 transition-colors',
-                          notificationStates[t.id] ? 'text-blue-600' : 'text-slate-600'
+                          savedTariffsMap[t.id] ? 'text-blue-600' : 'text-slate-600'
                         ]"
-                        :fill="notificationStates[t.id] ? 'currentColor' : 'none'"
+                        :fill="savedTariffsMap[t.id] ? 'currentColor' : 'none'"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                         stroke-width="2"
@@ -465,8 +465,10 @@
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from "vue";
 import { http, parseHttpError } from "@/lib/http";
+import { useAuthStore } from "@/stores/auth";
 
 const showMessage = inject("showMessage");
+const authStore = useAuthStore();
 
 const rows = ref([]);
 const loading = ref(true);
@@ -477,7 +479,20 @@ const serverCursor = ref(null);
 const serverHasMore = ref(true);
 const SERVER_BATCH_SIZE = 150;
 const knownTariffIds = new Set();
-const notificationStates = reactive({});
+
+// Saved tariffs state
+const savedTariffs = ref([]); // Stores user's saved tariffs from backend
+const savedTariffsMap = computed(() => {
+  const map = {};
+  savedTariffs.value.forEach(st => {
+    // Map the tariff's ID to the saved record
+    const tariffId = st.tariff?.tariffId || st.tariff?.id;
+    if (tariffId) {
+      map[tariffId] = st;
+    }
+  });
+  return map;
+});
 
 const isExpired = (tariff) => {
   if (!tariff.endDate) return false;
@@ -812,11 +827,89 @@ const toggleSort = (key) => {
   }
 };
 
-const toggleNotification = (tariffId) => {
-  notificationStates[tariffId] = !notificationStates[tariffId];
-  // TODO: Add your notification logic here
-  // Example: Send API request to subscribe/unsubscribe to notifications
+// Fetch user's saved tariffs from backend
+async function fetchSavedTariffs() {
+  const userUuid = authStore.me?.sub || authStore.me?.uuid;
+  if (!userUuid) {
+    console.warn("No user UUID found, skipping saved tariffs fetch");
+    return;
+  }
+
+  try {
+    const { data } = await http.get("/usersavedtariffs", {
+      params: { uuid: userUuid }
+    });
+    savedTariffs.value = Array.isArray(data) ? data : [];
+    console.log("Loaded saved tariffs:", savedTariffs.value);
+  } catch (err) {
+    const e = parseHttpError(err);
+    console.error("Failed to load saved tariffs:", e.message);
+    savedTariffs.value = [];
+  }
+}
+
+// Save a tariff (subscribe)
+async function saveTariff(tariff) {
+  const userUuid = authStore.me?.sub || authStore.me?.uuid;
+  if (!userUuid) {
+    showMessage && showMessage("danger", "Please log in to save tariffs");
+    return;
+  }
+
+  const payload = {
+    uuid: userUuid,
+    tariff: { tariffId: tariff.id },
+    tariffName: `${hs(tariff)} - ${originIso(tariff)} to ${destIso(tariff)}`,
+    productPrice: "0.00",
+    importPrice: "0.00"
+  };
+
+  try {
+    console.log("Saving tariff with payload:", payload);
+    const { data } = await http.post("/usersavedtariffs", payload);
+    savedTariffs.value.push(data);
+    showMessage && showMessage("success", "Tariff saved successfully!");
+    return data;
+  } catch (err) {
+    const e = parseHttpError(err);
+    console.error("Failed to save tariff:", err);
+    console.error("Payload:", payload);
+    showMessage && showMessage("danger", `Failed to save tariff: ${e.message}`);
+    throw err;
+  }
+}
+
+// Delete a saved tariff (unsubscribe)
+async function deleteSavedTariff(savedTariffId) {
+  try {
+    await http.delete(`/usersavedtariffs/${savedTariffId}`);
+    savedTariffs.value = savedTariffs.value.filter(st => st.id !== savedTariffId);
+    showMessage && showMessage("success", "Tariff removed from saved list");
+  } catch (err) {
+    const e = parseHttpError(err);
+    showMessage && showMessage("danger", `Failed to remove tariff: ${e.message}`);
+    throw err;
+  }
+}
+
+// Toggle save/unsave (subscribe/unsubscribe)
+const toggleNotification = async (tariffId) => {
+  const savedRecord = savedTariffsMap.value[tariffId];
+
+  if (savedRecord) {
+    // Already saved - unsave it
+    await deleteSavedTariff(savedRecord.id);
+  } else {
+    // Not saved - save it
+    const tariff = rows.value.find(t => t.id === tariffId);
+    if (tariff) {
+      await saveTariff(tariff);
+    }
+  }
 };
 
-onMounted(loadAll);
+onMounted(async () => {
+  await loadAll();
+  await fetchSavedTariffs();
+});
 </script>
