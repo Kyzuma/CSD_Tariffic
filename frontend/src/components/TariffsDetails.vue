@@ -59,7 +59,7 @@
                 >Start Date</label
               >
               <input
-                v-model="form.startDate"
+                v-model="startDateUTC"
                 type="date"
                 :disabled="loading"
                 class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
@@ -76,7 +76,7 @@
                 >End Date</label
               >
               <input
-                v-model="form.endDate"
+                v-model="endDateUTC"
                 type="date"
                 :disabled="loading"
                 class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
@@ -434,6 +434,43 @@ const form = reactive({
   destinationCountry: null, // { id, name, isocode }
 });
 
+/** UTC Date computed properties for date inputs */
+const startDateUTC = computed({
+  get() {
+    if (!form.startDate) return '';
+    // Convert UTC date to local date string for input
+    const date = new Date(form.startDate + 'T00:00:00.000Z');
+    return date.toISOString().split('T')[0];
+  },
+  set(value) {
+    if (!value) {
+      form.startDate = '';
+      return;
+    }
+    // Convert local date to UTC date string
+    const date = new Date(value + 'T00:00:00.000Z');
+    form.startDate = date.toISOString().split('T')[0];
+  }
+});
+
+const endDateUTC = computed({
+  get() {
+    if (!form.endDate) return '';
+    // Convert UTC date to local date string for input
+    const date = new Date(form.endDate + 'T00:00:00.000Z');
+    return date.toISOString().split('T')[0];
+  },
+  set(value) {
+    if (!value) {
+      form.endDate = '';
+      return;
+    }
+    // Convert local date to UTC date string
+    const date = new Date(value + 'T00:00:00.000Z');
+    form.endDate = date.toISOString().split('T')[0];
+  }
+});
+
 /** Data lists */
 const hsCodes = ref([]);
 const countries = ref([]);
@@ -593,8 +630,13 @@ async function loadTariff() {
 
 /** Save */
 const saving = ref(false);
-function toIsoOrNull(d) {
-  return d ? new Date(`${d}T00:00:00`).toISOString() : null;
+function toIsoOrNull(d, isEndDate = false) {
+  if (!d) return null;
+  
+  // Since form dates are now stored as UTC date strings (YYYY-MM-DD)
+  // we just need to add the appropriate time
+  const time = isEndDate ? 'T23:59:59.999Z' : 'T00:00:00.000Z';
+  return d + time;
 }
 
 async function save() {
@@ -604,8 +646,8 @@ async function save() {
     const payload = {
       rate: form.rate == null ? null : Number(form.rate),
       description: form.description || "",
-      startDate: toIsoOrNull(form.startDate),
-      endDate: toIsoOrNull(form.endDate),
+      startDate: toIsoOrNull(form.startDate, false),
+      endDate: toIsoOrNull(form.endDate, true),
       hsCode: form.hsCode
         ? {
             hscode: form.hsCode.hscode,
@@ -659,8 +701,8 @@ async function confirmOverwrite() {
     const payload = {
       rate: form.rate == null ? null : Number(form.rate),
       description: form.description || "",
-      startDate: toIsoOrNull(form.startDate),
-      endDate: toIsoOrNull(form.endDate),
+      startDate: toIsoOrNull(form.startDate, false),
+      endDate: toIsoOrNull(form.endDate, true),
       hsCode: form.hsCode
         ? {
             hscode: form.hsCode.hscode,
