@@ -1,0 +1,21 @@
+spring:
+  config:
+    import:
+      - optional:file:.env
+  application:
+    name: notification-service
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+server:
+  port: 8081
+
+aws:
+  sqs:
+    queue:
+      url: ${AWS_SQS_QUEUE_URL}
+    region: ${AWS_SQS_REGION}
+    access-key-id: ${AWS_ACCESS_KEY_ID}
+    secret-access-key: ${AWS_SECRET_ACCESS_KEY}

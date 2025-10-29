@@ -21,7 +21,7 @@ public class SqsNotificationConsumer {
     private final WebSocketNotificationService webSocketNotificationService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Value("${aws.sqs.queue-url}")
+    @Value("${aws.sqs.queue.url}")
     private String queueUrl;
 
     @Scheduled(fixedRate = 5000)
