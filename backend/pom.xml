@@ -163,6 +163,25 @@
         </configuration>
       </plugin>
 
+    <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+            <execution>
+                <goals>
+                    <goal>properties</goal>
+                </goals>
+            </execution>
+        </executions>
+    </plugin>
+    <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+            <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+        </configuration>
+    </plugin>
+
       <!-- Code Quality and Analysis -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -184,39 +203,27 @@
       </plugin>
 
       <!-- JaCoCo Code Coverage -->
-			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.12</version>
-				<executions>
-					<!-- Prepare agent for test execution -->
-					<execution>
-						<goals>
-							<goal>prepare-agent</goal>
-						</goals>
-					</execution>
-					<!-- Generate coverage report after tests -->
-					<execution>
-						<id>report</id>
-						<phase>test</phase>
-						<goals>
-							<goal>report</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-					<!-- Exclude certain classes from coverage if needed -->
-					<excludes>
-						<exclude>**/config</exclude>
-            <exclude>**/controller/**</exclude>
-            <exclude>**/dto/**</exclude>
-            <exclude>**/model/**</exclude>
-            <exclude>**/repository/**</exclude>
-            <exclude>**/security/**</exclude>
-            <exclude>**/RestServiceApplication.class</exclude>
-					</excludes>
-				</configuration>
-			</plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.12</version>
+        <configuration>
+          <destFile>${project.build.directory}/jacoco.exec</destFile>
+          <outputDirectory>${project.build.directory}/site/jacoco</outputDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <phase>initialize</phase>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>verify</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
 
       <!-- Spotless Code Formatting -->
       <plugin>
@@ -243,17 +250,6 @@
         </configuration>
       </plugin>
       
-      <!-- Surefire: ensure JaCoCo argLine is forwarded to the test JVM -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <configuration>
-            <argLine>
-                -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar
-                -Xshare:off
-            </argLine>
-        </configuration>
-      </plugin>
 </plugins>
   </build>
 </project>
