@@ -347,20 +347,20 @@
                       type="button"
                       :class="[
                         'inline-flex items-center justify-center rounded-lg border p-2 transition-colors',
-                        savedTariffsMap[t.id]
+                        subscribedTariffsMap[t.id]
                           ? 'border-blue-400 bg-blue-50 hover:bg-blue-100'
                           : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
                       ]"
-                      :aria-label="savedTariffsMap[t.id] ? `Remove tariff ${hs(t)} from saved` : `Save tariff ${hs(t)}`"
+                      :aria-label="subscribedTariffsMap[t.id] ? `Unsubscribe from tariff ${hs(t)}` : `Subscribe to tariff ${hs(t)}`"
                       @click="toggleNotification(t.id)"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         :class="[
                           'h-4 w-4 transition-colors',
-                          savedTariffsMap[t.id] ? 'text-blue-600' : 'text-slate-600'
+                          subscribedTariffsMap[t.id] ? 'text-blue-600' : 'text-slate-600'
                         ]"
-                        :fill="savedTariffsMap[t.id] ? 'currentColor' : 'none'"
+                        :fill="subscribedTariffsMap[t.id] ? 'currentColor' : 'none'"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                         stroke-width="2"
@@ -480,12 +480,12 @@ const serverHasMore = ref(true);
 const SERVER_BATCH_SIZE = 150;
 const knownTariffIds = new Set();
 
-// Saved tariffs state
-const savedTariffs = ref([]); 
-// Map for faster lookup on tarriff table load
-const savedTariffsMap = computed(() => {
+// Subscribed tariffs state
+const subscribedTariffs = ref([]); 
+// Map for faster lookup on tariff table load
+const subscribedTariffsMap = computed(() => {
   const map = {};
-  savedTariffs.value.forEach(st => {
+  subscribedTariffs.value.forEach(st => {
     const tariffId = st.tariffId;
     map[tariffId] = st;
   });
@@ -825,29 +825,29 @@ const toggleSort = (key) => {
   }
 };
 
-// Fetch user's saved tariffs from backend
-async function fetchSavedTariffs() {
+// Fetch user's subscribed tariffs from backend
+async function fetchSubscribedTariffs() {
   const userUuid = authStore.me?.sub || authStore.me?.uuid;
   if (!userUuid) {
-    console.warn("No user UUID found, skipping saved tariffs fetch");
+    console.warn("No user UUID found, skipping subscribed tariffs fetch");
     return;
   }
 
   try {
-    console.log("Fetching saved tariffs for user:", userUuid);
+    console.log("Fetching subscribed tariffs for user:", userUuid);
     const { data } = await http.post("/usertariffssubscriptions/usersubscriptions", {
       userId: userUuid
     });
     console.log("Raw response from usersubscriptions:", data);
     
-    // Store the data in the savedTariffs state
-    savedTariffs.value = data;
-    console.log("Updated savedTariffs:", savedTariffs.value);
+    // Store the data in the subscribedTariffs state
+    subscribedTariffs.value = data;
+    console.log("Updated subscribedTariffs:", subscribedTariffs.value);
 
   } catch (err) {
     const e = parseHttpError(err);
-    console.error("Failed to load saved tariffs:", e.message);
-    savedTariffs.value = [];
+    console.error("Failed to load subscribed tariffs:", e.message);
+    subscribedTariffs.value = [];
   }
 }
 
@@ -869,9 +869,9 @@ async function saveTariff(tariff) {
     });
     console.log("Subscribe response:", data);
     // Refresh subscriptions list after subscribing
-    await fetchSavedTariffs();
-    console.log("Updated savedTariffs after subscribe:", savedTariffs.value);
-    console.log("Updated savedTariffsMap after subscribe:", savedTariffsMap.value);
+    await fetchSubscribedTariffs();
+    console.log("Updated subscribedTariffs after subscribe:", subscribedTariffs.value);
+    console.log("Updated subscribedTariffsMap after subscribe:", subscribedTariffsMap.value);
     showMessage && showMessage("success", "Successfully subscribed to tariff!");
     return data;
   } catch (err) {
@@ -882,8 +882,8 @@ async function saveTariff(tariff) {
   }
 }
 
-// Delete a saved tariff (unsubscribe)
-async function deleteSavedTariff(userUuid, tariffId) {
+// Unsubscribe from a tariff
+async function deleteSubscribedTariff(userUuid, tariffId) {
   try {
     await http.post("/usertariffssubscriptions/unsubscribe", null, {
       params: {
@@ -892,7 +892,7 @@ async function deleteSavedTariff(userUuid, tariffId) {
       }
     });
     // Refresh subscriptions list after unsubscribing
-    await fetchSavedTariffs();
+    await fetchSubscribedTariffs();
     showMessage && showMessage("success", "Successfully unsubscribed from tariff");
   } catch (err) {
     const e = parseHttpError(err);
@@ -909,11 +909,11 @@ const toggleNotification = async (tariffId) => {
     return;
   }
 
-  const savedRecord = savedTariffsMap.value[tariffId];
+  const savedRecord = subscribedTariffsMap.value[tariffId];
 
   if (savedRecord) {
     // Already subscribed - unsubscribe
-    await deleteSavedTariff(userUuid, tariffId);
+    await deleteSubscribedTariff(userUuid, tariffId);
   } else {
     // Not subscribed - subscribe
     const tariff = rows.value.find(t => t.id === tariffId);
@@ -925,6 +925,6 @@ const toggleNotification = async (tariffId) => {
 
 onMounted(async () => {
   await loadAll();
-  await fetchSavedTariffs();
+  await fetchSubscribedTariffs();
 });
 </script>

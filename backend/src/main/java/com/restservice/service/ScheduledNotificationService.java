@@ -42,7 +42,7 @@ public class ScheduledNotificationService {
     this.objectMapper = objectMapper;
   }
 
-  @Scheduled(cron = "0 0 0/5 * * *") // Run every 5 minute
+  @Scheduled(cron = "0 0/1 * * * *") // Run every 1 minute
   public void sendScheduledNotification() {
     try {
       List<Tariff> newTariffs = tariffService.findByStartDateToday();
