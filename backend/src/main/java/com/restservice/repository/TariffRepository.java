@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -180,4 +181,8 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
 
     @EntityGraph(attributePaths = {"hsCodes", "hsCodes.hsHeading", "destinationCountry", "originCountry"})
     List<Tariff> findTop5ByEndDateAfterOrderByEndDateAsc(LocalDateTime currentDate);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Tariff t SET t.type = :newType WHERE t.type = :oldType")
+    int updateType(@Param("oldType") String oldType, @Param("newType") String newType);
 }
