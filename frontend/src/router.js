@@ -100,6 +100,16 @@ const routes = [
     component: () => import("@/components/Admin/AdminUserDetail.vue"),
     meta: { requiredRole: "admin", inmenu: false },
   },
+  {
+    path: "/admin/types",
+    name: "Type Management",
+    component: () => import("@/components/Admin/AdminTypeManagement.vue"),
+    meta: {
+      requiredRole: "admin",
+      pageTitle: "Type Management",
+      sidebar: { title: "Type Management", icon: "⚙️", order: 15 },
+    },
+  },
 
   // Public HS routes
   {

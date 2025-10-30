@@ -298,10 +298,16 @@
                     {{ hs(t) || "—" }}
                   </RouterLink>
                   <div
-                    v-if="t.hsCode?.description"
+                    v-if="t.appliesToAllHsCodes"
                     class="mt-0.5 text-xs text-slate-400"
                   >
-                    {{ t.hsCode.description }}
+                    Applies to all HS codes
+                  </div>
+                  <div
+                    v-else-if="t.primaryHsCodeObj?.description"
+                    class="mt-0.5 text-xs text-slate-400"
+                  >
+                    {{ t.primaryHsCodeObj.description }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
@@ -489,9 +495,46 @@ const statusChip = (s) =>
 
 const mapTariff = (tariff) => {
   if (!tariff) return null;
-  const fallbackId = `${tariff?.hsCode?.hscode ?? tariff?.hsCode?.hsCode ?? "NA"}-${tariff?.originCountry?.isocode ?? "NA"}-${tariff?.destinationCountry?.isocode ?? "NA"}-${tariff?.startDate ?? "NA"}`;
+  const backendHs = tariff.hsCode
+    ? {
+        ...tariff.hsCode,
+        hscode: tariff.hsCode?.hscode ?? tariff.hsCode?.hsCode ?? "",
+      }
+    : null;
+
+  const normalizedHsCodes = Array.isArray(tariff.hsCodes)
+    ? tariff.hsCodes
+        .map((code) => ({
+          ...code,
+          hscode: code?.hscode ?? code?.hsCode ?? "",
+        }))
+        .filter((code) => code.hscode)
+    : [];
+
+  if (backendHs?.hscode && !normalizedHsCodes.some((c) => c.hscode === backendHs.hscode)) {
+    normalizedHsCodes.unshift(backendHs);
+  }
+
+  const hsCodeLabel = tariff.appliesToAllHsCodes
+    ? "All HS codes"
+    : normalizedHsCodes.map((code) => code.hscode).join(", ");
+  const primaryHsCodeObj =
+    tariff.appliesToAllHsCodes
+      ? null
+      : normalizedHsCodes.length
+        ? normalizedHsCodes[0]
+        : backendHs;
+
+  const fallbackId = `${hsCodeLabel || primaryHsCodeObj?.hscode || "NA"}-${tariff?.originCountry?.isocode ?? "NA"}-${tariff?.destinationCountry?.isocode ?? "NA"}-${tariff?.startDate ?? "NA"}`;
   const resolvedId = tariff.id ?? tariff.tariffId ?? fallbackId;
-  return { ...tariff, id: resolvedId };
+  return {
+    ...tariff,
+    id: resolvedId,
+    hsCodes: normalizedHsCodes,
+    hsCodeLabel,
+    primaryHsCode: primaryHsCodeObj?.hscode ?? null,
+    primaryHsCodeObj,
+  };
 };
 
 async function fetchNextChunk({ initial = false } = {}) {
@@ -589,7 +632,14 @@ async function loadAll() {
 }
 
 /** Quick getters for nested props */
-const hs = (r) => r?.hsCode?.hscode ?? r?.hsCode?.hsCode ?? "";
+const hs = (r) => {
+  if (r?.hsCodeLabel) return r.hsCodeLabel;
+  if (r?.appliesToAllHsCodes) return "All HS codes";
+  if (Array.isArray(r?.hsCodes) && r.hsCodes.length) {
+    return r.hsCodes.map((c) => c.hscode ?? c.hsCode).filter(Boolean).join(", ");
+  }
+  return r?.primaryHsCode ?? r?.hsCode?.hscode ?? r?.hsCode?.hsCode ?? "";
+};
 const originIso = (r) => r?.originCountry?.isocode ?? "";
 const destIso = (r) => r?.destinationCountry?.isocode ?? "";
 
@@ -628,7 +678,10 @@ const filteredAndSorted = computed(() => {
     list = list.filter((r) => {
       const hay = [
         hs(r),
-        r?.hsCode?.description ?? "",
+        r?.primaryHsCodeObj?.description ?? "",
+        Array.isArray(r?.hsCodes)
+          ? r.hsCodes.map((c) => c?.description ?? "").join(" ")
+          : "",
         r?.description ?? "",
         r?.originCountry?.name ?? "",
         originIso(r),

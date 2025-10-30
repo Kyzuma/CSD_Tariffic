@@ -4,8 +4,12 @@ import java.io.Serializable;
 import java.util.Objects;
 
 import jakarta.persistence.Embeddable;
+import lombok.Getter;
+import lombok.Setter;
 
 @Embeddable
+@Getter
+@Setter
 public class HsHeadingId implements Serializable {
     private String hsCatCode;
     private String hsHeadCode;
@@ -16,23 +20,6 @@ public class HsHeadingId implements Serializable {
 
     public HsHeadingId(String hsCatCode, String hsHeadCode) {
         this.hsCatCode = hsCatCode;
-        this.hsHeadCode = hsHeadCode;
-    }
-
-    // Getters and setters
-    public String getHsCatCode() {
-        return hsCatCode;
-    }
-
-    public void setHsCatCode(String hsCatCode) {
-        this.hsCatCode = hsCatCode;
-    }
-
-    public String getHsHeadCode() {
-        return hsHeadCode;
-    }
-
-    public void setHsHeadCode(String hsHeadCode) {
         this.hsHeadCode = hsHeadCode;
     }
 

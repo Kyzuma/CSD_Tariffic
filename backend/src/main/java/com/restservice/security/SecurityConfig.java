@@ -39,9 +39,10 @@ public class SecurityConfig {
         })).sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/**", "/public/**").permitAll()
-                        .requestMatchers(antMatcher("/**/public/**")).permitAll() // works, not parsed by
-                        .requestMatchers("/admin/**").hasRole("ADMIN") // PathPatternParser
-                        .anyRequest().authenticated())
+                        .requestMatchers(antMatcher("/**/public/**")).permitAll()
+                        .requestMatchers("/tariffs/public", "/tariffs/public/**", "/hscodes/public",
+                                "/hscodes/public/**")
+                        .permitAll().requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         // 1) Validate Cognito JWTs
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(cognitoJwtAuthConverter()))

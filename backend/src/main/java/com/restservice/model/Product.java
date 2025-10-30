@@ -8,8 +8,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.Setter;
 @Entity
 @Table(name = "product", uniqueConstraints = {@UniqueConstraint(columnNames = {"name"})})
+@Getter
+@Setter
 public class Product {
 
     @Id
@@ -31,28 +35,6 @@ public class Product {
 
     public Product(String name, Category category) {
         this.name = name;
-        this.category = category;
-    }
-
-    // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Category getCategory() {
-        return category;
-    }
-    public void setCategory(Category category) {
         this.category = category;
     }
 }

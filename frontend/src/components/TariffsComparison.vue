@@ -148,6 +148,25 @@ const comparison = ref([
 
 /* ---------- Comparison Functions ---------- */
 
+const resolveHsLabel = (tariff) => {
+  if (!tariff) return "";
+  if (typeof tariff.hsCode === "string" && tariff.hsCode.length) {
+    return tariff.hsCode === "ALL" ? "All HS codes" : tariff.hsCode;
+  }
+  if (tariff.appliesToAllHsCodes) return "All HS codes";
+  if (Array.isArray(tariff.hsCodes) && tariff.hsCodes.length) {
+    return tariff.hsCodes
+      .map((c) => c?.hscode ?? c?.hsCode)
+      .filter(Boolean)
+      .join(", ");
+  }
+  const single =
+    tariff?.hsCode?.hscode ??
+    tariff?.hsCode?.hsCode ??
+    (typeof tariff?.hsCode === "string" ? tariff.hsCode : "");
+  return single || "";
+};
+
 const loadComparison = (index, tariffId) => {
   // Load from selected tariff
   const selectedTariff = tariffs.value.find((tariff) => tariff.id == tariffId);
@@ -156,7 +175,7 @@ const loadComparison = (index, tariffId) => {
       tariffName: selectedTariff.tariffName,
       productPrice: selectedTariff.productPrice,
       importPrice: selectedTariff.importPrice,
-      hsCode: selectedTariff.hsCode,
+      hsCode: resolveHsLabel(selectedTariff),
       originCountry: selectedTariff.originCountry,
       destinationCountry: selectedTariff.destinationCountry,
       rate: selectedTariff.rate,
