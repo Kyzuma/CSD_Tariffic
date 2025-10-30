@@ -15,6 +15,7 @@ public class TaxService {
     }
 
     public Tax create(Tax tax) {
+        normaliseHsCodes(tax);
         return repo.save(tax);
     }
 
@@ -33,6 +34,12 @@ public class TaxService {
             tax.setProduct(updatedTax.getProduct());
             tax.setRate(updatedTax.getRate());
             tax.setTaxType(updatedTax.getTaxType());
+            tax.setAppliesToAllHsCodes(updatedTax.isAppliesToAllHsCodes());
+            tax.getHsCodes().clear();
+            if (!tax.isAppliesToAllHsCodes() && updatedTax.getHsCodes() != null) {
+                tax.getHsCodes().addAll(updatedTax.getHsCodes());
+            }
+            normaliseHsCodes(tax);
             return repo.save(tax);
         }
         return null;
@@ -40,5 +47,17 @@ public class TaxService {
 
     public void delete(Long id) {
         repo.deleteById(id);
+    }
+
+    private void normaliseHsCodes(Tax tax) {
+        if (tax == null) {
+            return;
+        }
+        if (tax.isAppliesToAllHsCodes()) {
+            tax.getHsCodes().clear();
+        } else if (tax.getHsCodes() == null || tax.getHsCodes().isEmpty()) {
+            throw new IllegalStateException(
+                    "At least one HS code is required when appliesToAllHsCodes is false for destination charges.");
+        }
     }
 }

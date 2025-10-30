@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(path = "/usersavedtariffs")
@@ -34,10 +35,14 @@ public class UserSavedTariffsController {
     public record UserSavedTariffsDTO(Integer id, String tariffName, BigDecimal productPrice, BigDecimal importPrice,
             String hsCode, String originCountry, String destinationCountry, BigDecimal rate) {
         static UserSavedTariffsDTO from(UserSavedTariffs ust) {
+            String hsCodeLabel = "ALL";
+            if (ust.getTariff() != null && !ust.getTariff().isAppliesToAllHsCodes()) {
+                hsCodeLabel = ust.getTariff().getHsCodes().stream().map(code -> code.getHsCode()).sorted()
+                        .collect(Collectors.joining(", "));
+            }
             return new UserSavedTariffsDTO(ust.getId(), ust.getTariffName(), ust.getProductPrice(),
-                    ust.getImportPrice(), ust.getTariff().getHsCode().getHsCode(),
-                    ust.getTariff().getOriginCountry().getName(), ust.getTariff().getDestinationCountry().getName(),
-                    ust.getTariff().getRate());
+                    ust.getImportPrice(), hsCodeLabel, ust.getTariff().getOriginCountry().getName(),
+                    ust.getTariff().getDestinationCountry().getName(), ust.getTariff().getRate());
         }
     }
 

@@ -58,7 +58,8 @@ public class UserSavedTariffsControllerTest {
         dest.setIsocode("DS");
 
         Tariff t = new Tariff();
-        t.setHsCode(hs);
+        t.setAppliesToAllHsCodes(false);
+        t.getHsCodes().add(hs);
         t.setOriginCountry(origin);
         t.setDestinationCountry(dest);
 

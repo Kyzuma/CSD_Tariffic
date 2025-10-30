@@ -1,6 +1,7 @@
 package com.restservice.controller;
 
 import com.restservice.model.Tax;
+import com.restservice.repository.HsCodeRepository;
 import com.restservice.service.TaxService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -32,6 +33,9 @@ public class TaxControllerTest {
 
     @MockBean
     private TaxService taxService;
+
+    @MockBean
+    private HsCodeRepository hsCodeRepository;
 
     @Test
     void getAllTaxes_returnsList() throws Exception {
