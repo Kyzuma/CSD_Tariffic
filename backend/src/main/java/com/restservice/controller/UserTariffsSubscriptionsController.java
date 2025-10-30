@@ -22,9 +22,7 @@ public class UserTariffsSubscriptionsController {
         this.userTariffsSubscriptionsService = userTariffsSubscriptionsService;
     }
     @PostMapping("/subscribe")
-    public ResponseEntity<String> subscribe(
-            @RequestParam String userId,
-            @RequestParam Integer tariffId) {
+    public ResponseEntity<String> subscribe(@RequestParam String userId, @RequestParam Integer tariffId) {
         try {
             userTariffsSubscriptionsService.subscribe(userId, tariffId);
             return ResponseEntity.ok("Successfully subscribed");
@@ -33,9 +31,7 @@ public class UserTariffsSubscriptionsController {
         }
     }
     @PostMapping("/unsubscribe")
-    public ResponseEntity<String> unsubscribe(
-            @RequestParam String userId,
-            @RequestParam Integer tariffId) {
+    public ResponseEntity<String> unsubscribe(@RequestParam String userId, @RequestParam Integer tariffId) {
         try {
             userTariffsSubscriptionsService.unsubscribe(userId, tariffId);
             return ResponseEntity.ok("Successfully unsubscribed");
