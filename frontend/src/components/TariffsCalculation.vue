@@ -536,6 +536,15 @@
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
                   disabled
                 ></textarea>
+                <div
+                  v-if="selectedTariffHsLabel"
+                  class="mt-1 text-xs text-slate-500"
+                >
+                  HS coverage:
+                  <span class="font-semibold text-slate-700">{{
+                    selectedTariffHsLabel
+                  }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -705,6 +714,22 @@ const subheadings = ref([]);
 // Tariff selection
 const availableTariffs = ref([]);
 const selectedTariff = ref(null);
+const selectedTariffHsLabel = computed(() => {
+  const tariff = selectedTariff.value;
+  if (!tariff) return null;
+  if (tariff.appliesToAllHsCodes) return "All HS codes";
+  if (Array.isArray(tariff.hsCodes) && tariff.hsCodes.length) {
+    return tariff.hsCodes
+      .map((c) => c?.hscode ?? c?.hsCode)
+      .filter(Boolean)
+      .join(", ");
+  }
+  const single =
+    tariff?.hsCode?.hscode ??
+    tariff?.hsCode?.hsCode ??
+    (typeof tariff?.hsCode === "string" ? tariff.hsCode : "");
+  return single || null;
+});
 
 // Globe
 const globeSvg = ref(null);

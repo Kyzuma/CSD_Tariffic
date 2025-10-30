@@ -83,18 +83,29 @@
               />
             </div>
 
-            <!-- HS Code (searchable; disabled on edit) -->
-            <div class="md:col-span-2 relative">
-              <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >HS Code</label
+            <!-- HS Codes -->
+            <div class="md:col-span-2 space-y-2">
+              <label class="block text-xs font-semibold text-slate-600"
+                >HS Codes</label
               >
+              <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                  v-model="form.appliesToAllHsCodes"
+                  :disabled="loading || saving"
+                />
+                <span>Applies to all HS codes</span>
+              </label>
+
+              <div class="relative">
               <input
                 v-model="hsQuery"
                 type="text"
-                :disabled="loading || !isCreate || searchLoading"
-                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-                :class="fieldClass('hsCode')"
-                placeholder="Search HS Code (type at least 2 characters)..."
+                :disabled="loading || searchLoading || form.appliesToAllHsCodes"
+                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-50 disabled:text-slate-400"
+                :class="fieldClass('hsCodes')"
+                placeholder="Search HS code (min 2 characters)"
                 @input="onHsQueryChange"
                 @focus="hsOpen = true"
                 @keydown.down.prevent="moveHs(1)"
@@ -104,7 +115,7 @@
               />
               <!-- Results -->
               <div
-                v-if="hsOpen && hsQuery && hsQuery.trim().length >= 2"
+                v-if="hsOpen && hsQuery && hsQuery.trim().length >= 2 && !form.appliesToAllHsCodes"
                 class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
                 @mousedown.prevent
               >
@@ -143,25 +154,41 @@
                   </li>
                 </ul>
               </div>
-              <p v-if="errors.hsCode" class="mt-1 text-xs text-warning">
-                {{ errors.hsCode }}
-              </p>
-              <!-- Chosen pill -->
+              </div>
+            </div>
+            <p
+              v-if="!form.appliesToAllHsCodes && errors.hsCodes"
+              class="text-xs text-warning"
+            >
+              {{ errors.hsCodes }}
+            </p>
+            <div
+              v-if="!form.appliesToAllHsCodes"
+              class="flex flex-wrap gap-2"
+            >
               <div
-                v-if="form.hsCode"
-                class="mt-2 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-800"
+                v-for="code in form.hsCodes"
+                :key="code.hscode"
+                class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-800"
               >
-                HS {{ form.hsCode.hscode }}
+                <span>{{ code.hscode }}</span>
                 <button
-                  v-if="isCreate"
-                  class="text-slate-500 hover:text-slate-700"
+                  class="text-brand-600 hover:text-brand-800"
                   type="button"
-                  aria-label="Clear HS code"
-                  @click="clearHs"
+                  aria-label="Remove HS code"
+                  @click="removeHs(code.hscode)"
                 >
                   ✕
                 </button>
               </div>
+              <button
+                v-if="form.hsCodes.length"
+                class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 hover:bg-slate-200"
+                type="button"
+                @click="clearHs"
+              >
+                Clear all
+              </button>
             </div>
 
             <!-- Origin Country (searchable, optional) -->
@@ -304,11 +331,7 @@
               {{ isCreate ? "New Tariff" : "Tariff #" + id }}
             </div>
             <div class="text-xs text-slate-500">
-              {{
-                form.hsCode?.hscode
-                  ? `HS ${form.hsCode.hscode}`
-                  : "No HS code selected"
-              }}
+              {{ hsSummaryLabel }}
             </div>
             <div class="mt-2 text-slate-600">
               Rate: <span class="font-medium">{{ form.rate ?? "—" }}</span>
@@ -360,7 +383,7 @@
 
         <div class="rounded-2xl border border-slate-200 p-4 text-sm space-y-1">
           <div>
-            <strong>HS Code:</strong> {{ conflictOldTariff.hsCode?.hscode }}
+            <strong>HS Codes:</strong> {{ conflictHsLabel }}
           </div>
           <div><strong>Rate:</strong> {{ conflictOldTariff.rate }}</div>
           <div>
@@ -408,7 +431,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, onMounted, inject } from "vue";
+import { reactive, ref, computed, onMounted, inject, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
 import { useAppUtils } from "@/composables/useAppUtils";
@@ -429,13 +452,14 @@ const form = reactive({
   description: "",
   startDate: "",
   endDate: "",
-  hsCode: null, // { hscode, description, heading, category }
+  appliesToAllHsCodes: true,
+  hsCodes: [], // array of { hscode, description, heading, category }
   originCountry: null, // { id, name, isocode }
   destinationCountry: null, // { id, name, isocode }
 });
 
 /** Data lists */
-const hsCodes = ref([]);
+const hsSearchResults = ref([]);
 const countries = ref([]);
 
 /** Search dropdown states */
@@ -451,7 +475,7 @@ const activeDestIndex = ref(-1);
 
 const filteredHsCodes = computed(() => {
   // Return search results directly since they're already filtered by the backend
-  return hsCodes.value;
+  return hsSearchResults.value;
 });
 const filteredOrigins = computed(() => {
   const q = originQuery.value.trim().toLowerCase();
@@ -468,12 +492,44 @@ const filteredDestinations = computed(() => {
   );
 });
 
+function normalizeHsCode(raw) {
+  if (!raw) return null;
+  const code = raw.hscode ?? raw.hsCode ?? "";
+  if (!code) return null;
+  return {
+    hscode: code,
+    description: raw.description ?? "",
+    heading: raw.heading ?? "",
+    category: raw.category ?? "",
+  };
+}
+
+const hsSummaryLabel = computed(() => {
+  if (form.appliesToAllHsCodes) return "All HS codes";
+  if (!form.hsCodes.length) return "No HS code selected";
+  return form.hsCodes.map((c) => c.hscode).join(", ");
+});
+
+function formatHsLabel(data) {
+  if (!data) return "-";
+  if (data.appliesToAllHsCodes) return "All HS codes";
+  const codes = Array.isArray(data.hsCodes) ? data.hsCodes : [];
+  if (codes.length) {
+    return codes
+      .map((c) => c?.hscode ?? c?.hsCode)
+      .filter(Boolean)
+      .join(", ");
+  }
+  const single = data.hsCode?.hscode ?? data.hsCode?.hsCode;
+  return single || "-";
+}
+
 /** Errors / validation */
 const errors = reactive({
   rate: "",
   description: "",
   startDate: "",
-  hsCode: "",
+  hsCodes: "",
   destinationCountry: "",
 });
 const fieldClass = (k) => (errors[k] ? "border-warning" : "border-slate-300");
@@ -486,7 +542,9 @@ function validate() {
     ? ""
     : "Description is required.";
   errors.startDate = form.startDate ? "" : "Start date is required.";
-  errors.hsCode = form.hsCode?.hscode ? "" : "HS Code is required.";
+  errors.hsCodes = form.appliesToAllHsCodes || form.hsCodes.length
+    ? ""
+    : "Select at least one HS code.";
   // originCountry is optional
   errors.destinationCountry = form.destinationCountry?.isocode
     ? ""
@@ -494,13 +552,34 @@ function validate() {
   return !Object.values(errors).some(Boolean);
 }
 
+watch(
+  () => form.appliesToAllHsCodes,
+  (applyAll) => {
+    if (applyAll) {
+      if (form.hsCodes.length) {
+        form.hsCodes.splice(0, form.hsCodes.length);
+      }
+      hsOpen.value = false;
+      hsQuery.value = "";
+      hsSearchResults.value = [];
+    }
+    errors.hsCodes = "";
+  },
+);
+
 /** Loaders */
 const loading = ref(false);
 const searchLoading = ref(false);
 
 async function searchHsCodes(query) {
+  if (form.appliesToAllHsCodes) {
+    hsSearchResults.value = [];
+    searchLoading.value = false;
+    return;
+  }
   if (!query || query.trim().length < 2) {
-    hsCodes.value = [];
+    hsSearchResults.value = [];
+    searchLoading.value = false;
     return;
   }
 
@@ -512,10 +591,10 @@ async function searchHsCodes(query) {
         limit: 10, // Get top 10 matches for dropdown
       },
     });
-    hsCodes.value = Array.isArray(data) ? data : [];
+    hsSearchResults.value = Array.isArray(data) ? data : [];
   } catch (err) {
     console.error("Search failed:", err);
-    hsCodes.value = [];
+    hsSearchResults.value = [];
     // Don't show error message for search failures, just return empty results
   } finally {
     searchLoading.value = false;
@@ -561,11 +640,22 @@ async function loadTariff() {
     form.startDate = sliceDate(data.startDate);
     form.endDate = sliceDate(data.endDate);
 
-    // HS (show label in input)
-    if (data.hsCode) {
-      form.hsCode = data.hsCode;
-      hsQuery.value = `${data.hsCode.hscode} — ${data.hsCode.description}`;
+    form.appliesToAllHsCodes = data.appliesToAllHsCodes ?? true;
+    form.hsCodes.splice(0, form.hsCodes.length);
+    if (!form.appliesToAllHsCodes) {
+      const incoming = Array.isArray(data.hsCodes) ? data.hsCodes : [];
+      incoming
+        .map((code) => normalizeHsCode(code))
+        .filter(Boolean)
+        .forEach((code) => form.hsCodes.push(code));
+      if (!form.hsCodes.length && data.hsCode) {
+        const fallback = normalizeHsCode(data.hsCode);
+        if (fallback) {
+          form.hsCodes.push(fallback);
+        }
+      }
     }
+    errors.hsCodes = "";
 
     // Origin
     if (data.originCountry) {
@@ -597,38 +687,45 @@ function toIsoOrNull(d) {
   return d ? new Date(`${d}T00:00:00`).toISOString() : null;
 }
 
+function mapHsCodesForPayload() {
+  if (form.appliesToAllHsCodes) return [];
+  return form.hsCodes
+    .map((code) => normalizeHsCode(code))
+    .filter(Boolean);
+}
+
+function buildTariffPayload() {
+  const hsPayload = mapHsCodesForPayload();
+  return {
+    rate: form.rate == null ? null : Number(form.rate),
+    description: form.description || "",
+    startDate: toIsoOrNull(form.startDate),
+    endDate: toIsoOrNull(form.endDate),
+    appliesToAllHsCodes: form.appliesToAllHsCodes,
+    hsCodes: hsPayload,
+    hsCode: form.appliesToAllHsCodes ? null : hsPayload[0] ?? null,
+    originCountry: form.originCountry
+      ? {
+          id: form.originCountry.id,
+          name: form.originCountry.name,
+          isocode: form.originCountry.isocode,
+        }
+      : null,
+    destinationCountry: form.destinationCountry
+      ? {
+          id: form.destinationCountry.id,
+          name: form.destinationCountry.name,
+          isocode: form.destinationCountry.isocode,
+        }
+      : null,
+  };
+}
+
 async function save() {
   if (!validate()) return;
   saving.value = true;
   try {
-    const payload = {
-      rate: form.rate == null ? null : Number(form.rate),
-      description: form.description || "",
-      startDate: toIsoOrNull(form.startDate),
-      endDate: toIsoOrNull(form.endDate),
-      hsCode: form.hsCode
-        ? {
-            hscode: form.hsCode.hscode,
-            description: form.hsCode.description,
-            heading: form.hsCode.heading,
-            category: form.hsCode.category,
-          }
-        : null,
-      originCountry: form.originCountry
-        ? {
-            id: form.originCountry.id,
-            name: form.originCountry.name,
-            isocode: form.originCountry.isocode,
-          }
-        : null,
-      destinationCountry: form.destinationCountry
-        ? {
-            id: form.destinationCountry.id,
-            name: form.destinationCountry.name,
-            isocode: form.destinationCountry.isocode,
-          }
-        : null,
-    };
+    const payload = buildTariffPayload();
 
     if (isCreate.value) {
       await http.post("/tariffs", payload);
@@ -656,34 +753,7 @@ async function save() {
 /** Overwrite flow: POST /tariffs?confirm=true */
 async function confirmOverwrite() {
   try {
-    const payload = {
-      rate: form.rate == null ? null : Number(form.rate),
-      description: form.description || "",
-      startDate: toIsoOrNull(form.startDate),
-      endDate: toIsoOrNull(form.endDate),
-      hsCode: form.hsCode
-        ? {
-            hscode: form.hsCode.hscode,
-            description: form.hsCode.description,
-            heading: form.hsCode.heading,
-            category: form.hsCode.category,
-          }
-        : null,
-      originCountry: form.originCountry
-        ? {
-            id: form.originCountry.id,
-            name: form.originCountry.name,
-            isocode: form.originCountry.isocode,
-          }
-        : null,
-      destinationCountry: form.destinationCountry
-        ? {
-            id: form.destinationCountry.id,
-            name: form.destinationCountry.name,
-            isocode: form.destinationCountry.isocode,
-          }
-        : null,
-    };
+    const payload = buildTariffPayload();
     await http.post("/tariffs?confirm=true", payload);
     showMessage && showMessage("success", "Tariff overwritten");
     router.replace("/Tariffs");
@@ -698,6 +768,7 @@ async function confirmOverwrite() {
 const showConflictModal = ref(false);
 const conflictMessage = ref("");
 const conflictOldTariff = ref({});
+const conflictHsLabel = computed(() => formatHsLabel(conflictOldTariff.value));
 
 /** UI helpers */
 function prettyDate(iso) {
@@ -716,28 +787,47 @@ function goBack() {
 
 /** HS search handlers */
 function onHsQueryChange() {
+  if (form.appliesToAllHsCodes) {
+    hsOpen.value = false;
+    hsSearchResults.value = [];
+    return;
+  }
   if (hsQuery.value.trim().length >= 2) {
     hsOpen.value = true;
     activeHsIndex.value = -1;
     debouncedSearch(hsQuery.value);
   } else {
     hsOpen.value = false;
-    hsCodes.value = [];
+    hsSearchResults.value = [];
   }
 }
 
 function selectHs(h) {
-  form.hsCode = h;
-  hsQuery.value = `${h.hscode} — ${h.description}`;
+  const normalized = normalizeHsCode(h);
+  if (!normalized) return;
+  if (!form.hsCodes.some((code) => code.hscode === normalized.hscode)) {
+    form.hsCodes.push(normalized);
+  }
+  hsQuery.value = "";
   hsOpen.value = false;
-  hsCodes.value = []; // Clear search results after selection
+  hsSearchResults.value = [];
 }
 
 function clearHs() {
-  form.hsCode = null;
+  if (form.hsCodes.length) {
+    form.hsCodes.splice(0, form.hsCodes.length);
+  }
   hsQuery.value = "";
   hsOpen.value = false;
-  hsCodes.value = [];
+  hsSearchResults.value = [];
+  errors.hsCodes = "";
+}
+
+function removeHs(code) {
+  const idx = form.hsCodes.findIndex((c) => c.hscode === code);
+  if (idx >= 0) {
+    form.hsCodes.splice(idx, 1);
+  }
 }
 
 function moveHs(step) {
@@ -804,3 +894,4 @@ onMounted(async () => {
   // Editing: HS input remains disabled via `!isCreate`
 });
 </script>
+

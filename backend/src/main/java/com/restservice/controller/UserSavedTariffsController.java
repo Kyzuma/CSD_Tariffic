@@ -35,7 +35,7 @@ public class UserSavedTariffsController {
     public record UserSavedTariffsDTO(Integer id, String tariffName, BigDecimal productPrice, BigDecimal importPrice,
             String hsCode, String originCountry, String destinationCountry, BigDecimal rate) {
         static UserSavedTariffsDTO from(UserSavedTariffs ust) {
-            String hsCodeLabel = "ALL";
+            String hsCodeLabel = "All HS codes";
             if (ust.getTariff() != null && !ust.getTariff().isAppliesToAllHsCodes()) {
                 hsCodeLabel = ust.getTariff().getHsCodes().stream().map(code -> code.getHsCode()).sorted()
                         .collect(Collectors.joining(", "));

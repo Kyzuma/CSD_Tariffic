@@ -32,7 +32,7 @@ public record TariffTimelineEvent(Integer tariffId, String hsCode, String descri
             return null;
         }
         if (tariff.isAppliesToAllHsCodes()) {
-            return "ALL";
+            return "All HS codes";
         }
         return tariff.getHsCodes().stream().map(code -> code.getHsCode()).sorted().collect(Collectors.joining(", "));
     }
