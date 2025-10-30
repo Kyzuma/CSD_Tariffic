@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.restservice.dto.TariffNotificationMessage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.SendMessageRequest;
@@ -17,6 +18,7 @@ import com.restservice.model.Tariff;
 
 @Slf4j
 @Service
+@Profile("!test")
 public class ScheduledNotificationService {
 
     private final SqsClient sqsClient;
