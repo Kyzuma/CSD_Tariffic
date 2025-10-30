@@ -1254,10 +1254,10 @@ const fetchVatRateByDestination = async (destIso) => {
       `${API_CONFIG.ENDPOINTS.COUNTRY}/isocode/${destIso}`,
     );
     const data = response.data;
-    console.log("Fetched country data:", data);
+  // console.log("Fetched country data:", data);
 
     vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
-    console.log("VAT rate set to:", vatRate.value);
+  // console.log("VAT rate set to:", vatRate.value);
   } catch (err) {
     console.error("Failed to get VAT rate:", parseHttpError(err));
     vatRate.value = 0;
@@ -1463,7 +1463,7 @@ const generateHsCode = async () => {
       request: productName.value,
     });
 
-    console.log(data.hscode);
+  // console.log(data.hscode);
 
     suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
   } catch (err) {
@@ -1608,20 +1608,20 @@ const saveTariff = async () => {
   }
 
   let me = JSON.parse(sessionStorage.getItem("me"));
-  console.log("Me:", me);
+  // console.log("Me:", me);
   // Get UUID of User
   let uuid = me.sub;
 
   // Details to save into DB
-  console.log("Tariff data:", {
-    tariffName: saveName.value,
-    productPrice: productPrice.value,
-    importPrice: importPrice.value,
-    uuid: uuid,
-    tariff: {
-      tariffId: selectedTariff.value.id,
-    },
-  });
+  // console.log("Tariff data:", {
+  //   tariffName: saveName.value,
+  //   productPrice: productPrice.value,
+  //   importPrice: importPrice.value,
+  //   uuid: uuid,
+  //   tariff: {
+  //     tariffId: selectedTariff.value.id,
+  //   },
+  // });
 
   // Call backend API to save tariff
   try {

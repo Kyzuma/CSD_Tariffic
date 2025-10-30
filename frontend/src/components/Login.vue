@@ -1134,9 +1134,9 @@ async function onLogin() {
       // fetch authoritative claims and set reactive auth.me
       try {
         const claims = await auth.fetchAndSetMe();
-        console.log("[Login] Fetched and set claims:", claims);
+  // console.log("[Login] Fetched and set claims:", claims);
       } catch (e) {
-        console.log("[Login] Fallback to response user:", response.data.user);
+  // console.log("[Login] Fallback to response user:", response.data.user);
         auth.setMe(response.data.user);
       }
     }
@@ -1245,13 +1245,13 @@ async function onNewPassword() {
 
     if (response.data && response.data.user) {
       try {
-        const claims = await auth.fetchAndSetMe();
-        console.log("[Login/NewPassword] Fetched and set claims:", claims);
+    const claims = await auth.fetchAndSetMe();
+    // console.log("[Login/NewPassword] Fetched and set claims:", claims);
       } catch (e) {
-        console.log(
-          "[Login/NewPassword] Fallback to response user:",
-          response.data.user,
-        );
+        // console.log(
+        //   "[Login/NewPassword] Fallback to response user:",
+        //   response.data.user,
+        // );
         auth.setMe(response.data.user);
       }
     }

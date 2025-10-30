@@ -174,7 +174,7 @@ export function renderGlobeLib({
   };
 
   // Auto-rotate only if no countries selected
-  const shouldAutoRotate = true;
+  const shouldAutoRotate = false;
   if (!sourceIso && !destIso && shouldAutoRotate) {
     const rotationStep = 0.6; // degrees per tick (~35deg/sec at 60fps)
     rotationTimer = d3.interval(() => {

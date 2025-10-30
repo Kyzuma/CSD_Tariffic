@@ -24,7 +24,7 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   function setMe(v) {
-    console.log("[AuthStore] setMe called with:", v);
+    // console.log("[AuthStore] setMe called with:", v);
     if (v == null) {
       sessionStorage.removeItem(STORAGE_KEY);
       me.value = null;
