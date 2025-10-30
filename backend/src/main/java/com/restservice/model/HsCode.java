@@ -12,18 +12,23 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "hs_code", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"hs_cat_code", "hs_head_code", "hs_sub_code"})})
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class HsCode {
 
     @Id
     @Column(name = "hs_code", length = 6)
+    @EqualsAndHashCode.Include
     private String hsCode;
 
     @Column(name = "hs_sub_code", length = 2, nullable = false)

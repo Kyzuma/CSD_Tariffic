@@ -3,6 +3,7 @@ package com.restservice.service;
 import com.restservice.model.Tax;
 import com.restservice.repository.TaxRepository;
 import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -47,6 +48,15 @@ public class TaxService {
 
     public void delete(Long id) {
         repo.deleteById(id);
+    }
+
+    @Transactional
+    public List<Tax> findByHsCodeAndDestinationIso(String hsCode, String destinationIso) {
+        if (destinationIso == null || destinationIso.isBlank()) {
+            return List.of();
+        }
+        return repo.findByHsCodeAndDestinationIso((hsCode == null || hsCode.isBlank()) ? null : hsCode.trim(),
+                destinationIso.trim());
     }
 
     private void normaliseHsCodes(Tax tax) {

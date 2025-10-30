@@ -517,13 +517,22 @@
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Tariff Rate</label
+                  >Primary Tariff Rate</label
                 >
                 <input
                   :value="displayRate + '%'"
                   disabled
                   class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
                 />
+                <p
+                  v-if="hasAdditionalCharges"
+                  class="mt-1 text-xs text-slate-500"
+                >
+                  Combined charges (tariff + add-ons):
+                  <span class="font-semibold"
+                    >{{ combinedChargePercent }}%</span
+                  >
+                </p>
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
@@ -545,6 +554,97 @@
                     selectedTariffHsLabel
                   }}</span>
                 </div>
+                <div
+                  class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3"
+                >
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-600"
+                      >Charge Breakdown</span
+                    >
+                    <span
+                      v-if="chargeLines.length"
+                      class="text-xs text-slate-500"
+                    >
+                      Total {{ combinedChargePercent }}%
+                    </span>
+                  </div>
+                  <div v-if="chargeLoading" class="mt-2 text-xs text-slate-500">
+                    Calculating charges...
+                  </div>
+                  <div v-else-if="chargeError" class="mt-2 text-xs text-warning">
+                    {{ chargeError }}
+                  </div>
+                  <div
+                    v-else-if="!chargeLines.length"
+                    class="mt-2 text-xs text-slate-400"
+                  >
+                    No additional charges for this HS code and route.
+                  </div>
+                  <div v-else class="mt-2 space-y-2">
+                    <div
+                      v-if="primaryTradeTermLine"
+                      class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
+                    >
+                      <div>
+                        <p class="text-sm font-medium text-slate-700">
+                          {{ primaryTradeTermLine.type || "Tariff" }} @
+                          {{ primaryTradeTermLine.ratePercent }}%
+                        </p>
+                        <p
+                          v-if="primaryTradeTermLine.description"
+                          class="text-xs text-slate-500"
+                        >
+                          {{ primaryTradeTermLine.description }}
+                        </p>
+                      </div>
+                      <div class="text-sm font-semibold text-slate-700">
+                        {{ toCurrency(primaryTradeTermLine.amount) }}
+                      </div>
+                    </div>
+                    <div
+                      v-for="line in secondaryTradeTermLines"
+                      :key="`secondary-${line.id ?? line.type}`"
+                      class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
+                    >
+                      <div>
+                        <p class="text-sm font-medium text-slate-700">
+                          {{ line.type || "Trade term" }} @
+                          {{ line.ratePercent }}%
+                        </p>
+                        <p
+                          v-if="line.description"
+                          class="text-xs text-slate-500"
+                        >
+                          {{ line.description }}
+                        </p>
+                      </div>
+                      <div class="text-sm font-semibold text-slate-700">
+                        {{ toCurrency(line.amount) }}
+                      </div>
+                    </div>
+                    <div
+                      v-for="line in destinationChargeLines"
+                      :key="`dest-breakdown-${line.id ?? line.taxType}`"
+                      class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
+                    >
+                      <div>
+                        <p class="text-sm font-medium text-slate-700">
+                          {{ line.taxType || "Destination charge" }} @
+                          {{ line.ratePercent }}%
+                        </p>
+                        <p
+                          v-if="line.appliesToAllHsCodes"
+                          class="text-xs text-slate-500"
+                        >
+                          Applies to all HS codes
+                        </p>
+                      </div>
+                      <div class="text-sm font-semibold text-slate-700">
+                        {{ toCurrency(line.amount) }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -563,11 +663,45 @@
               <span class="text-sm text-slate-600">Import Price</span>
               <span class="font-semibold">{{ toCurrency(importPrice) }}</span>
             </div>
+            <div class="mt-3 border-t border-slate-200 pt-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-600"
+                  >Charge Breakdown</span
+                >
+                <span
+                  v-if="chargeLines.length"
+                  class="text-xs text-slate-500"
+                  >Total {{ combinedChargePercent }}%</span
+                >
+              </div>
+              <div v-if="chargeLoading" class="mt-2 text-xs text-slate-500">
+                Calculating charges...
+              </div>
+              <template v-else>
+                <div
+                  v-for="line in chargeLines"
+                  :key="line.key"
+                  class="mt-2 flex items-center justify-between"
+                >
+                  <span class="text-sm text-slate-600">{{ line.label }}</span>
+                  <span class="font-semibold">{{ toCurrency(line.amount) }}</span>
+                </div>
+                <div
+                  v-if="!chargeLines.length && !chargeError"
+                  class="mt-2 text-xs text-slate-400"
+                >
+                  No charge data loaded yet.
+                </div>
+                <div v-if="chargeError" class="mt-2 text-xs text-warning">
+                  {{ chargeError }}
+                </div>
+              </template>
+            </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600"
-                >Tariff @ {{ displayRate }}%</span
-              >
-              <span class="font-semibold">{{ toCurrency(tariffAmount) }}</span>
+              <span class="text-sm text-slate-600">Total Charges</span>
+              <span class="font-semibold">{{
+                toCurrency(totalChargeAmount)
+              }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
               <span class="text-sm text-slate-600">VAT {{ vatRate }}%</span>
@@ -650,6 +784,13 @@ const buildHsCode = (chapter, heading, subheading) =>
   (heading?.substring(0, 2) || "") +
   (subheading?.substring(0, 2) || "");
 
+const normaliseRate = (raw) => {
+  if (raw == null) return 0;
+  const numeric = Number(raw);
+  if (!Number.isFinite(numeric) || numeric < 0) return 0;
+  return numeric <= 1 ? numeric : numeric / 100;
+};
+
 const filterLocationsByIso = (all, isoSet) =>
   all.filter((loc) => isoSet.has(loc.isocode));
 // #endregion
@@ -714,6 +855,13 @@ const subheadings = ref([]);
 // Tariff selection
 const availableTariffs = ref([]);
 const selectedTariff = ref(null);
+const chargeBreakdown = ref({
+  tradeTerms: [],
+  destinationCharges: [],
+});
+const chargeLoading = ref(false);
+const chargeError = ref("");
+let lastChargeRequestId = 0;
 const selectedTariffHsLabel = computed(() => {
   const tariff = selectedTariff.value;
   if (!tariff) return null;
@@ -729,6 +877,11 @@ const selectedTariffHsLabel = computed(() => {
     tariff?.hsCode?.hsCode ??
     (typeof tariff?.hsCode === "string" ? tariff.hsCode : "");
   return single || null;
+});
+
+const selectedHsCode = computed(() => {
+  if (!form.chapter || !form.heading || !form.subheading) return "";
+  return buildHsCode(form.chapter, form.heading, form.subheading);
 });
 
 // Globe
@@ -855,12 +1008,6 @@ watch(
 // #endregion
 
 // #region Computed: Pricing & Tariff
-const displayRate = computed(() =>
-  selectedTariff.value?.rate != null
-    ? Number(selectedTariff.value.rate) * 100
-    : 0,
-);
-
 const productPrice = computed(() => {
   if (displayedProductPriceInput.value != null) {
     return parseMoney(displayedProductPriceInput.value);
@@ -872,20 +1019,143 @@ const importPrice = computed(() => parseMoney(importPriceInput?.value));
 
 const beforeTariff = computed(() => importPrice.value + productPrice.value);
 
-const tariffAmount = computed(
-  () => +(beforeTariff.value * (displayRate.value / 100)).toFixed(2),
+const tradeTermLines = computed(() => {
+  const base = beforeTariff.value;
+  const primaryId = selectedTariff.value?.id ?? null;
+  return (chargeBreakdown.value.tradeTerms ?? []).map((term) => {
+    const rate = normaliseRate(term?.rate);
+    return {
+      id: term?.id ?? null,
+      type: term?.type || "Trade term",
+      description: term?.description || "",
+      appliesToAllHsCodes: !!term?.appliesToAllHsCodes,
+      rate,
+      ratePercent: +(rate * 100).toFixed(2),
+      amount: +(base * rate).toFixed(2),
+      isPrimary: primaryId != null && term?.id === primaryId,
+    };
+  });
+});
+
+const primaryTradeTermLine = computed(
+  () => tradeTermLines.value.find((line) => line.isPrimary) || null,
+);
+
+const secondaryTradeTermLines = computed(() =>
+  tradeTermLines.value.filter((line) => !line.isPrimary && line.rate > 0),
+);
+
+const destinationChargeLines = computed(() => {
+  const base = beforeTariff.value;
+  return (chargeBreakdown.value.destinationCharges ?? [])
+    .map((charge) => {
+      const rate = normaliseRate(charge?.rate);
+      return {
+        id: charge?.id ?? null,
+        taxType: charge?.taxType || "Destination charge",
+        rate,
+        ratePercent: +(rate * 100).toFixed(2),
+        amount: +(base * rate).toFixed(2),
+        appliesToAllHsCodes: !!charge?.appliesToAllHsCodes,
+      };
+    })
+    .filter((line) => line.rate > 0);
+});
+
+const selectedTariffRate = computed(() => normaliseRate(selectedTariff.value?.rate));
+
+const effectiveTariffRate = computed(() =>
+  primaryTradeTermLine.value ? primaryTradeTermLine.value.rate : selectedTariffRate.value,
+);
+
+const displayRate = computed(() =>
+  +(effectiveTariffRate.value * 100).toFixed(2),
+);
+
+const tariffAmount = computed(() => {
+  if (primaryTradeTermLine.value) return primaryTradeTermLine.value.amount;
+  return +(beforeTariff.value * selectedTariffRate.value).toFixed(2);
+});
+
+const additionalTradeTermAmount = computed(() =>
+  secondaryTradeTermLines.value.reduce((sum, line) => sum + line.amount, 0),
+);
+
+const destinationChargeAmount = computed(() =>
+  destinationChargeLines.value.reduce((sum, line) => sum + line.amount, 0),
+);
+
+const totalChargeAmount = computed(() =>
+  +(tariffAmount.value + additionalTradeTermAmount.value + destinationChargeAmount.value).toFixed(2),
+);
+
+const vatTotal = computed(() =>
+  +((beforeTariff.value + totalChargeAmount.value) * (vatRate.value / 100)).toFixed(2),
 );
 
 const total = computed(
-  () => +(beforeTariff.value + tariffAmount.value + vatTotal.value).toFixed(2),
+  () => +(beforeTariff.value + totalChargeAmount.value + vatTotal.value).toFixed(2),
 );
 
-const vatTotal = computed(
+const combinedChargePercent = computed(() => {
+  const primaryRate = primaryTradeTermLine.value?.rate ?? selectedTariffRate.value;
+  const additionalRate = secondaryTradeTermLines.value.reduce(
+    (sum, line) => sum + line.rate,
+    0,
+  );
+  const destinationRate = destinationChargeLines.value.reduce(
+    (sum, line) => sum + line.rate,
+    0,
+  );
+  return +((primaryRate + additionalRate + destinationRate) * 100).toFixed(2);
+});
+
+const chargeLines = computed(() => {
+  const lines = [];
+  const primary = primaryTradeTermLine.value;
+  if (primary && primary.rate > 0) {
+    lines.push({
+      key: `trade-${primary.id ?? "primary"}`,
+      label: `${primary.type || "Tariff"} @ ${primary.ratePercent}%`,
+      amount: primary.amount,
+      description: primary.description,
+      category: "trade-term",
+    });
+  } else if (!primary && selectedTariffRate.value > 0) {
+    const percent = +(selectedTariffRate.value * 100).toFixed(2);
+    lines.push({
+      key: "trade-selected",
+      label: `Tariff @ ${percent}%`,
+      amount: +(beforeTariff.value * selectedTariffRate.value).toFixed(2),
+      description: selectedTariff.value?.description ?? "",
+      category: "trade-term",
+    });
+  }
+  secondaryTradeTermLines.value.forEach((line, index) => {
+    lines.push({
+      key: `trade-${line.id ?? `extra-${index}`}`,
+      label: `${line.type || "Trade term"} @ ${line.ratePercent}%`,
+      amount: line.amount,
+      description: line.description,
+      category: "trade-term",
+    });
+  });
+  destinationChargeLines.value.forEach((line, index) => {
+    lines.push({
+      key: `dest-${line.id ?? `dest-${index}`}`,
+      label: `${line.taxType || "Destination charge"} @ ${line.ratePercent}%`,
+      amount: line.amount,
+      description: "",
+      category: "destination-charge",
+    });
+  });
+  return lines;
+});
+
+const hasAdditionalCharges = computed(
   () =>
-    +(
-      (beforeTariff.value + tariffAmount.value + importPrice.value) *
-      (vatRate.value / 100)
-    ).toFixed(2),
+    secondaryTradeTermLines.value.length > 0 ||
+    destinationChargeLines.value.length > 0,
 );
 // #endregion
 
@@ -916,6 +1186,7 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
     selectedTariff.value = null;
     sourceLocations.value = [];
     destinationLocations.value = [];
+    resetChargeBreakdown();
     return;
   }
 
@@ -992,6 +1263,61 @@ const fetchVatRateByDestination = async (destIso) => {
     vatRate.value = 0;
   }
 };
+
+const resetChargeBreakdown = () => {
+  lastChargeRequestId += 1;
+  chargeBreakdown.value = {
+    tradeTerms: [],
+    destinationCharges: [],
+  };
+  chargeError.value = "";
+  chargeLoading.value = false;
+};
+
+const fetchChargeBreakdown = async () => {
+  const hs = selectedHsCode.value || null;
+  const originIso = getIso(form.from);
+  const destinationIso = getIso(form.to);
+  if (!destinationIso) {
+    resetChargeBreakdown();
+    return;
+  }
+
+  const params = {
+    destinationIso: destinationIso,
+  };
+  if (hs) params.hsCode = hs;
+  if (originIso) params.originIso = originIso;
+
+  const requestId = ++lastChargeRequestId;
+  chargeLoading.value = true;
+  chargeError.value = "";
+  try {
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.CALCULATOR}/charges`,
+      { params },
+    );
+    if (requestId !== lastChargeRequestId) return;
+    chargeBreakdown.value = {
+      tradeTerms: Array.isArray(data?.tradeTerms) ? data.tradeTerms : [],
+      destinationCharges: Array.isArray(data?.destinationCharges)
+        ? data.destinationCharges
+        : [],
+    };
+  } catch (err) {
+    if (requestId !== lastChargeRequestId) return;
+    chargeBreakdown.value = {
+      tradeTerms: [],
+      destinationCharges: [],
+    };
+    chargeError.value = parseHttpError(err).message;
+    console.error("Failed to get additional charges:", parseHttpError(err));
+  } finally {
+    if (requestId === lastChargeRequestId) {
+      chargeLoading.value = false;
+    }
+  }
+};
 // #endregion
 
 // #region Select Helpers
@@ -1058,21 +1384,35 @@ const clearChapter = () => {
   search.chapter = "";
   headings.value = [];
   subheadings.value = [];
+  selectedTariff.value = null;
+  availableTariffs.value = [];
+  sourceLocations.value = [];
+  destinationLocations.value = [];
+  resetChargeBreakdown();
 };
 const clearHeading = () => {
   form.heading = "";
   search.heading = "";
   subheadings.value = [];
+  selectedTariff.value = null;
+  availableTariffs.value = [];
+  sourceLocations.value = [];
+  destinationLocations.value = [];
+  resetChargeBreakdown();
 };
 const clearSubheading = () => {
   form.subheading = "";
   search.subheading = "";
+  selectedTariff.value = null;
+  resetChargeBreakdown();
 };
 
 const clearCountries = () => {
   form.from = "";
   form.to = "";
   selectedTariff.value = null;
+  vatRate.value = 0;
+  resetChargeBreakdown();
 
   if (availableTariffs.value.length > 0) {
     setAvailableLocationsFromTariffs(availableTariffs.value);
@@ -1186,10 +1526,15 @@ const downloadExcel = () => {
     ["Product Price:", productPrice.value],
     ["Import Price:", importPrice.value],
     ["Subtotal (Before Tariff):", beforeTariff.value],
-    ["TARIFF CALCULATION"],
-    ["Tariff Rate:", `${displayRate.value}%`],
-    ["Tariff Amount:", tariffAmount.value],
-    ["Total (Including Tariff):", total.value],
+    ["CHARGE CALCULATION"],
+    ["Primary Tariff Rate:", `${displayRate.value}%`],
+    ["Primary Tariff Amount:", tariffAmount.value],
+    ["Additional Trade Terms:", additionalTradeTermAmount.value],
+    ["Destination Charges:", destinationChargeAmount.value],
+    ["Combined Charge Rate:", `${combinedChargePercent.value}%`],
+    ["Total Charges Amount:", totalChargeAmount.value],
+    ["VAT Amount:", vatTotal.value],
+    ["Grand Total:", total.value],
   ];
   exportTariffExcel(data);
 };
@@ -1232,6 +1577,10 @@ const clearForm = () => {
   // Clear location data
   sourceLocations.value = [];
   destinationLocations.value = [];
+  vatRate.value = 0;
+  resetChargeBreakdown();
+  chargeLoading.value = false;
+  chargeError.value = "";
 
   // Reset highlights
   hi.chapter = -1;
@@ -1349,6 +1698,17 @@ watch(
 );
 
 watch([() => form.from, () => form.to], () => renderGlobe());
+
+watch(
+  [selectedHsCode, () => getIso(form.from), () => getIso(form.to)],
+  ([, , destinationIso]) => {
+    if (!destinationIso) {
+      resetChargeBreakdown();
+      return;
+    }
+    fetchChargeBreakdown();
+  },
+);
 // #endregion
 
 // #region Lifecycle

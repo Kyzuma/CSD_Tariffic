@@ -19,15 +19,6 @@ ALTER TABLE public.tax
 ALTER TABLE public.tax
     RENAME TO destination_charges;
 
-ALTER SEQUENCE public.tax_id_seq
-    RENAME TO destination_charges_id_seq;
-
-ALTER SEQUENCE public.destination_charges_id_seq
-    OWNED BY public.destination_charges.id;
-
-ALTER TABLE public.destination_charges
-    ALTER COLUMN id SET DEFAULT nextval('public.destination_charges_id_seq');
-
 ALTER TABLE public.destination_charges
     RENAME CONSTRAINT tax_pkey TO destination_charges_pkey;
 

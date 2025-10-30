@@ -4,6 +4,7 @@ import com.restservice.dto.TariffCategoryTrend;
 import com.restservice.model.Tariff;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -185,4 +186,30 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Tariff t SET t.type = :newType WHERE t.type = :oldType")
     int updateType(@Param("oldType") String oldType, @Param("newType") String newType);
+
+    @Query("""
+            SELECT DISTINCT t FROM Tariff t
+            LEFT JOIN FETCH t.hsCodes h
+            LEFT JOIN FETCH h.hsHeading
+            LEFT JOIN FETCH t.originCountry
+            JOIN FETCH t.destinationCountry
+            WHERE t.tariffId = :tariffId
+            """)
+    Optional<Tariff> findDetailedByTariffId(@Param("tariffId") Integer tariffId);
+
+    @Query("""
+            SELECT DISTINCT t FROM Tariff t
+            LEFT JOIN FETCH t.hsCodes h
+            LEFT JOIN FETCH h.hsHeading
+            LEFT JOIN FETCH t.originCountry
+            JOIN FETCH t.destinationCountry
+            WHERE t.destinationCountry.isocode = :destinationIso
+              AND (:originIso IS NULL OR t.originCountry.isocode = :originIso)
+              AND t.startDate <= :currentDate
+              AND (t.endDate IS NULL OR t.endDate >= :currentDate)
+              AND (t.appliesToAllHsCodes = TRUE OR (:hsCode IS NOT NULL AND h.hsCode = :hsCode))
+            """)
+    List<Tariff> findActiveByRouteAndHs(@Param("originIso") String originIso,
+            @Param("destinationIso") String destinationIso, @Param("hsCode") String hsCode,
+            @Param("currentDate") LocalDateTime currentDate);
 }

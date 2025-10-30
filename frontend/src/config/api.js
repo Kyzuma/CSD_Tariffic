@@ -11,5 +11,6 @@ export const API_CONFIG = {
     USER_SAVED_TARIFFS: "/usersavedtariffs",
     TRADE_TERM_TYPES: "/admin/trade-term-types",
     DESTINATION_CHARGE_TYPES: "/admin/destination-charge-types",
+    CALCULATOR: "/calculator",
   },
 };

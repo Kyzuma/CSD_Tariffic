@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.restservice.dto.TariffCategoryTrend;
 import com.restservice.dto.TariffInsightsResponse;
@@ -21,8 +22,6 @@ import com.restservice.model.Country;
 import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
 import com.restservice.repository.TariffRepository;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class TariffService {
@@ -65,13 +64,25 @@ public class TariffService {
     }
 
     // Get by each tariff_id (according to db design)
-    @Transactional
-    public Tariff getById(Integer tariff_id) {
-        return repo.findById(tariff_id).orElse(null);
+    @Transactional(readOnly = true)
+    public Tariff getById(Integer tariffId) {
+        return repo.findDetailedByTariffId(tariffId).orElse(null);
     }
 
+    @Transactional
+    public List<Tariff> findActiveByRouteAndHs(String originIso, String destinationIso, String hsCode) {
+        if (destinationIso == null || destinationIso.isBlank()) {
+            return List.of();
+        }
+        return repo.findActiveByRouteAndHs(
+                (originIso == null || originIso.isBlank()) ? null : originIso.trim().toUpperCase(),
+                destinationIso.trim().toUpperCase(), (hsCode == null || hsCode.isBlank()) ? null : hsCode.trim(),
+                LocalDateTime.now());
+    }
+
+    @Transactional
     public Tariff update(Integer id, Tariff updatedTariff) {
-        Tariff existing = repo.findById(id).orElse(null);
+        Tariff existing = repo.findDetailedByTariffId(id).orElse(null);
         if (existing != null) {
             existing.setRate(updatedTariff.getRate());
             existing.setDescription(updatedTariff.getDescription());

@@ -174,11 +174,14 @@ export function renderGlobeLib({
   };
 
   // Auto-rotate only if no countries selected
-  if (!sourceIso && !destIso) {
-    rotationTimer = d3.timer((elapsed) => {
-      currentRotation = [elapsed / 100, -30];
+  const shouldAutoRotate = true;
+  if (!sourceIso && !destIso && shouldAutoRotate) {
+    const rotationStep = 0.6; // degrees per tick (~35deg/sec at 60fps)
+    rotationTimer = d3.interval(() => {
+      currentRotation[0] = (currentRotation[0] + rotationStep) % 360;
+      currentRotation[1] = -30;
       updatePaths();
-    });
+    }, 60);
   }
 
   // Drag behavior
