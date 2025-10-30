@@ -124,9 +124,34 @@ jobs:
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
-      - name: Run Tests with Coverage
+      - name: Copy mockito-inline jar for javaagent (if present)
+        run: |
+          echo 'Copying test-scoped mockito-inline jar to backend/target/agents'
+          pushd backend
+          mvn org.apache.maven.plugins:maven-dependency-plugin:3.5.0:copy-dependencies \
+            -DincludeArtifactIds=mockito-inline -DincludeScope=test -DoutputDirectory=target/agents || true
+          AGENT_JAR=$(ls target/agents/mockito-inline-*.jar 2>/dev/null | head -n1 || true)
+          if [ -n "$AGENT_JAR" ]; then
+            echo "Found agent: $AGENT_JAR"
+            echo "AGENT_JAR=$PWD/$AGENT_JAR" >> $GITHUB_ENV
+          else
+            echo 'No mockito-inline jar found; tests will run without mockito javaagent'
+          fi
+          popd
+
+      - name: Run Tests with Coverage (use mockito javaagent if available)
         working-directory: ./backend
-        run: mvn clean test jacoco:report
+        env:
+          AGENT_JAR: ${{ env.AGENT_JAR }}
+        run: |
+          if [ -n "$AGENT_JAR" ]; then
+            echo "Running tests with mockito agent: $AGENT_JAR"
+            mvn -B -U -Dmockito.agent="-javaagent:$AGENT_JAR" clean verify
+          else
+            echo 'Running tests without mockito agent'
+            mvn -B -U clean verify
+          fi
+
       - name: Show JaCoCo output (debug)
         run: |
           echo 'Listing backend/target directory'
