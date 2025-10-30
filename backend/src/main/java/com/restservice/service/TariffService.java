@@ -2,14 +2,18 @@ package com.restservice.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.restservice.dto.TariffCategoryTrend;
 import com.restservice.dto.TariffInsightsResponse;
@@ -18,8 +22,6 @@ import com.restservice.model.Country;
 import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
 import com.restservice.repository.TariffRepository;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class TariffService {
@@ -62,19 +64,36 @@ public class TariffService {
     }
 
     // Get by each tariff_id (according to db design)
-    @Transactional
-    public Tariff getById(Integer tariff_id) {
-        return repo.findById(tariff_id).orElse(null);
+    @Transactional(readOnly = true)
+    public Tariff getById(Integer tariffId) {
+        return repo.findDetailedByTariffId(tariffId).orElse(null);
     }
 
+    @Transactional
+    public List<Tariff> findActiveByRouteAndHs(String originIso, String destinationIso, String hsCode) {
+        if (destinationIso == null || destinationIso.isBlank()) {
+            return List.of();
+        }
+        return repo.findActiveByRouteAndHs(
+                (originIso == null || originIso.isBlank()) ? null : originIso.trim().toUpperCase(),
+                destinationIso.trim().toUpperCase(), (hsCode == null || hsCode.isBlank()) ? null : hsCode.trim(),
+                LocalDateTime.now());
+    }
+
+    @Transactional
     public Tariff update(Integer id, Tariff updatedTariff) {
-        Tariff existing = repo.findById(id).orElse(null);
+        Tariff existing = repo.findDetailedByTariffId(id).orElse(null);
         if (existing != null) {
             existing.setRate(updatedTariff.getRate());
             existing.setDescription(updatedTariff.getDescription());
             existing.setStartDate(updatedTariff.getStartDate());
             existing.setEndDate(updatedTariff.getEndDate());
-            existing.setHsCode(updatedTariff.getHsCode());
+            existing.setType(updatedTariff.getType());
+            existing.setAppliesToAllHsCodes(updatedTariff.isAppliesToAllHsCodes());
+            existing.getHsCodes().clear();
+            if (!existing.isAppliesToAllHsCodes() && updatedTariff.getHsCodes() != null) {
+                existing.getHsCodes().addAll(updatedTariff.getHsCodes());
+            }
             existing.setOriginCountry(updatedTariff.getOriginCountry());
             existing.setDestinationCountry(updatedTariff.getDestinationCountry());
             return repo.save(existing);
@@ -88,7 +107,10 @@ public class TariffService {
     }
 
     public List<Tariff> findByHsCodeString(String hsCode) {
-        return repo.findByHsCodeString(hsCode);
+        if (hsCode == null || hsCode.isBlank()) {
+            return List.of();
+        }
+        return repo.findByHsCodeIncludingUniversal(hsCode);
     }
 
     public List<Tariff> findActiveTariffs() {
@@ -100,21 +122,45 @@ public class TariffService {
     }
 
     public List<Tariff> findByHsCodeAndDestinationCountry(HsCode hsCode, Country destination) {
-        return repo.findByHsCodeAndDestinationCountry(hsCode, destination);
+        if (hsCode == null || destination == null || destination.getId() == null) {
+            return List.of();
+        }
+        return repo.findByHsCodeAndDestinationCountryId(hsCode.getHsCode(), destination.getId());
     }
 
     public List<Tariff> findActiveTariffsByHsCodeAndDestination(String hsCode, Long destinationCountryId) {
+        if (hsCode == null || hsCode.isBlank() || destinationCountryId == null) {
+            return List.of();
+        }
         return repo.findActiveTariffsByHsCodeAndDestination(hsCode, destinationCountryId, LocalDateTime.now());
     }
 
     public List<Tariff> findActiveTariffsByHsCode(String hsCode) {
+        if (hsCode == null || hsCode.isBlank()) {
+            return List.of();
+        }
         return repo.findActiveTariffsByHsCode(hsCode, LocalDateTime.now());
     }
 
     @Transactional
-    public Tariff findActiveConflict(String hsCode, String originIso, String destIso) {
-        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(hsCode, originIso, destIso);
-        return existing.stream().filter(t -> t.getEndDate() == null).findFirst().orElse(null);
+    public Tariff findActiveConflict(Tariff candidate) {
+        if (candidate == null || candidate.getDestinationCountry() == null
+                || candidate.getDestinationCountry().getIsocode() == null) {
+            return null;
+        }
+
+        List<Tariff> existing;
+        if (candidate.getOriginCountry() != null && candidate.getOriginCountry().getIsocode() != null) {
+            existing = repo.findByOriginIsoAndDestinationIso(candidate.getOriginCountry().getIsocode(),
+                    candidate.getDestinationCountry().getIsocode());
+        } else if (candidate.getDestinationCountry().getId() != null) {
+            existing = repo.findByDestinationCountryId(candidate.getDestinationCountry().getId());
+        } else {
+            return null;
+        }
+
+        return existing.stream().filter(t -> overlapsOnHsCodes(t, candidate)).filter(t -> t.getEndDate() == null)
+                .findFirst().orElse(null);
     }
 
     @Transactional
@@ -128,13 +174,39 @@ public class TariffService {
     }
 
     private Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
-        List<Tariff> existing = repo.findByHsCodeAndOriginIsoAndDestinationIso(newTariff.getHsCode().getHsCode(),
-                newTariff.getOriginCountry().getIsocode(), newTariff.getDestinationCountry().getIsocode());
+        if (newTariff == null || newTariff.getDestinationCountry() == null) {
+            throw new IllegalArgumentException("Destination country is required for a trade term.");
+        }
+
+        if (!newTariff.isAppliesToAllHsCodes()
+                && (newTariff.getHsCodes() == null || newTariff.getHsCodes().isEmpty())) {
+            throw new IllegalStateException("At least one HS code is required when appliesToAllHsCodes is false.");
+        }
+
+        if (newTariff.isAppliesToAllHsCodes() && newTariff.getHsCodes() != null) {
+            newTariff.getHsCodes().clear();
+        }
+
+        if (newTariff.getType() == null || newTariff.getType().isBlank()) {
+            newTariff.setType("tariff");
+        }
+
         if (newTariff.getEndDate() != null && !newTariff.getEndDate().isAfter(newTariff.getStartDate())) {
             throw new IllegalStateException("End date must be after start date for the new tariff.");
         }
 
+        List<Tariff> existing = Collections.emptyList();
+        if (newTariff.getOriginCountry() != null && newTariff.getOriginCountry().getIsocode() != null) {
+            existing = repo.findByOriginIsoAndDestinationIso(newTariff.getOriginCountry().getIsocode(),
+                    newTariff.getDestinationCountry().getIsocode());
+        } else if (newTariff.getDestinationCountry().getId() != null) {
+            existing = repo.findByDestinationCountryId(newTariff.getDestinationCountry().getId());
+        }
+
         for (Tariff old : existing) {
+            if (!overlapsOnHsCodes(old, newTariff)) {
+                continue;
+            }
             if (old.getEndDate() == null) {
                 if (confirm) {
                     old.setEndDate(newTariff.getStartDate());
@@ -187,5 +259,22 @@ public class TariffService {
     }
 
     public record CursorPage<T>(List<T> items, Integer nextCursor, boolean hasMore) {
+    }
+
+    private boolean overlapsOnHsCodes(Tariff left, Tariff right) {
+        if (left == null || right == null) {
+            return false;
+        }
+        if (left.isAppliesToAllHsCodes() || right.isAppliesToAllHsCodes()) {
+            return true;
+        }
+        Set<String> leftCodes = left.getHsCodes() == null
+                ? Collections.emptySet()
+                : left.getHsCodes().stream().map(HsCode::getHsCode).collect(Collectors.toSet());
+        Set<String> rightCodes = right.getHsCodes() == null
+                ? Collections.emptySet()
+                : right.getHsCodes().stream().map(HsCode::getHsCode).collect(Collectors.toSet());
+        leftCodes.retainAll(rightCodes);
+        return !leftCodes.isEmpty();
     }
 }

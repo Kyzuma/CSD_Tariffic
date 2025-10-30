@@ -150,7 +150,7 @@
               <div class="dot introduced"></div>
               <div class="timeline-content">
                 <div class="timeline-title">
-                  {{ event.hsCode || "HS" }} ·
+                  {{ hsLabel(event) }} ·
                   {{ summarize(event.description) }}
                 </div>
                 <div class="timeline-meta">
@@ -178,7 +178,7 @@
               <div class="dot expiring"></div>
               <div class="timeline-content">
                 <div class="timeline-title">
-                  {{ event.hsCode || "HS" }} ·
+                  {{ hsLabel(event) }} ·
                   {{ summarize(event.description) }}
                 </div>
                 <div class="timeline-meta">
@@ -305,10 +305,10 @@ function formatRate(value) {
 }
 
 function formatDate(value) {
-  if (!value) return "–";
+  if (!value) return "-";
   const date = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(date.getTime?.())) {
-    return "–";
+    return "-";
   }
   return date.toLocaleDateString(undefined, {
     year: "numeric",
@@ -317,10 +317,17 @@ function formatDate(value) {
   });
 }
 
+function hsLabel(event) {
+  const value = event?.hsCode;
+  if (!value) return "HS";
+  if (value === "ALL" || value === "All HS codes") return "All HS codes";
+  return value;
+}
+
 function summarize(text) {
   if (!text) return "No description";
   if (text.length <= 80) return text;
-  return `${text.slice(0, 77)}…`;
+  return `${text.slice(0, 77)}...`;
 }
 
 onMounted(() => {

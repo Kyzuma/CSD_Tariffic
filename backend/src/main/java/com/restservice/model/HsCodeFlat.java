@@ -1,6 +1,9 @@
 package com.restservice.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import org.hibernate.annotations.Immutable;
 import java.io.Serializable;
 import java.util.Objects;
@@ -8,6 +11,8 @@ import java.util.Objects;
 @Entity
 @Table(name = "hs_code_flat", schema = "public")
 @Immutable
+@Getter
+@Setter
 public class HsCodeFlat implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -35,37 +40,6 @@ public class HsCodeFlat implements Serializable {
     private String displayCode;
 
     protected HsCodeFlat() {
-    }
-
-    public String getFullCode() {
-        return fullCode;
-    }
-    public String getHsCode() {
-        return hsCode;
-    }
-    public String getHsSubCode() {
-        return hsSubCode;
-    }
-    public String getItemDesc() {
-        return itemDesc;
-    }
-    public String getChapterCode() {
-        return chapterCode;
-    }
-    public String getChapterDesc() {
-        return chapterDesc;
-    }
-    public String getHeadingCode() {
-        return headingCode;
-    }
-    public String getHeadingDesc() {
-        return headingDesc;
-    }
-    public String getChapterHeadingCode() {
-        return chapterHeadingCode;
-    }
-    public String getDisplayCode() {
-        return displayCode;
     }
 
     @Override

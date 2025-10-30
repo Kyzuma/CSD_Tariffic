@@ -20,7 +20,7 @@
 
   <properties>
     <java.version>21</java.version>
-    <lombok.version>1.18.34</lombok.version>
+    <lombok.version>1.18.42</lombok.version>
     <aws.sdk.version>2.20.26</aws.sdk.version>
     <sonar.organization>kyzuma</sonar.organization>
     <sonar.host.url>https://sonarcloud.io</sonar.host.url>
@@ -141,6 +141,7 @@
       <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
       <version>2.8.13</version>
     </dependency>
+    
   </dependencies>
 
   <build>
@@ -165,13 +166,34 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.11.0</version>
         <configuration>
-          <source>21</source>
-          <target>21</target>
-          <compilerArgs>
-            <arg>-parameters</arg>
-          </compilerArgs>
+          <annotationProcessorPaths>
+              <path>
+                  <groupId>org.projectlombok</groupId>
+                  <artifactId>lombok</artifactId>
+                  <version>1.18.42</version>
+              </path>
+          </annotationProcessorPaths>
         </configuration>
       </plugin>
+
+    <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+            <execution>
+                <goals>
+                    <goal>properties</goal>
+                </goals>
+            </execution>
+        </executions>
+    </plugin>
+    <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+            <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+        </configuration>
+    </plugin>
 
       <!-- Code Quality and Analysis -->
       <plugin>
@@ -197,19 +219,21 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.11</version>
+        <version>0.8.12</version>
+        <configuration>
+          <destFile>${project.build.directory}/jacoco.exec</destFile>
+          <outputDirectory>${project.build.directory}/site/jacoco</outputDirectory>
+        </configuration>
         <executions>
           <execution>
-            <goals>
-              <goal>prepare-agent</goal>
-            </goals>
+            <id>prepare-agent</id>
+            <phase>initialize</phase>
+            <goals><goal>prepare-agent</goal></goals>
           </execution>
           <execution>
             <id>report</id>
-            <phase>test</phase>
-            <goals>
-              <goal>report</goal>
-            </goals>
+            <phase>verify</phase>
+            <goals><goal>report</goal></goals>
           </execution>
         </executions>
       </plugin>
@@ -238,6 +262,7 @@
           </java>
         </configuration>
       </plugin>
-    </plugins>
+      
+</plugins>
   </build>
 </project>
