@@ -127,11 +127,21 @@ jobs:
       - name: Run Tests with Coverage
         working-directory: ./backend
         run: mvn clean test jacoco:report
+      - name: Show JaCoCo output (debug)
+        run: |
+          echo 'Listing backend/target directory'
+          ls -la ./backend/target || true
+          echo 'Listing backend/target/site'
+          ls -la ./backend/target/site || true
+          echo 'Listing backend/target/site/jacoco'
+          ls -la ./backend/target/site/jacoco || true
+
       - name: Upload Test Coverage Report
         uses: actions/upload-artifact@v4
         with:
           name: jacoco-coverage-report
-          path: ./backend/target/site/jacoco
+          # Use a glob to include all files under the jacoco site folder (helps when files are nested)
+          path: ./backend/target/site/jacoco/**
 
   backend-build:
     needs: [changes, backend-test]
