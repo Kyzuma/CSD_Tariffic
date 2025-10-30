@@ -57,7 +57,10 @@ public class ScheduledNotificationService {
                     log.info("Subscribers for tariff {}: {}", tariff.getTariffId(), subscribers.size());
                     // Create notification message DTO
                     TariffNotificationMessage notificationMessage = new TariffNotificationMessage();
-                    notificationMessage.setHsCode(tariff.getHsCode() != null ? tariff.getHsCode().getHsCode() : null);
+                    // NOTE: We might need to fix this later
+                    notificationMessage.setHsCode(tariff.getHsCodes() != null
+                            ? tariff.getHsCodes().stream().findFirst().map(Object::toString).orElse(null)
+                            : null);
                     notificationMessage
                             .setStartDate(tariff.getStartDate() != null ? tariff.getStartDate().toString() : null);
                     notificationMessage.setRate(tariff.getRate() != null ? tariff.getRate().toString() : null);
