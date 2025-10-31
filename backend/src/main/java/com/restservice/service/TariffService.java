@@ -25,10 +25,12 @@ import com.restservice.repository.TariffRepository;
 
 @Service
 public class TariffService {
-    private TariffRepository repo;
+    private final TariffRepository repo;
+    private final BilateralTradeTermTypeService tradeTermTypeService;
 
-    public TariffService(TariffRepository repo) {
+    public TariffService(TariffRepository repo, BilateralTradeTermTypeService tradeTermTypeService) {
         this.repo = repo;
+        this.tradeTermTypeService = tradeTermTypeService;
     }
 
     // Get the list of all Tariffs
@@ -88,7 +90,20 @@ public class TariffService {
             existing.setDescription(updatedTariff.getDescription());
             existing.setStartDate(updatedTariff.getStartDate());
             existing.setEndDate(updatedTariff.getEndDate());
-            existing.setType(updatedTariff.getType());
+
+            String existingType = existing.getType();
+            String incomingType = updatedTariff.getType();
+            if (incomingType != null && !incomingType.isBlank()) {
+                String normalizedIncoming = tradeTermTypeService.requireExisting(incomingType);
+                if (existingType != null && !existingType.equals(normalizedIncoming)) {
+                    throw new IllegalArgumentException("Trade term type cannot be changed once created.");
+                }
+                existingType = normalizedIncoming;
+            } else if (existingType == null || existingType.isBlank()) {
+                throw new IllegalArgumentException("Trade term type is required.");
+            }
+            existingType = tradeTermTypeService.requireExisting(existingType);
+            existing.setType(existingType);
             existing.setAppliesToAllHsCodes(updatedTariff.isAppliesToAllHsCodes());
             existing.getHsCodes().clear();
             if (!existing.isAppliesToAllHsCodes() && updatedTariff.getHsCodes() != null) {
@@ -187,9 +202,8 @@ public class TariffService {
             newTariff.getHsCodes().clear();
         }
 
-        if (newTariff.getType() == null || newTariff.getType().isBlank()) {
-            newTariff.setType("tariff");
-        }
+        String normalizedType = tradeTermTypeService.requireExisting(newTariff.getType());
+        newTariff.setType(normalizedType);
 
         if (newTariff.getEndDate() != null && !newTariff.getEndDate().isAfter(newTariff.getStartDate())) {
             throw new IllegalStateException("End date must be after start date for the new tariff.");

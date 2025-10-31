@@ -78,7 +78,7 @@ public class TariffController {
         tariff.setDescription(dto.description());
         tariff.setStartDate(dto.startDate());
         tariff.setEndDate(dto.endDate());
-        tariff.setType(dto.type() != null && !dto.type().isBlank() ? dto.type() : "tariff");
+        tariff.setType(dto.type());
         tariff.setAppliesToAllHsCodes(Boolean.TRUE.equals(dto.appliesToAllHsCodes()));
 
         Set<HsCode> resolvedHsCodes = new LinkedHashSet<>();

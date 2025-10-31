@@ -56,6 +56,14 @@ public class BilateralTradeTermTypeService {
         repository.deleteById(current);
     }
 
+    public String requireExisting(String rawType) {
+        String type = normalize(rawType);
+        if (!repository.existsById(type)) {
+            throw new IllegalArgumentException("Unknown trade term type: " + type);
+        }
+        return type;
+    }
+
     private String normalize(String value) {
         if (value == null) {
             throw new IllegalArgumentException("Type cannot be null");

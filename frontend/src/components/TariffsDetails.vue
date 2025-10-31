@@ -58,26 +58,69 @@
               <label class="mb-1 block text-xs font-semibold text-slate-600"
                 >Type</label
               >
-              <div class="space-y-1">
-                <input
-                  v-model="form.type"
-                  type="text"
-                  list="trade-term-type-options"
-                  :disabled="loading || typeLoading"
-                  class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-                  :class="fieldClass('type')"
-                  placeholder="Select or enter a type"
-                />
-                <datalist id="trade-term-type-options">
-                  <option
-                    v-for="option in tradeTermTypes"
-                    :key="option"
-                    :value="option"
+              <div class="space-y-2">
+                <div class="relative">
+                  <input
+                    v-model="typeQuery"
+                    type="text"
+                    :disabled="loading || typeLoading || !isCreate"
+                    class="w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-50 disabled:text-slate-500"
+                    :class="fieldClass('type')"
+                    placeholder="Select a type"
+                    autocomplete="off"
+                    @focus="openTypeDropdown"
+                    @input="handleTypeInput"
+                    @keydown.down.prevent="moveType(1)"
+                    @keydown.up.prevent="moveType(-1)"
+                    @keydown.enter.prevent="handleTypeEnter"
+                    @keydown.esc="closeTypeDropdown"
+                    @blur="onTypeBlur"
                   />
-                </datalist>
+                  <button
+                    v-if="isCreate && form.type"
+                    type="button"
+                    class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
+                    aria-label="Clear selected type"
+                    @mousedown.prevent
+                    @click="clearType"
+                  >
+                    &times;
+                  </button>
+                  <div
+                    v-if="isCreate && typeOpen"
+                    class="absolute z-30 mt-1 w-full rounded-md border border-slate-200 bg-white shadow"
+                    @mousedown.prevent
+                  >
+                    <div
+                      v-if="filteredTypeOptions.length === 0"
+                      class="px-3 py-2 text-xs text-slate-500"
+                    >
+                      No matching types
+                    </div>
+                    <ul v-else class="max-h-52 overflow-auto">
+                      <li
+                        v-for="(option, index) in filteredTypeOptions"
+                        :key="`type-option-${option}`"
+                        class="cursor-pointer px-3 py-2 text-sm"
+                        :class="
+                          index === activeTypeIndex
+                            ? 'bg-slate-100 text-slate-900'
+                            : 'text-slate-700'
+                        "
+                        @mouseenter="activeTypeIndex = index"
+                        @click="selectType(option)"
+                      >
+                        {{ option }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
               </div>
               <p v-if="typeLoading" class="mt-1 text-xs text-slate-400">
-                Loading types&hellip;
+                Loading types...
+              </p>
+              <p v-if="!isCreate" class="mt-1 text-xs text-slate-500">
+                Type cannot be changed after creation.
               </p>
               <p v-if="typeLoadError" class="mt-1 text-xs text-warning">
                 {{ typeLoadError }}
@@ -234,48 +277,52 @@
                 v-model="originQuery"
                 type="text"
                 :disabled="loading"
-                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                class="w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-brand-400"
                 placeholder="Search origin country..."
-                @focus="originOpen = true"
+                @focus="openOriginDropdown"
                 @keydown.down.prevent="moveOrigin(1)"
                 @keydown.up.prevent="moveOrigin(-1)"
                 @keydown.enter.prevent="chooseOrigin(activeOriginIndex)"
                 @keydown.esc="originOpen = false"
+                @blur="handleOriginBlur"
               />
+              <button
+                v-if="form.originCountry || originQuery"
+                class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
+                type="button"
+                aria-label="Clear Origin"
+                @mousedown.prevent
+                @click="clearOrigin"
+              >
+                &times;
+              </button>
               <!-- Results -->
-              <ul
-                v-if="originOpen && originQuery && filteredOrigins.length"
-                class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
+              <div
+                v-if="originOpen"
+                class="absolute z-20 mt-1 w-full rounded-md border border-slate-200 bg-white shadow"
                 @mousedown.prevent
               >
-                <li
-                  v-for="(c, i) in filteredOrigins"
-                  :key="`org-${c.isocode}`"
-                  class="px-3 py-2 text-sm hover:bg-slate-100 cursor-pointer"
-                  :class="i === activeOriginIndex ? 'bg-slate-50' : ''"
-                  @click="selectOrigin(c)"
+                <div
+                  v-if="!filteredOrigins.length"
+                  class="px-3 py-2 text-xs text-slate-500"
                 >
-                  {{ c.name }}
-                  <span class="text-slate-400">({{ c.isocode }})</span>
-                </li>
-              </ul>
-              <!-- Chosen pill -->
-              <div
-                v-if="form.originCountry"
-                class="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-800"
-              >
-                {{ form.originCountry.name }} ({{ form.originCountry.isocode }})
-                <button
-                  class="text-slate-500 hover:text-slate-700"
-                  type="button"
-                  aria-label="Clear Origin"
-                  @click="clearOrigin"
-                >
-                  ✕
-                </button>
+                  No matches found
+                </div>
+                <ul v-else class="max-h-56 overflow-auto">
+                  <li
+                    v-for="(c, i) in filteredOrigins"
+                    :key="`org-${c.isocode}`"
+                    class="cursor-pointer px-3 py-2 text-sm hover:bg-slate-100"
+                    :class="i === activeOriginIndex ? 'bg-slate-50' : ''"
+                    @mouseenter="activeOriginIndex = i"
+                    @click="selectOrigin(c)"
+                  >
+                    {{ c.name }}
+                    <span class="text-slate-400">({{ c.isocode }})</span>
+                  </li>
+                </ul>
               </div>
             </div>
-
             <!-- Destination Country (searchable, required) -->
             <div class="relative">
               <label class="mb-1 block text-xs font-semibold text-slate-600"
@@ -285,57 +332,59 @@
                 v-model="destQuery"
                 type="text"
                 :disabled="loading"
-                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                class="w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-brand-400"
                 :class="fieldClass('destinationCountry')"
                 placeholder="Search destination country..."
-                @focus="destOpen = true"
+                @focus="openDestDropdown"
                 @keydown.down.prevent="moveDest(1)"
                 @keydown.up.prevent="moveDest(-1)"
                 @keydown.enter.prevent="chooseDest(activeDestIndex)"
                 @keydown.esc="destOpen = false"
+                @blur="handleDestBlur"
               />
+              <button
+                v-if="form.destinationCountry || destQuery"
+                class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
+                type="button"
+                aria-label="Clear Destination"
+                @mousedown.prevent
+                @click="clearDest"
+              >
+                &times;
+              </button>
               <!-- Results -->
-              <ul
-                v-if="destOpen && destQuery && filteredDestinations.length"
-                class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
+              <div
+                v-if="destOpen"
+                class="absolute z-20 mt-1 w-full rounded-md border border-slate-200 bg-white shadow"
                 @mousedown.prevent
               >
-                <li
-                  v-for="(c, i) in filteredDestinations"
-                  :key="`dest-${c.isocode}`"
-                  class="px-3 py-2 text-sm hover:bg-slate-100 cursor-pointer"
-                  :class="i === activeDestIndex ? 'bg-slate-50' : ''"
-                  @click="selectDest(c)"
+                <div
+                  v-if="!filteredDestinations.length"
+                  class="px-3 py-2 text-xs text-slate-500"
                 >
-                  {{ c.name }}
-                  <span class="text-slate-400">({{ c.isocode }})</span>
-                </li>
-              </ul>
+                  No matches found
+                </div>
+                <ul v-else class="max-h-56 overflow-auto">
+                  <li
+                    v-for="(c, i) in filteredDestinations"
+                    :key="`dest-${c.isocode}`"
+                    class="cursor-pointer px-3 py-2 text-sm hover:bg-slate-100"
+                    :class="i === activeDestIndex ? 'bg-slate-50' : ''"
+                    @mouseenter="activeDestIndex = i"
+                    @click="selectDest(c)"
+                  >
+                    {{ c.name }}
+                    <span class="text-slate-400">({{ c.isocode }})</span>
+                  </li>
+                </ul>
+              </div>
               <p
                 v-if="errors.destinationCountry"
                 class="mt-1 text-xs text-warning"
               >
                 {{ errors.destinationCountry }}
               </p>
-              <!-- Chosen pill -->
-              <div
-                v-if="form.destinationCountry"
-                class="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-800"
-              >
-                {{ form.destinationCountry.name }} ({{
-                  form.destinationCountry.isocode
-                }})
-                <button
-                  class="text-slate-500 hover:text-slate-700"
-                  type="button"
-                  aria-label="Clear Destination"
-                  @click="clearDest"
-                >
-                  ✕
-                </button>
-              </div>
             </div>
-
             <!-- Description -->
             <div class="md:col-span-2">
               <label class="mb-1 block text-xs font-semibold text-slate-600"
@@ -505,6 +554,17 @@ const tradeTermTypes = ref([]);
 const typeLoading = ref(false);
 const typeLoadError = ref("");
 
+const typeQuery = ref("");
+const typeOpen = ref(false);
+const activeTypeIndex = ref(-1);
+
+const filteredTypeOptions = computed(() => {
+  const query = normalizeType(typeQuery.value).toLowerCase();
+  if (!query) return tradeTermTypes.value;
+  return tradeTermTypes.value.filter((type) => type.toLowerCase().includes(query));
+});
+
+
 const normalizeType = (value) => (value ?? "").toString().trim();
 
 function ensureTypeOption(value) {
@@ -534,12 +594,111 @@ async function loadTradeTermTypes() {
       a.localeCompare(b, undefined, { sensitivity: "base" }),
     );
     ensureTypeOption(form.type);
+    typeQuery.value = normalizeType(form.type);
   } catch (err) {
     typeLoadError.value = `Unable to load types: ${parseHttpError(err).message}`;
   } finally {
     typeLoading.value = false;
   }
 }
+
+const openTypeDropdown = () => {
+  if (!isCreate.value || typeLoading.value) return;
+  typeOpen.value = true;
+  activeTypeIndex.value = -1;
+};
+
+const closeTypeDropdown = () => {
+  typeOpen.value = false;
+  activeTypeIndex.value = -1;
+};
+
+const handleTypeInput = () => {
+  if (!isCreate.value) return;
+  typeOpen.value = true;
+  activeTypeIndex.value = -1;
+};
+
+const moveType = (delta) => {
+  if (!isCreate.value) return;
+  if (!typeOpen.value) {
+    typeOpen.value = true;
+  }
+  const options = filteredTypeOptions.value;
+  if (!options.length) {
+    activeTypeIndex.value = -1;
+    return;
+  }
+  const next = activeTypeIndex.value + delta;
+  activeTypeIndex.value = (next + options.length) % options.length;
+};
+
+const chooseType = (index) => {
+  const options = filteredTypeOptions.value;
+  if (index < 0 || index >= options.length) return;
+  selectType(options[index]);
+};
+
+const selectType = (type) => {
+  if (!isCreate.value) return;
+  const normalized = normalizeType(type);
+  if (!normalized) return;
+  form.type = normalized;
+  typeQuery.value = normalized;
+  errors.type = "";
+  closeTypeDropdown();
+};
+
+const finalizeTypeSelection = () => {
+  if (!isCreate.value) return;
+  const normalized = normalizeType(typeQuery.value);
+  if (!normalized) {
+    form.type = "";
+    errors.type = "Type is required.";
+    closeTypeDropdown();
+    return;
+  }
+  const match = tradeTermTypes.value.find(
+    (value) => value.toLowerCase() === normalized.toLowerCase(),
+  );
+  if (match) {
+    form.type = match;
+    typeQuery.value = match;
+    errors.type = "";
+  } else {
+    form.type = "";
+    typeQuery.value = "";
+    errors.type = "Select a type from the list.";
+  }
+  closeTypeDropdown();
+};
+
+const handleTypeEnter = () => {
+  if (!isCreate.value) return;
+  if (activeTypeIndex.value >= 0) {
+    chooseType(activeTypeIndex.value);
+  } else {
+    finalizeTypeSelection();
+  }
+};
+
+const onTypeBlur = () => {
+  if (!isCreate.value) return;
+  window.setTimeout(() => {
+    if (!typeOpen.value) {
+      finalizeTypeSelection();
+    }
+  }, 120);
+};
+
+const clearType = () => {
+  if (!isCreate.value) return;
+  form.type = "";
+  typeQuery.value = "";
+  errors.type = "Type is required.";
+  closeTypeDropdown();
+};
+
 
 /** UTC Date computed properties for date inputs */
 const startDateUTC = computed({
@@ -597,20 +756,47 @@ const filteredHsCodes = computed(() => {
   // Return search results directly since they're already filtered by the backend
   return hsSearchResults.value;
 });
+const COUNTRY_SUGGESTION_LIMIT = 50;
 const filteredOrigins = computed(() => {
   const q = originQuery.value.trim().toLowerCase();
-  if (!q) return [];
-  return countries.value.filter((c) =>
-    `${c.name} ${c.isocode}`.toLowerCase().includes(q),
-  );
+  const source = countries.value;
+  const matches = q
+    ? source.filter((c) => `${c.name} ${c.isocode}`.toLowerCase().includes(q))
+    : source;
+  return matches.slice(0, COUNTRY_SUGGESTION_LIMIT);
 });
 const filteredDestinations = computed(() => {
   const q = destQuery.value.trim().toLowerCase();
-  if (!q) return [];
-  return countries.value.filter((c) =>
-    `${c.name} ${c.isocode}`.toLowerCase().includes(q),
-  );
+  const source = countries.value;
+  const matches = q
+    ? source.filter((c) => `${c.name} ${c.isocode}`.toLowerCase().includes(q))
+    : source;
+  return matches.slice(0, COUNTRY_SUGGESTION_LIMIT);
 });
+
+const openOriginDropdown = () => {
+  if (loading.value) return;
+  originOpen.value = true;
+  activeOriginIndex.value = -1;
+};
+
+const handleOriginBlur = () => {
+  window.setTimeout(() => {
+    originOpen.value = false;
+  }, 120);
+};
+
+const openDestDropdown = () => {
+  if (loading.value) return;
+  destOpen.value = true;
+  activeDestIndex.value = -1;
+};
+
+const handleDestBlur = () => {
+  window.setTimeout(() => {
+    destOpen.value = false;
+  }, 120);
+};
 
 function normalizeHsCode(raw) {
   if (!raw) return null;
@@ -693,8 +879,22 @@ watch(
   () => form.type,
   (value) => {
     ensureTypeOption(value);
+    const normalized = normalizeType(value);
+    if (!isCreate.value) {
+      typeQuery.value = normalized;
+    }
     if (errors.type) {
-      errors.type = normalizeType(value) ? "" : errors.type;
+      errors.type = normalized ? "" : errors.type;
+    }
+  },
+);
+
+watch(
+  () => isCreate.value,
+  (create) => {
+    if (!create) {
+      typeQuery.value = normalizeType(form.type);
+      closeTypeDropdown();
     }
   },
 );
