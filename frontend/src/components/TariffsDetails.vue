@@ -4,13 +4,13 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">
-          {{ isCreate ? "Create Tariff" : "Tariff Details" }}
+          {{ isCreate ? "Create Bilateral Trade Term" : "Bilateral Trade Term Details" }}
         </h1>
         <p class="text-slate-500">
           {{
             isCreate
-              ? "Add a new tariff record."
-              : "View or update this tariff."
+              ? "Add a new bilateral trade term record."
+              : "View or update this bilateral trade term."
           }}
         </p>
       </div>
@@ -29,7 +29,7 @@
       <div class="space-y-6 lg:col-span-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
           <h2 class="mb-4 text-sm font-semibold text-slate-700">
-            Tariff Information
+            Bilateral Trade Term Information
           </h2>
 
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -50,6 +50,40 @@
               />
               <p v-if="errors.rate" class="mt-1 text-xs text-warning">
                 {{ errors.rate }}
+              </p>
+            </div>
+
+            <!-- Type -->
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Type</label
+              >
+              <div class="space-y-1">
+                <input
+                  v-model="form.type"
+                  type="text"
+                  list="trade-term-type-options"
+                  :disabled="loading || typeLoading"
+                  class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
+                  :class="fieldClass('type')"
+                  placeholder="Select or enter a type"
+                />
+                <datalist id="trade-term-type-options">
+                  <option
+                    v-for="option in tradeTermTypes"
+                    :key="option"
+                    :value="option"
+                  />
+                </datalist>
+              </div>
+              <p v-if="typeLoading" class="mt-1 text-xs text-slate-400">
+                Loading types&hellip;
+              </p>
+              <p v-if="typeLoadError" class="mt-1 text-xs text-warning">
+                {{ typeLoadError }}
+              </p>
+              <p v-if="errors.type" class="mt-1 text-xs text-warning">
+                {{ errors.type }}
               </p>
             </div>
 
@@ -313,7 +347,7 @@
                 :disabled="loading"
                 class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
                 :class="fieldClass('description')"
-                placeholder="Describe the tariff…"
+                placeholder="Describe the bilateral trade term…"
               />
               <p v-if="errors.description" class="mt-1 text-xs text-warning">
                 {{ errors.description }}
@@ -328,13 +362,17 @@
         <div class="sticky top-6 space-y-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
             <div class="font-semibold text-slate-900 mb-1">
-              {{ isCreate ? "New Tariff" : "Tariff #" + id }}
+              {{ isCreate ? "New Bilateral Trade Term" : "Bilateral Trade Term #" + id }}
             </div>
             <div class="text-xs text-slate-500">
               {{ hsSummaryLabel }}
             </div>
             <div class="mt-2 text-slate-600">
               Rate: <span class="font-medium">{{ form.rate ?? "—" }}</span>
+            </div>
+            <div class="text-slate-600">
+              Type:
+              <span class="font-medium">{{ normalizeType(form.type) || "—" }}</span>
             </div>
             <div class="text-slate-600">
               Origin:
@@ -387,6 +425,9 @@
           </div>
           <div><strong>Rate:</strong> {{ conflictOldTariff.rate }}</div>
           <div>
+            <strong>Type:</strong> {{ conflictOldTariff.type ?? "—" }}
+          </div>
+          <div>
             <strong>Origin:</strong>
             {{ conflictOldTariff.originCountry?.name }} ({{
               conflictOldTariff.originCountry?.isocode || "—"
@@ -434,6 +475,7 @@
 import { reactive, ref, computed, onMounted, inject, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 import { useAppUtils } from "@/composables/useAppUtils";
 
 /** Utils */
@@ -449,6 +491,7 @@ const isCreate = computed(() => route.path.includes("/Tariffs/add"));
 /** Form state */
 const form = reactive({
   rate: null,
+  type: "",
   description: "",
   startDate: "",
   endDate: "",
@@ -457,6 +500,46 @@ const form = reactive({
   originCountry: null, // { id, name, isocode }
   destinationCountry: null, // { id, name, isocode }
 });
+
+const tradeTermTypes = ref([]);
+const typeLoading = ref(false);
+const typeLoadError = ref("");
+
+const normalizeType = (value) => (value ?? "").toString().trim();
+
+function ensureTypeOption(value) {
+  const normalized = normalizeType(value);
+  if (!normalized) return;
+  if (!tradeTermTypes.value.includes(normalized)) {
+    tradeTermTypes.value = [...tradeTermTypes.value, normalized].sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" }),
+    );
+  }
+}
+
+async function loadTradeTermTypes() {
+  typeLoading.value = true;
+  typeLoadError.value = "";
+  try {
+    const { data } = await http.get(API_CONFIG.ENDPOINTS.TRADE_TERM_TYPES);
+    const extracted = Array.isArray(data)
+      ? data
+          .map((item) =>
+            typeof item === "string" ? item : normalizeType(item?.type),
+          )
+          .map((value) => normalizeType(value))
+          .filter(Boolean)
+      : [];
+    tradeTermTypes.value = [...new Set(extracted)].sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" }),
+    );
+    ensureTypeOption(form.type);
+  } catch (err) {
+    typeLoadError.value = `Unable to load types: ${parseHttpError(err).message}`;
+  } finally {
+    typeLoading.value = false;
+  }
+}
 
 /** UTC Date computed properties for date inputs */
 const startDateUTC = computed({
@@ -564,6 +647,7 @@ function formatHsLabel(data) {
 /** Errors / validation */
 const errors = reactive({
   rate: "",
+  type: "",
   description: "",
   startDate: "",
   hsCodes: "",
@@ -575,6 +659,7 @@ function validate() {
     form.rate == null || Number.isNaN(Number(form.rate))
       ? "Rate is required."
       : "";
+  errors.type = form.type?.trim() ? "" : "Type is required.";
   errors.description = form.description?.trim()
     ? ""
     : "Description is required.";
@@ -601,6 +686,16 @@ watch(
       hsSearchResults.value = [];
     }
     errors.hsCodes = "";
+  },
+);
+
+watch(
+  () => form.type,
+  (value) => {
+    ensureTypeOption(value);
+    if (errors.type) {
+      errors.type = normalizeType(value) ? "" : errors.type;
+    }
   },
 );
 
@@ -673,6 +768,8 @@ async function loadTariff() {
   try {
     const { data } = await http.get(`/tariffs/public/${id.value}`);
     form.rate = data.rate ?? null;
+    form.type = normalizeType(data.type) || "";
+    ensureTypeOption(form.type);
     form.description = data.description ?? "";
     form.startDate = sliceDate(data.startDate);
     form.endDate = sliceDate(data.endDate);
@@ -740,6 +837,7 @@ function buildTariffPayload() {
   const hsPayload = mapHsCodesForPayload();
   return {
     rate: form.rate == null ? null : Number(form.rate),
+    type: normalizeType(form.type) || null,
     description: form.description || "",
     startDate: toIsoOrNull(form.startDate),
     endDate: toIsoOrNull(form.endDate),
@@ -771,17 +869,20 @@ async function save() {
 
     if (isCreate.value) {
       await http.post("/tariffs", payload);
-      showMessage && showMessage("success", "Tariff created");
+      showMessage &&
+        showMessage("success", "Bilateral trade term created");
     } else {
       await http.put(`/tariffs/${id.value}`, payload);
-      showMessage && showMessage("success", "Tariff updated");
+      showMessage &&
+        showMessage("success", "Bilateral trade term updated");
     }
     router.replace("/Tariffs");
   } catch (err) {
     if (err?.response?.status === 409 && err.response.data) {
       // { code, message, oldTariff }
       const { message, oldTariff } = err.response.data;
-      conflictMessage.value = message || "A conflicting tariff already exists.";
+      conflictMessage.value =
+        message || "A conflicting bilateral trade term already exists.";
       conflictOldTariff.value = oldTariff || {};
       showConflictModal.value = true;
     } else {
@@ -797,7 +898,8 @@ async function confirmOverwrite() {
   try {
     const payload = buildTariffPayload();
     await http.post("/tariffs?confirm=true", payload);
-    showMessage && showMessage("success", "Tariff overwritten");
+    showMessage &&
+      showMessage("success", "Bilateral trade term overwritten");
     router.replace("/Tariffs");
   } catch (err) {
     showMessage && showMessage("danger", parseHttpError(err).message);
@@ -931,6 +1033,7 @@ function chooseDest(i) {
 /** Mount */
 onMounted(async () => {
   await loadCountries();
+  await loadTradeTermTypes();
   await loadTariff();
   // Note: HS codes are now loaded via search on user input
   // Editing: HS input remains disabled via `!isCreate`

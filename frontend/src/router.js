@@ -37,7 +37,7 @@ const routes = [
   },
   {
     path: "/TariffsComparison",
-    name: "Tariffs Comparison",
+    name: "Bilateral Trade Term Comparison",
     component: () => import("@/components/TariffsComparison.vue"),
     meta: {
       public: true,
@@ -47,23 +47,23 @@ const routes = [
   },
   {
     path: "/Tariffs",
-    name: "Tariffs",
+    name: "Bilateral Trade Terms",
     component: () => import("@/components/Tariffs.vue"),
     meta: {
       public: true,
-      pageTitle: "Tariff Library",
-      sidebar: { title: "Tariff Library", icon: "📚", order: 4 },
+      pageTitle: "Bilateral Trade Term Library",
+      sidebar: { title: "Trade Term Library", icon: "??", order: 4 },
     },
   },
   {
     path: "/Tariffs/:id",
-    name: "Tariffs Details",
+    name: "Bilateral Trade Term Details",
     component: () => import("@/components/TariffsDetails.vue"),
     meta: { inmenu: false, public: true },
   },
   {
     path: "/Tariffs/add",
-    name: "Create Tariffs",
+    name: "Create Bilateral Trade Term",
     component: () => import("@/components/TariffsDetails.vue"),
     meta: { inmenu: false },
   },

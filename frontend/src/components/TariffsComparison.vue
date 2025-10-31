@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Tariff Comparison</h1>
+        <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Term Comparison</h1>
         <p class="text-slate-500">Compare tariff calculations side by side.</p>
       </div>
     </div>
@@ -45,7 +45,7 @@
               <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-semibold text-slate-900">Tariff Rate</h3>
+              <h3 class="text-sm font-semibold text-slate-900">Trade Term Rate</h3>
             </div>
 
             <!-- Divider -->
@@ -55,7 +55,7 @@
               <h3 class="text-sm font-medium text-slate-600">Subtotal</h3>
             </div>
             <div class="py-3 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-medium text-slate-600">Tariff Amount</h3>
+              <h3 class="text-sm font-medium text-slate-600">Trade Term Amount</h3>
             </div>
             <div
               class="py-6 px-4 bg-slate-50 rounded-2xl mt-4 h-20 flex items-center"

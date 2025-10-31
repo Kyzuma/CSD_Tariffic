@@ -519,7 +519,7 @@
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Primary Tariff Rate</label
+                  >Tariff Rate</label
                 >
                 <input
                   :value="displayRate + '%'"
@@ -1161,9 +1161,13 @@ const tariffAmount = computed(() => {
   return +(beforeTariff.value * selectedTariffRate.value).toFixed(2);
 });
 
-const otherTradeTermAmount = computed(() =>
-  otherTradeTermLines.value.reduce((sum, line) => sum + line.amount, 0),
-);
+const otherTradeTermAmount = computed(() => {
+  const total = otherTradeTermLines.value.reduce(
+    (sum, line) => sum + line.amount,
+    0,
+  );
+  return +total.toFixed(2);
+});
 
 const tradeTermTotalAmount = computed(() =>
   +(tariffAmount.value + otherTradeTermAmount.value).toFixed(2),
@@ -1237,7 +1241,7 @@ const chargeLines = computed(() => {
 
 const hasAdditionalCharges = computed(
   () =>
-    tradeTermLines.value.length > 0 ||
+    otherTradeTermLines.value.length > 0 ||
     destinationChargeLines.value.length > 0,
 );
 // #endregion
@@ -1610,9 +1614,9 @@ const downloadExcel = () => {
     ["Import Price:", importPrice.value],
     ["Subtotal (Before Tariff):", beforeTariff.value],
     ["CHARGE CALCULATION"],
-    ["Primary Tariff Rate:", `${displayRate.value}%`],
-    ["Primary Tariff Amount:", tariffAmount.value],
-    ["Additional Trade Terms:", additionalTradeTermAmount.value],
+    ["Tariff Rate:", `${displayRate.value}%`],
+    ["Tariff Amount:", tariffAmount.value],
+    ["Other Trade Term Charges:", otherTradeTermAmount.value],
     ["Destination Charges:", destinationChargeAmount.value],
     ["Combined Charge Rate:", `${combinedChargePercent.value}%`],
     ["Total Charges Amount:", totalChargeAmount.value],

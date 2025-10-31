@@ -6,15 +6,15 @@
         class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
       >
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Tariffs</h1>
-          <p class="text-slate-500">Browse, filter and manage tariffs.</p>
+          <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Terms</h1>
+          <p class="text-slate-500">Browse, filter and manage bilateral trade terms.</p>
         </div>
         <RouterLink
           to="/Tariffs/add"
           class="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 md:w-auto"
           role="button"
         >
-          + New Tariff
+          + New Bilateral Trade Term
         </RouterLink>
       </div>
 
@@ -127,7 +127,7 @@
           <span class="font-medium text-slate-800">{{
             filteredAndSorted.length
           }}</span>
-          <span>tariffs</span>
+          <span>bilateral trade terms</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -185,11 +185,12 @@
               <col class="w-[10%]" />
               <col class="w-[10%]" />
               <col class="w-[8%]" />
+              <col class="w-[10%]" />
               <col class="w-[8%]" />
               <col class="w-[9%]" />
               <col class="w-[9%]" />
-              <col class="w-[23%]" />
-              <col class="w-[12%]" />
+              <col class="w-[21%]" />
+              <col class="w-[10%]" />
             </colgroup>
             <thead class="bg-slate-50 text-slate-600">
               <tr>
@@ -200,7 +201,7 @@
                   <div class="flex items-center gap-1">
                     HS Code
                     <span v-if="sort.key === 'hs'" class="text-xs">{{
-                      sort.dir === "asc" ? "▲" : "▼"
+                      sort.dir === "asc" ? "?" : "?"
                     }}</span>
                   </div>
                 </th>
@@ -211,7 +212,7 @@
                   <div class="flex items-center gap-1">
                     Origin
                     <span v-if="sort.key === 'origin'" class="text-xs">{{
-                      sort.dir === "asc" ? "▲" : "▼"
+                      sort.dir === "asc" ? "?" : "?"
                     }}</span>
                   </div>
                 </th>
@@ -222,7 +223,7 @@
                   <div class="flex items-center gap-1">
                     Destination
                     <span v-if="sort.key === 'destination'" class="text-xs">{{
-                      sort.dir === "asc" ? "▲" : "▼"
+                      sort.dir === "asc" ? "?" : "?"
                     }}</span>
                   </div>
                 </th>
@@ -233,7 +234,18 @@
                   <div class="flex items-center gap-1">
                     Rate
                     <span v-if="sort.key === 'rate'" class="text-xs">{{
-                      sort.dir === "asc" ? "▲" : "▼"
+                      sort.dir === "asc" ? "?" : "?"
+                    }}</span>
+                  </div>
+                </th>
+                <th
+                  class="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-100 transition-colors"
+                  @click.stop="toggleSort('type')"
+                >
+                  <div class="flex items-center gap-1">
+                    Type
+                    <span v-if="sort.key === 'type'" class="text-xs">{{
+                      sort.dir === "asc" ? "?" : "?"
                     }}</span>
                   </div>
                 </th>
@@ -244,7 +256,7 @@
                   <div class="flex items-center gap-1">
                     Status
                     <span v-if="sort.key === 'status'" class="text-xs">{{
-                      sort.dir === "asc" ? "▲" : "▼"
+                      sort.dir === "asc" ? "?" : "?"
                     }}</span>
                   </div>
                 </th>
@@ -255,7 +267,7 @@
                   <div class="flex items-center gap-1">
                     Start
                     <span v-if="sort.key === 'startDate'" class="text-xs">{{
-                      sort.dir === "asc" ? "▲" : "▼"
+                      sort.dir === "asc" ? "?" : "?"
                     }}</span>
                   </div>
                 </th>
@@ -266,7 +278,7 @@
                   <div class="flex items-center gap-1">
                     End
                     <span v-if="sort.key === 'endDate'" class="text-xs">{{
-                      sort.dir === "asc" ? "▲" : "▼"
+                      sort.dir === "asc" ? "?" : "?"
                     }}</span>
                   </div>
                 </th>
@@ -276,8 +288,8 @@
             </thead>
             <tbody v-if="loading && !rows.length">
               <tr>
-                <td colspan="9" class="px-4 py-10 text-center text-slate-500">
-                  Loading tariffs…
+                <td colspan="10" class="px-4 py-10 text-center text-slate-500">
+                  Loading bilateral trade terms…
                 </td>
               </tr>
             </tbody>
@@ -331,6 +343,9 @@
                 <td class="px-4 py-3 text-slate-700">
                   {{ formatRate(t.rate) }}
                 </td>
+                <td class="px-4 py-3 text-slate-700">
+                  {{ formatType(t.type) }}
+                </td>
                 <td class="px-4 py-3">
                   <span :class="statusChip(getTariffStatus(t))">
                     {{ prettyStatus(getTariffStatus(t)) }}
@@ -357,7 +372,7 @@
                           ? 'border-blue-400 bg-blue-50 hover:bg-blue-100'
                           : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
                       ]"
-                      :aria-label="subscribedTariffsMap[t.id] ? `Unsubscribe from tariff ${hs(t)}` : `Subscribe to tariff ${hs(t)}`"
+                      :aria-label="subscribedTariffsMap[t.id] ? `Unsubscribe from bilateral trade term ${hs(t)}` : `Subscribe to bilateral trade term ${hs(t)}`"
                       @click="toggleNotification(t.id)"
                     >
                       <svg
@@ -382,7 +397,7 @@
                       :to="`/Tariffs/${t.id}`"
                       class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
                       role="button"
-                      :aria-label="`Edit tariff ${hs(t)}`"
+                      :aria-label="`Edit bilateral trade term ${hs(t)}`"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -404,8 +419,8 @@
               </tr>
 
               <tr v-if="!paged.items.length">
-                <td colspan="9" class="px-4 py-10 text-center text-slate-500">
-                  No tariffs found.
+                <td colspan="10" class="px-4 py-10 text-center text-slate-500">
+                  No bilateral trade terms found.
                 </td>
               </tr>
             </tbody>
@@ -432,7 +447,7 @@
             d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
           ></path>
         </svg>
-        Loading additional tariffs… {{ rows.length }} loaded
+        Loading additional bilateral trade terms… {{ rows.length }} loaded
       </div>
 
       <!-- Pagination -->
@@ -484,11 +499,11 @@ const loadError = ref("");
 const serverCursor = ref(null);
 const serverHasMore = ref(true);
 const SERVER_BATCH_SIZE = 150;
-const knownTariffIds = new Set();
+const knownTradeTermIds = new Set();
 
-// Subscribed tariffs state
-const subscribedTariffs = ref([]); 
-// Map for faster lookup on tariff table load
+// Subscribed trade terms state
+const subscribedTariffs = ref([]);
+// Map for faster lookup on trade term table load
 const subscribedTariffsMap = computed(() => {
   const map = {};
   subscribedTariffs.value.forEach(st => {
@@ -505,6 +520,9 @@ const isExpired = (tariff) => {
   today.setHours(0, 0, 0, 0);
   return endDate < today;
 };
+
+const normalizeType = (value) => (value ?? "").toString().trim();
+const formatType = (value) => normalizeType(value) || "—";
 
 const getTariffStatus = (tariff) => {
   const today = new Date();
@@ -574,6 +592,7 @@ const mapTariff = (tariff) => {
   const resolvedId = tariff.id ?? tariff.tariffId ?? fallbackId;
   return {
     ...tariff,
+    type: normalizeType(tariff.type),
     id: resolvedId,
     hsCodes: normalizedHsCodes,
     hsCodeLabel,
@@ -600,8 +619,8 @@ async function fetchNextChunk({ initial = false } = {}) {
     const appended = [];
     for (const raw of items) {
       const normalized = mapTariff(raw);
-      if (!normalized || knownTariffIds.has(normalized.id)) continue;
-      knownTariffIds.add(normalized.id);
+      if (!normalized || knownTradeTermIds.has(normalized.id)) continue;
+      knownTradeTermIds.add(normalized.id);
       appended.push(normalized);
     }
 
@@ -662,7 +681,7 @@ async function loadAll() {
   rows.value = [];
   serverCursor.value = null;
   serverHasMore.value = true;
-  knownTariffIds.clear();
+  knownTradeTermIds.clear();
 
   try {
     await fetchNextChunk({ initial: true });
@@ -709,7 +728,7 @@ const filters = reactive({
 });
 
 /** Sorting */
-const sort = reactive({ key: "startDate", dir: "desc" }); // keys: 'hs' | 'origin' | 'destination' | 'rate' | 'startDate' | 'endDate'
+const sort = reactive({ key: "startDate", dir: "desc" }); // keys: 'hs' | 'origin' | 'destination' | 'rate' | 'type' | 'status' | 'startDate' | 'endDate'
 
 /** Pagination */
 const page = reactive({ index: 0, size: 10 });
@@ -728,6 +747,7 @@ const filteredAndSorted = computed(() => {
           ? r.hsCodes.map((c) => c?.description ?? "").join(" ")
           : "",
         r?.description ?? "",
+        normalizeType(r?.type),
         r?.originCountry?.name ?? "",
         originIso(r),
         r?.destinationCountry?.name ?? "",
@@ -787,6 +807,10 @@ const filteredAndSorted = computed(() => {
       case "rate":
         A = Number(a.rate);
         B = Number(b.rate);
+        break;
+      case "type":
+        A = normalizeType(a.type);
+        B = normalizeType(b.type);
         break;
       case "status":
         A = getTariffStatus(a);
@@ -878,16 +902,16 @@ const toggleSort = (key) => {
   }
 };
 
-// Fetch user's subscribed tariffs from backend
+// Fetch user's subscribed trade terms from backend
 async function fetchSubscribedTariffs() {
   const userUuid = authStore.me?.sub || authStore.me?.uuid;
   if (!userUuid) {
-    console.warn("No user UUID found, skipping subscribed tariffs fetch");
+    console.warn("No user UUID found, skipping subscribed trade terms fetch");
     return;
   }
 
   try {
-    console.log("Fetching subscribed tariffs for user:", userUuid);
+    console.log("Fetching subscribed bilateral trade terms for user:", userUuid);
     const { data } = await http.post("/usertariffssubscriptions/usersubscriptions", {
       userId: userUuid
     });
@@ -895,25 +919,25 @@ async function fetchSubscribedTariffs() {
     
     // Store the data in the subscribedTariffs state
     subscribedTariffs.value = data;
-    console.log("Updated subscribedTariffs:", subscribedTariffs.value);
+    console.log("Updated subscribed trade terms:", subscribedTariffs.value);
 
   } catch (err) {
     const e = parseHttpError(err);
-    console.error("Failed to load subscribed tariffs:", e.message);
+    console.error("Failed to load subscribed trade terms:", e.message);
     subscribedTariffs.value = [];
   }
 }
 
-// Save a tariff (subscribe)
+// Save a trade term (subscribe)
 async function saveTariff(tariff) {
   const userUuid = authStore.me?.sub || authStore.me?.uuid;
   if (!userUuid) {
-    showMessage && showMessage("danger", "Please log in to save tariffs");
+    showMessage && showMessage("danger", "Please log in to save trade terms");
     return;
   }
 
   try {
-    console.log("Subscribing to tariff:", tariff.id);
+    console.log("Subscribing to bilateral trade term:", tariff.id);
     const { data } = await http.post("/usertariffssubscriptions/subscribe", null, {
       params: {
         userId: userUuid,
@@ -923,19 +947,20 @@ async function saveTariff(tariff) {
     console.log("Subscribe response:", data);
     // Refresh subscriptions list after subscribing
     await fetchSubscribedTariffs();
-    console.log("Updated subscribedTariffs after subscribe:", subscribedTariffs.value);
+    console.log("Updated subscribed trade terms after subscribe:", subscribedTariffs.value);
     console.log("Updated subscribedTariffsMap after subscribe:", subscribedTariffsMap.value);
-    showMessage && showMessage("success", "Successfully subscribed to tariff!");
+    showMessage &&
+      showMessage("success", "Successfully subscribed to bilateral trade term!");
     return data;
   } catch (err) {
     const e = parseHttpError(err);
-    console.error("Failed to subscribe to tariff:", err);
+    console.error("Failed to subscribe to bilateral trade term:", err);
     showMessage && showMessage("danger", `Failed to subscribe: ${e.message}`);
     throw err;
   }
 }
 
-// Unsubscribe from a tariff
+// Unsubscribe from a trade term
 async function deleteSubscribedTariff(userUuid, tariffId) {
   try {
     await http.post("/usertariffssubscriptions/unsubscribe", null, {
@@ -946,7 +971,8 @@ async function deleteSubscribedTariff(userUuid, tariffId) {
     });
     // Refresh subscriptions list after unsubscribing
     await fetchSubscribedTariffs();
-    showMessage && showMessage("success", "Successfully unsubscribed from tariff");
+    showMessage &&
+      showMessage("success", "Successfully unsubscribed from bilateral trade term");
   } catch (err) {
     const e = parseHttpError(err);
     showMessage && showMessage("danger", `Failed to unsubscribe: ${e.message}`);
