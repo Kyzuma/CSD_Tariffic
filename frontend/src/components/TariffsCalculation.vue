@@ -31,19 +31,21 @@
       </button>
     </div>
 
-    <nav
-      class="mb-6 rounded-2xl border border-slate-200 bg-white/80 p-4 shadow-sm backdrop-blur-sm"
-    >
+    <nav class="mb-6">
       <ol
-        class="flex flex-col gap-3 sm:grid sm:grid-cols-2 xl:flex xl:flex-wrap"
+        class="flex flex-nowrap gap-4 overflow-x-auto pb-2 md:pb-0 md:gap-6 md:justify-between md:overflow-visible"
       >
-        <li v-for="(step, index) in steps" :key="step.id" class="min-w-0">
+        <li
+          v-for="(step, index) in steps"
+          :key="step.id"
+          class="min-w-[13rem] flex-shrink-0 md:min-w-0 md:flex-1"
+        >
           <div
             :class="[
-              'flex items-center gap-3 rounded-xl border px-3 py-2 transition',
+              'flex h-full items-center gap-3 rounded-xl border px-4 py-3 shadow-sm transition',
               activeStep === step.id
-                ? 'border-brand-200 bg-brand-50 text-brand-700 shadow-sm'
-                : 'border-transparent text-slate-500',
+                ? 'border-brand-200 bg-brand-50 text-brand-700'
+                : 'border-slate-200 bg-white text-slate-500',
             ]"
           >
             <span
@@ -583,48 +585,150 @@
                   <div v-else class="mt-2 space-y-2">
                     <div
                       v-if="primaryTradeTermLine"
-                      class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
+                      :key="`primary-${primaryTradeTermLine.key}`"
+                      class="rounded-lg bg-white px-3 py-2 shadow-sm"
                     >
-                      <div>
-                        <p class="text-sm font-medium text-slate-700">
-                          {{ primaryTradeTermLine.type || "Tariff" }} @
-                          {{ primaryTradeTermLine.ratePercent }}%
-                        </p>
-                        <p
-                          v-if="primaryTradeTermLine.description"
-                          class="text-xs text-slate-500"
+                      <button
+                        type="button"
+                        class="flex w-full items-start justify-between gap-3 text-left"
+                        @click="toggleTradeTermDetails(primaryTradeTermLine.key)"
+                      >
+                        <div>
+                          <p class="text-sm font-medium text-slate-700">
+                            {{ primaryTradeTermLine.type || "Tariff" }} @
+                            {{ primaryTradeTermLine.ratePercent }}%
+                          </p>
+                          <p class="text-xs text-slate-500">
+                            Primary trade term
+                          </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-sm font-semibold text-slate-700">
+                            {{ toCurrency(primaryTradeTermLine.amount) }}
+                          </span>
+                          <svg
+                            class="h-4 w-4 text-slate-400 transition-transform duration-200"
+                            :class="{
+                              'rotate-180': isTradeTermExpanded(primaryTradeTermLine.key),
+                            }"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              d="M6 8l4 4 4-4"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </div>
+                      </button>
+                      <div
+                        v-if="isTradeTermExpanded(primaryTradeTermLine.key)"
+                        class="mt-2 space-y-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"
+                      >
+                        <div v-if="primaryTradeTermLine.description">
+                          <span class="font-semibold">Description:</span>
+                          <span class="ml-1">{{ primaryTradeTermLine.description }}</span>
+                        </div>
+                        <div>
+                          <span class="font-semibold">HS Codes:</span>
+                          <span class="ml-1">{{
+                            formatTradeTermHsCodes(primaryTradeTermLine)
+                          }}</span>
+                        </div>
+                        <div v-if="primaryTradeTermLine.startDate">
+                          <span class="font-semibold">Start date:</span>
+                          <span class="ml-1">{{
+                            formatDate(primaryTradeTermLine.startDate) || "Not specified"
+                          }}</span>
+                        </div>
+                        <div v-if="primaryTradeTermLine.endDate">
+                          <span class="font-semibold">End date:</span>
+                          <span class="ml-1">{{
+                            formatDate(primaryTradeTermLine.endDate) || "Not specified"
+                          }}</span>
+                        </div>
+                        <div
+                          v-if="!primaryTradeTermLine.startDate && !primaryTradeTermLine.endDate"
                         >
-                          {{ primaryTradeTermLine.description }}
-                        </p>
-                      </div>
-                      <div class="text-sm font-semibold text-slate-700">
-                        {{ toCurrency(primaryTradeTermLine.amount) }}
+                          <span class="font-semibold">Effective period:</span>
+                          <span class="ml-1">Not specified</span>
+                        </div>
                       </div>
                     </div>
                     <div
                       v-for="line in secondaryTradeTermLines"
-                      :key="`secondary-${line.id ?? line.type}`"
-                      class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
+                      :key="line.key"
+                      class="rounded-lg bg-white px-3 py-2 shadow-sm"
                     >
-                      <div>
-                        <p class="text-sm font-medium text-slate-700">
-                          {{ line.type || "Trade term" }} @
-                          {{ line.ratePercent }}%
-                        </p>
-                        <p
-                          v-if="line.description"
-                          class="text-xs text-slate-500"
-                        >
-                          {{ line.description }}
-                        </p>
-                      </div>
-                      <div class="text-sm font-semibold text-slate-700">
-                        {{ toCurrency(line.amount) }}
+                      <button
+                        type="button"
+                        class="flex w-full items-start justify-between gap-3 text-left"
+                        @click="toggleTradeTermDetails(line.key)"
+                      >
+                        <div>
+                          <p class="text-sm font-medium text-slate-700">
+                            {{ line.type || "Trade term" }} @
+                            {{ line.ratePercent }}%
+                          </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-sm font-semibold text-slate-700">
+                            {{ toCurrency(line.amount) }}
+                          </span>
+                          <svg
+                            class="h-4 w-4 text-slate-400 transition-transform duration-200"
+                            :class="{
+                              'rotate-180': isTradeTermExpanded(line.key),
+                            }"
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path
+                              d="M6 8l4 4 4-4"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </div>
+                      </button>
+                      <div
+                        v-if="isTradeTermExpanded(line.key)"
+                        class="mt-2 space-y-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"
+                      >
+                        <div v-if="line.description">
+                          <span class="font-semibold">Description:</span>
+                          <span class="ml-1">{{ line.description }}</span>
+                        </div>
+                        <div>
+                          <span class="font-semibold">HS Codes:</span>
+                          <span class="ml-1">{{ formatTradeTermHsCodes(line) }}</span>
+                        </div>
+                        <div v-if="line.startDate">
+                          <span class="font-semibold">Start date:</span>
+                          <span class="ml-1">{{
+                            formatDate(line.startDate) || "Not specified"
+                          }}</span>
+                        </div>
+                        <div v-if="line.endDate">
+                          <span class="font-semibold">End date:</span>
+                          <span class="ml-1">{{
+                            formatDate(line.endDate) || "Not specified"
+                          }}</span>
+                        </div>
+                        <div v-if="!line.startDate && !line.endDate">
+                          <span class="font-semibold">Effective period:</span>
+                          <span class="ml-1">Not specified</span>
+                        </div>
                       </div>
                     </div>
                     <div
                       v-for="line in destinationChargeLines"
-                      :key="`dest-breakdown-${line.id ?? line.taxType}`"
+                      :key="line.key"
                       class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
                     >
                       <div>
@@ -776,6 +880,13 @@ const toCurrency = (n) =>
 
 const parseMoney = (s) =>
   parseFloat(String(s ?? "").replace(/[^0-9.]/g, "")) || 0;
+
+const formatDate = (value) => {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+};
 
 const getIso = (location) => location?.isocode || null;
 
@@ -1022,13 +1133,25 @@ const beforeTariff = computed(() => importPrice.value + productPrice.value);
 const tradeTermLines = computed(() => {
   const base = beforeTariff.value;
   const primaryId = selectedTariff.value?.id ?? null;
-  return (chargeBreakdown.value.tradeTerms ?? []).map((term) => {
+  return (chargeBreakdown.value.tradeTerms ?? []).map((term, index) => {
     const rate = normaliseRate(term?.rate);
+    const hsCodes = Array.isArray(term?.hsCodes)
+      ? term.hsCodes
+          .map((code) => (typeof code === "string" ? code.trim() : ""))
+          .filter((code) => code.length > 0)
+      : [];
+    const keySource = term?.id ?? term?.type ?? `trade-term-${index}`;
     return {
+      key: `trade-${keySource}-${index}`,
       id: term?.id ?? null,
       type: term?.type || "Trade term",
       description: term?.description || "",
       appliesToAllHsCodes: !!term?.appliesToAllHsCodes,
+      hsCodes,
+      originIso: term?.originIso ?? null,
+      destinationIso: term?.destinationIso ?? null,
+      startDate: term?.startDate ?? null,
+      endDate: term?.endDate ?? null,
       rate,
       ratePercent: +(rate * 100).toFixed(2),
       amount: +(base * rate).toFixed(2),
@@ -1045,12 +1168,38 @@ const secondaryTradeTermLines = computed(() =>
   tradeTermLines.value.filter((line) => !line.isPrimary && line.rate > 0),
 );
 
+const expandedTradeTermIds = ref(new Set());
+
+const toggleTradeTermDetails = (key) => {
+  if (!key) return;
+  const next = new Set(expandedTradeTermIds.value);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  expandedTradeTermIds.value = next;
+};
+
+const isTradeTermExpanded = (key) =>
+  key ? expandedTradeTermIds.value.has(key) : false;
+
+const formatTradeTermHsCodes = (line) => {
+  if (!line) return "Not specified";
+  if (line.appliesToAllHsCodes) return "All HS codes";
+  if (Array.isArray(line.hsCodes) && line.hsCodes.length) {
+    return line.hsCodes.join(", ");
+  }
+  return "Not specified";
+};
+
 const destinationChargeLines = computed(() => {
   const base = beforeTariff.value;
   return (chargeBreakdown.value.destinationCharges ?? [])
-    .map((charge) => {
+    .map((charge, index) => {
       const rate = normaliseRate(charge?.rate);
       return {
+        key: `dest-${charge?.id ?? `charge-${index}`}-${index}`,
         id: charge?.id ?? null,
         taxType: charge?.taxType || "Destination charge",
         rate,
@@ -1115,7 +1264,7 @@ const chargeLines = computed(() => {
   const primary = primaryTradeTermLine.value;
   if (primary && primary.rate > 0) {
     lines.push({
-      key: `trade-${primary.id ?? "primary"}`,
+      key: primary.key ?? `trade-${primary.id ?? "primary"}`,
       label: `${primary.type || "Tariff"} @ ${primary.ratePercent}%`,
       amount: primary.amount,
       description: primary.description,
@@ -1133,7 +1282,7 @@ const chargeLines = computed(() => {
   }
   secondaryTradeTermLines.value.forEach((line, index) => {
     lines.push({
-      key: `trade-${line.id ?? `extra-${index}`}`,
+      key: line.key ?? `trade-extra-${index}`,
       label: `${line.type || "Trade term"} @ ${line.ratePercent}%`,
       amount: line.amount,
       description: line.description,
@@ -1142,7 +1291,7 @@ const chargeLines = computed(() => {
   });
   destinationChargeLines.value.forEach((line, index) => {
     lines.push({
-      key: `dest-${line.id ?? `dest-${index}`}`,
+      key: line.key ?? `dest-${index}`,
       label: `${line.taxType || "Destination charge"} @ ${line.ratePercent}%`,
       amount: line.amount,
       description: "",
@@ -1708,6 +1857,24 @@ watch(
     }
     fetchChargeBreakdown();
   },
+);
+
+watch(
+  tradeTermLines,
+  (lines) => {
+    if (!expandedTradeTermIds.value.size) return;
+    const validKeys = new Set(lines.map((line) => line.key));
+    const next = new Set();
+    expandedTradeTermIds.value.forEach((key) => {
+      if (validKeys.has(key)) {
+        next.add(key);
+      }
+    });
+    if (next.size !== expandedTradeTermIds.value.size) {
+      expandedTradeTermIds.value = next;
+    }
+  },
+  { deep: false },
 );
 // #endregion
 
