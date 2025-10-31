@@ -25,6 +25,9 @@ public class TariffNotificationMessage {
     @JsonProperty("description")
     private String description;
 
+    @JsonProperty("tariffId")
+    private Integer tariffId;
+
     @JsonProperty("subscribers")
     private List<String> subscribers;
 }

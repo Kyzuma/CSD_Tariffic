@@ -25,15 +25,23 @@ public class ScheduledNotificationService {
     private final TariffService tariffService;
     private final UserTariffsSubscriptionsService userTariffsSubscriptionsService;
     private final ObjectMapper objectMapper;
-
-    @Value("${aws.sqs.queue.url}")
-    private String queueUrl;
+    private final String queueUrl;
 
     @Autowired
     public ScheduledNotificationService(AwsCredentialsProvider credentialsProvider,
-            @Value("${aws.sqs.region}") String region, TariffService tariffService,
-            UserTariffsSubscriptionsService userTariffsSubscriptionsService, ObjectMapper objectMapper) {
-        this.sqsClient = SqsClient.builder().region(Region.of(region)).credentialsProvider(credentialsProvider).build();
+            @Value("${aws.sqs.region:}") String region, @Value("${aws.sqs.queue.url:}") String queueUrl,
+            TariffService tariffService, UserTariffsSubscriptionsService userTariffsSubscriptionsService,
+            ObjectMapper objectMapper) {
+        if (region == null || region.isBlank() || queueUrl == null || queueUrl.isBlank()) {
+            this.sqsClient = null;
+            this.queueUrl = "";
+            log.warn("Scheduled notifications disabled because aws.sqs.region or aws.sqs.queue.url is not configured.");
+        } else {
+            this.sqsClient = SqsClient.builder().region(Region.of(region)).credentialsProvider(credentialsProvider)
+                    .build();
+            this.queueUrl = queueUrl;
+            log.info("Scheduled notifications enabled for SQS queue {}", queueUrl);
+        }
         this.tariffService = tariffService;
         this.userTariffsSubscriptionsService = userTariffsSubscriptionsService;
         this.objectMapper = objectMapper;
@@ -41,6 +49,10 @@ public class ScheduledNotificationService {
 
     @Scheduled(cron = "0 0/1 * * * *") // Run every 1 minute
     public void sendScheduledNotification() {
+        if (sqsClient == null) {
+            log.debug("Skipping scheduled notification run because SQS is not configured.");
+            return;
+        }
         try {
             List<Tariff> newTariffs = tariffService.findByStartDateToday();
             log.info("New tariffs found for today: {}", newTariffs.size());
@@ -51,15 +63,20 @@ public class ScheduledNotificationService {
 
             for (Tariff tariff : newTariffs) {
                 try {
-                    // Get subscribers for tariff
                     List<String> subscribers = userTariffsSubscriptionsService
                             .getSubscribersForTariff(tariff.getTariffId());
+
+                    if (subscribers == null || subscribers.isEmpty()) {
+                        log.info("Skipping tariff {} because there are no subscribers.", tariff.getTariffId());
+                        continue;
+                    }
+
                     log.info("Subscribers for tariff {}: {}", tariff.getTariffId(), subscribers.size());
                     // Create notification message DTO
                     TariffNotificationMessage notificationMessage = new TariffNotificationMessage();
-                    // NOTE: We might need to fix this later
                     notificationMessage.setHsCode(tariff.getHsCodes() != null
-                            ? tariff.getHsCodes().stream().findFirst().map(Object::toString).orElse(null)
+                            ? tariff.getHsCodes().stream().map(code -> code != null ? code.getHsCode() : null)
+                                    .filter(value -> value != null && !value.isBlank()).findFirst().orElse(null)
                             : null);
                     notificationMessage
                             .setStartDate(tariff.getStartDate() != null ? tariff.getStartDate().toString() : null);
@@ -69,6 +86,7 @@ public class ScheduledNotificationService {
                     notificationMessage.setDestination(
                             tariff.getDestinationCountry() != null ? tariff.getDestinationCountry().getName() : null);
                     notificationMessage.setDescription(tariff.getDescription());
+                    notificationMessage.setTariffId(tariff.getTariffId());
                     notificationMessage.setSubscribers(subscribers);
 
                     // Serialize to JSON

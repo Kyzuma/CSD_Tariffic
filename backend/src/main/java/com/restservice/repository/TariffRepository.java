@@ -183,9 +183,14 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
     @EntityGraph(attributePaths = {"hsCodes", "hsCodes.hsHeading", "destinationCountry", "originCountry"})
     List<Tariff> findTop5ByEndDateAfterOrderByEndDateAsc(LocalDateTime currentDate);
 
-    @Query("SELECT t FROM Tariff t " + "JOIN FETCH t.hsCode h " + "LEFT JOIN FETCH h.hsHeading "
-            + "JOIN FETCH t.destinationCountry " + "LEFT JOIN FETCH t.originCountry "
-            + "WHERE DATE(t.startDate) = DATE(:today)")
+    @Query("""
+            SELECT DISTINCT t FROM Tariff t
+            LEFT JOIN FETCH t.hsCodes h
+            LEFT JOIN FETCH h.hsHeading
+            JOIN FETCH t.destinationCountry
+            LEFT JOIN FETCH t.originCountry
+            WHERE FUNCTION('DATE', t.startDate) = FUNCTION('DATE', :today)
+            """)
     List<Tariff> findByStartDateToday(@Param("today") LocalDateTime today);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
