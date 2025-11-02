@@ -12,7 +12,13 @@
     <div
       class="flex items-center justify-between gap-2 p-4 border-b border-slate-100 shrink-0"
     >
-      <div class="flex items-center gap-2 font-semibold">        <span
+      <div class="flex items-center gap-2 font-semibold">
+        <div class="grid place-items-center w-10 h-10 rounded-xl bg-brand-500 text-white shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <span
           class="truncate transition-opacity duration-200"
           :class="
             isExpanded
