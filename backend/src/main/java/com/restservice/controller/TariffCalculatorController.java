@@ -1,10 +1,10 @@
 package com.restservice.controller;
 
+import com.restservice.model.DestinationCharge;
 import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
-import com.restservice.model.Tax;
+import com.restservice.service.DestinationChargeService;
 import com.restservice.service.TariffService;
-import com.restservice.service.TaxService;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -22,11 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class TariffCalculatorController {
 
     private final TariffService tariffService;
-    private final TaxService taxService;
+    private final DestinationChargeService destinationChargeService;
 
-    public TariffCalculatorController(TariffService tariffService, TaxService taxService) {
+    public TariffCalculatorController(TariffService tariffService, DestinationChargeService destinationChargeService) {
         this.tariffService = tariffService;
-        this.taxService = taxService;
+        this.destinationChargeService = destinationChargeService;
     }
 
     @GetMapping("/charges")
@@ -40,18 +40,18 @@ public class TariffCalculatorController {
                         .thenComparing(TradeTermCharge::rate, Comparator.reverseOrder()))
                 .toList();
 
-        List<DestinationCharge> destinationCharges = taxService
+        List<DestinationChargeSummary> destinationCharges = destinationChargeService
                 .findByHsCodeAndDestinationIso(trimmedHsCode, destinationIso).stream().filter(Objects::nonNull)
-                .map(DestinationCharge::from)
-                .sorted(Comparator.comparing(DestinationCharge::taxType, String.CASE_INSENSITIVE_ORDER)
-                        .thenComparing(DestinationCharge::rate, Comparator.reverseOrder()))
+                .map(DestinationChargeSummary::from)
+                .sorted(Comparator.comparing(DestinationChargeSummary::taxType, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(DestinationChargeSummary::rate, Comparator.reverseOrder()))
                 .toList();
 
         return new ChargeBreakdownResponse(tradeTerms, destinationCharges);
     }
 
     public record ChargeBreakdownResponse(List<TradeTermCharge> tradeTerms,
-            List<DestinationCharge> destinationCharges) {
+            List<DestinationChargeSummary> destinationCharges) {
     }
 
     public record TradeTermCharge(Integer id, String type, double rate, boolean appliesToAllHsCodes,
@@ -74,18 +74,18 @@ public class TariffCalculatorController {
         }
     }
 
-    public record DestinationCharge(Long id, String taxType, double rate, boolean appliesToAllHsCodes,
+    public record DestinationChargeSummary(Long id, String taxType, double rate, boolean appliesToAllHsCodes,
             List<String> hsCodes, String countryIso) {
 
-        static DestinationCharge from(Tax tax) {
-            if (tax == null) {
+        static DestinationChargeSummary from(DestinationCharge charge) {
+            if (charge == null) {
                 return null;
             }
-            double rateValue = toDouble(tax.getRate());
-            List<String> codes = extractHsCodes(tax.getHsCodes());
-            String destinationIso = tax.getCountry() != null ? tax.getCountry().getIsocode() : null;
-            return new DestinationCharge(tax.getId(), tax.getTaxType(), rateValue, tax.isAppliesToAllHsCodes(), codes,
-                    destinationIso);
+            double rateValue = toDouble(charge.getRate());
+            List<String> codes = extractHsCodes(charge.getHsCodes());
+            String destinationIso = charge.getCountry() != null ? charge.getCountry().getIsocode() : null;
+            return new DestinationChargeSummary(charge.getId(), charge.getTaxType(), rateValue,
+                    charge.isAppliesToAllHsCodes(), codes, destinationIso);
         }
     }
 

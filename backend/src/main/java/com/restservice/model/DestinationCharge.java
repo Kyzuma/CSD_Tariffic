@@ -19,7 +19,7 @@ import java.util.Set;
 @Entity
 @Table(name = "destination_charges")
 @Data
-public class Tax {
+public class DestinationCharge {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
