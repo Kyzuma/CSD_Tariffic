@@ -2,9 +2,10 @@ package com.restservice.service;
 
 import com.restservice.model.DestinationCharge;
 import com.restservice.repository.DestinationChargeRepository;
+import java.util.HashSet;
 import java.util.List;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class DestinationChargeService {
@@ -15,19 +16,29 @@ public class DestinationChargeService {
         this.repo = repo;
     }
 
+    @Transactional
     public DestinationCharge create(DestinationCharge charge) {
         normaliseHsCodes(charge);
-        return repo.save(charge);
+        DestinationCharge saved = repo.save(charge);
+        initialiseRelations(saved);
+        return saved;
     }
 
+    @Transactional(readOnly = true)
     public List<DestinationCharge> getAll() {
-        return repo.findAll();
+        List<DestinationCharge> charges = repo.findAll();
+        charges.forEach(this::initialiseRelations);
+        return charges;
     }
 
+    @Transactional(readOnly = true)
     public DestinationCharge getById(Long id) {
-        return repo.findById(id).orElse(null);
+        DestinationCharge charge = repo.findById(id).orElse(null);
+        initialiseRelations(charge);
+        return charge;
     }
 
+    @Transactional
     public DestinationCharge update(Long id, DestinationCharge updatedCharge) {
         DestinationCharge charge = repo.findById(id).orElse(null);
         if (charge != null) {
@@ -40,11 +51,14 @@ public class DestinationChargeService {
                 charge.getHsCodes().addAll(updatedCharge.getHsCodes());
             }
             normaliseHsCodes(charge);
-            return repo.save(charge);
+            DestinationCharge saved = repo.save(charge);
+            initialiseRelations(saved);
+            return saved;
         }
         return null;
     }
 
+    @Transactional
     public void delete(Long id) {
         repo.deleteById(id);
     }
@@ -62,11 +76,31 @@ public class DestinationChargeService {
         if (charge == null) {
             return;
         }
+        if (charge.getHsCodes() == null) {
+            charge.setHsCodes(new HashSet<>());
+        }
         if (charge.isAppliesToAllHsCodes()) {
             charge.getHsCodes().clear();
-        } else if (charge.getHsCodes() == null || charge.getHsCodes().isEmpty()) {
+        } else if (charge.getHsCodes().isEmpty()) {
             throw new IllegalStateException(
                     "At least one HS code is required when appliesToAllHsCodes is false for destination charges.");
+        }
+    }
+
+    private void initialiseRelations(DestinationCharge charge) {
+        if (charge == null) {
+            return;
+        }
+        if (charge.getCountry() != null) {
+            charge.getCountry().getName();
+        }
+        if (charge.getHsCodes() != null) {
+            charge.getHsCodes().forEach(hs -> {
+                hs.getHsCode();
+                if (hs.getHsHeading() != null) {
+                    hs.getHsHeading().getHsHeadCode();
+                }
+            });
         }
     }
 }
