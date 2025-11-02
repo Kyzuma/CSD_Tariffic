@@ -68,6 +68,28 @@ const routes = [
     meta: { inmenu: false },
   },
   {
+    path: "/DestinationCharges",
+    name: "Destination Charges",
+    component: () => import("@/components/DestinationCharges.vue"),
+    meta: {
+      public: true,
+      pageTitle: "Destination Charges",
+      sidebar: { title: "Destination Charges", icon: "coins", order: 6 },
+    },
+  },
+  {
+    path: "/DestinationCharges/:id",
+    name: "Destination Charge Details",
+    component: () => import("@/components/DestinationChargesDetails.vue"),
+    meta: { inmenu: false, public: true },
+  },
+  {
+    path: "/DestinationCharges/add",
+    name: "Create Destination Charge",
+    component: () => import("@/components/DestinationChargesDetails.vue"),
+    meta: { inmenu: false, public: true },
+  },
+  {
     path: "/auth/callback",
     name: "auth-callback",
     component: () => import("@/components/AuthCallback.vue"),
@@ -215,6 +237,12 @@ export const SIDEBAR_ICONS = Object.freeze({
     { type: "path", d: "M5.25 5.25A1.5 1.5 0 016.75 3.75h10.5a1.5 1.5 0 011.5 1.5v7.5a1.5 1.5 0 01-1.5 1.5H9l-3.75 3V5.25z", strokeWidth: 1.5 },
     { type: "path", d: "M8.25 8.25h7.5", strokeWidth: 1.5 },
     { type: "path", d: "M8.25 11.25h5.25", strokeWidth: 1.5 },
+  ],
+  coins: [
+    { type: "path", d: "M7.5 6.75a4.5 4.5 0 019 0 4.5 4.5 0 01-9 0z", strokeWidth: 1.5 },
+    { type: "path", d: "M5.25 11.25a4.5 4.5 0 019 0 4.5 4.5 0 01-9 0z", strokeWidth: 1.5 },
+    { type: "path", d: "M12 11.25V6.75", strokeWidth: 1.5 },
+    { type: "path", d: "M9.75 13.5a4.5 4.5 0 019 0 4.5 4.5 0 01-9 0z", strokeWidth: 1.5 },
   ],
   bullet: [{ type: "circle", cx: "12", cy: "12", r: "1.8", fill: "currentColor", strokeWidth: 0 }],
   default: [{ type: "path", d: "M5 6h14M5 12h14M5 18h14", strokeWidth: 1.5 }],
