@@ -226,7 +226,7 @@
                       {{ h.description }}
                     </div>
                     <div class="text-xs text-slate-400 mt-1">
-                      {{ h.heading }} • {{ h.category }}
+                      {{ h.heading }} - {{ h.category }}
                     </div>
                   </li>
                 </ul>
@@ -255,7 +255,7 @@
                   aria-label="Remove HS code"
                   @click="removeHs(code.hscode)"
                 >
-                  ✕
+                  &times;
                 </button>
               </div>
               <button
@@ -396,7 +396,7 @@
                 :disabled="loading"
                 class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
                 :class="fieldClass('description')"
-                placeholder="Describe the bilateral trade term…"
+                placeholder="Describe the bilateral trade term..."
               />
               <p v-if="errors.description" class="mt-1 text-xs text-warning">
                 {{ errors.description }}
@@ -417,23 +417,23 @@
               {{ hsSummaryLabel }}
             </div>
             <div class="mt-2 text-slate-600">
-              Rate: <span class="font-medium">{{ form.rate ?? "—" }}</span>
+              Rate: <span class="font-medium">{{ form.rate ?? "-" }}</span>
             </div>
             <div class="text-slate-600">
               Type:
-              <span class="font-medium">{{ normalizeType(form.type) || "—" }}</span>
+              <span class="font-medium">{{ normalizeType(form.type) || "-" }}</span>
             </div>
             <div class="text-slate-600">
               Origin:
               <span class="font-medium">{{
-                form.originCountry?.name || "—"
+                form.originCountry?.name || "-"
               }}</span>
             </div>
             <div class="text-slate-600">
               Destination:
-              <span class="font-medium">{{
-                form.destinationCountry?.name || "—"
-              }}</span>
+              <span class="font-medium">
+                {{ form.destinationCountry?.name || "-" }}
+              </span>
             </div>
           </div>
 
@@ -464,55 +464,70 @@
       v-if="showConflictModal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
     >
-      <div class="bg-white rounded-2xl shadow-lg p-6 w-[560px]">
+      <div class="bg-white rounded-2xl shadow-lg p-6 w-[720px] max-h-[80vh] overflow-y-auto">
         <h3 class="text-lg font-semibold mb-2">Conflict Detected</h3>
         <p class="text-sm text-slate-600 mb-4">{{ conflictMessage }}</p>
 
-        <div class="rounded-2xl border border-slate-200 p-4 text-sm space-y-1">
-          <div>
-            <strong>HS Codes:</strong> {{ conflictHsLabel }}
+        <div class="rounded-2xl border border-slate-200">
+          <div v-if="conflictOldTariffs.length" class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="px-3 py-2 text-left font-semibold">HS Codes</th>
+                  <th class="px-3 py-2 text-left font-semibold">Rate</th>
+                  <th class="px-3 py-2 text-left font-semibold">Type</th>
+                  <th class="px-3 py-2 text-left font-semibold">Origin</th>
+                  <th class="px-3 py-2 text-left font-semibold">Destination</th>
+                  <th class="px-3 py-2 text-left font-semibold">Start</th>
+                  <th class="px-3 py-2 text-left font-semibold">End</th>
+                  <th class="px-3 py-2 text-left font-semibold">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(tariff, index) in conflictOldTariffs"
+                  :key="tariff.id ?? `conflict-${index}`"
+                  class="border-t border-slate-100"
+                >
+                  <td class="px-3 py-2 text-slate-700">{{ formatHsLabel(tariff) }}</td>
+                  <td class="px-3 py-2 text-slate-700">{{ tariff.rate ?? "-" }}</td>
+                  <td class="px-3 py-2 text-slate-700">{{ tariff.type || "-" }}</td>
+                  <td class="px-3 py-2 text-slate-700">
+                    <div v-if="tariff.originCountry">
+                      {{ tariff.originCountry.name }} ({{ tariff.originCountry.isocode || "-" }})
+                    </div>
+                    <span v-else>-</span>
+                  </td>
+                  <td class="px-3 py-2 text-slate-700">
+                    <div v-if="tariff.destinationCountry">
+                      {{ tariff.destinationCountry.name }} ({{ tariff.destinationCountry.isocode || "-" }})
+                    </div>
+                    <span v-else>-</span>
+                  </td>
+                  <td class="px-3 py-2 text-slate-700">{{ prettyDate(tariff.startDate) || "-" }}</td>
+                  <td class="px-3 py-2 text-slate-700">{{ prettyDate(tariff.endDate) || "-" }}</td>
+                  <td class="px-3 py-2 text-slate-700">
+                    <span :title="tariff.description">{{ tariff.description || "-" }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div><strong>Rate:</strong> {{ conflictOldTariff.rate }}</div>
-          <div>
-            <strong>Type:</strong> {{ conflictOldTariff.type ?? "—" }}
-          </div>
-          <div>
-            <strong>Origin:</strong>
-            {{ conflictOldTariff.originCountry?.name }} ({{
-              conflictOldTariff.originCountry?.isocode || "—"
-            }})
-          </div>
-          <div>
-            <strong>Destination:</strong>
-            {{ conflictOldTariff.destinationCountry?.name }} ({{
-              conflictOldTariff.destinationCountry?.isocode
-            }})
-          </div>
-          <div>
-            <strong>Start:</strong>
-            {{ prettyDate(conflictOldTariff.startDate) || "—" }}
-          </div>
-          <div>
-            <strong>End:</strong>
-            {{ prettyDate(conflictOldTariff.endDate) || "—" }}
-          </div>
-          <div>
-            <strong>Description:</strong> {{ conflictOldTariff.description }}
-          </div>
+          <div v-else class="p-4 text-sm text-slate-500">No conflicting tariffs found.</div>
         </div>
 
         <div class="mt-5 flex justify-end gap-2">
           <button
             class="px-4 py-2 rounded-md border"
-            @click="showConflictModal = false"
+            @click="closeConflictModal"
           >
             Cancel
           </button>
           <button
             class="px-4 py-2 rounded-md bg-warning text-background"
-            @click="confirmOverwrite"
+            @click="confirmCreateDuplicate"
           >
-            Overwrite
+            Create New Entry
           </button>
         </div>
       </div>
@@ -1079,11 +1094,17 @@ async function save() {
     router.replace("/Tariffs");
   } catch (err) {
     if (err?.response?.status === 409 && err.response.data) {
-      // { code, message, oldTariff }
-      const { message, oldTariff } = err.response.data;
+      // { code, message, oldTariffs }
+      const { message, oldTariffs } = err.response.data;
       conflictMessage.value =
         message || "A conflicting bilateral trade term already exists.";
-      conflictOldTariff.value = oldTariff || {};
+      let list = [];
+      if (Array.isArray(oldTariffs)) {
+        list = oldTariffs;
+      } else if (oldTariffs) {
+        list = [oldTariffs];
+      }
+      conflictOldTariffs.value = list;
       showConflictModal.value = true;
     } else {
       showMessage && showMessage("danger", parseHttpError(err).message);
@@ -1093,26 +1114,30 @@ async function save() {
   }
 }
 
-/** Overwrite flow: POST /tariffs?confirm=true */
-async function confirmOverwrite() {
+/** Confirmed duplicate flow: POST /tariffs?confirm=true */
+async function confirmCreateDuplicate() {
   try {
     const payload = buildTariffPayload();
     await http.post("/tariffs?confirm=true", payload);
     showMessage &&
-      showMessage("success", "Bilateral trade term overwritten");
+      showMessage("success", "Bilateral trade term created");
     router.replace("/Tariffs");
   } catch (err) {
     showMessage && showMessage("danger", parseHttpError(err).message);
   } finally {
-    showConflictModal.value = false;
+    closeConflictModal();
   }
 }
 
 /** Modal / conflict state */
 const showConflictModal = ref(false);
 const conflictMessage = ref("");
-const conflictOldTariff = ref({});
-const conflictHsLabel = computed(() => formatHsLabel(conflictOldTariff.value));
+const conflictOldTariffs = ref([]);
+
+function closeConflictModal() {
+  showConflictModal.value = false;
+  conflictOldTariffs.value = [];
+}
 
 /** UI helpers */
 function prettyDate(iso) {
@@ -1239,4 +1264,9 @@ onMounted(async () => {
   // Editing: HS input remains disabled via `!isCreate`
 });
 </script>
+
+
+
+
+
 

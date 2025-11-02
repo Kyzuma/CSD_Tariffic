@@ -201,7 +201,7 @@
                   <div class="flex items-center gap-1">
                     HS Code
                     <span v-if="sort.key === 'hs'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -212,7 +212,7 @@
                   <div class="flex items-center gap-1">
                     Origin
                     <span v-if="sort.key === 'origin'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -223,7 +223,7 @@
                   <div class="flex items-center gap-1">
                     Destination
                     <span v-if="sort.key === 'destination'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -234,7 +234,7 @@
                   <div class="flex items-center gap-1">
                     Rate
                     <span v-if="sort.key === 'rate'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -245,7 +245,7 @@
                   <div class="flex items-center gap-1">
                     Type
                     <span v-if="sort.key === 'type'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -256,7 +256,7 @@
                   <div class="flex items-center gap-1">
                     Status
                     <span v-if="sort.key === 'status'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -267,7 +267,7 @@
                   <div class="flex items-center gap-1">
                     Start
                     <span v-if="sort.key === 'startDate'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -278,7 +278,7 @@
                   <div class="flex items-center gap-1">
                     End
                     <span v-if="sort.key === 'endDate'" class="text-xs">{{
-                      sort.dir === "asc" ? "?" : "?"
+                      sort.dir === "asc" ? "▲" : "▼"
                     }}</span>
                   </div>
                 </th>
@@ -881,10 +881,13 @@ const formatDate = (iso) =>
         day: "numeric",
       })
     : "";
-const formatRate = (val) =>
-  val == null
-    ? "—"
-    : `${(Number(val) <= 1 ? Number(val) * 100 : Number(val)).toFixed(2)}%`;
+const formatRate = (val) => {
+  if (val == null) return "-";
+  const numeric = Number(val);
+  if (!Number.isFinite(numeric)) return "-";
+  const display = Math.abs(numeric) <= 1 ? numeric * 100 : numeric;
+  return `${display.toFixed(2)}%`;
+};
 
 const nextPage = () => {
   if (page.index < paged.value.totalPages - 1) page.index++;
@@ -1007,3 +1010,4 @@ onMounted(async () => {
   await fetchSubscribedTariffs();
 });
 </script>
+
