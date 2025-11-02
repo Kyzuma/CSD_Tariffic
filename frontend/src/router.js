@@ -16,7 +16,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Overview",
-      sidebar: { title: "Overview", icon: "📊", order: 1 },
+      sidebar: { title: "Overview", icon: "chart-bar", order: 1 },
     },
   },
   {
@@ -32,7 +32,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Tariff Calculator",
-      sidebar: { title: "Tariff Calculator", icon: "🧮", order: 2 },
+      sidebar: { title: "Tariff Calculator", icon: "calculator", order: 2 },
     },
   },
   {
@@ -42,7 +42,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Agreement Comparison",
-      sidebar: { title: "Agreement Comparison", icon: "⚖️", order: 3 },
+      sidebar: { title: "Agreement Comparison", icon: "scale", order: 3 },
     },
   },
   {
@@ -52,7 +52,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Tariff Library",
-      sidebar: { title: "Tariff Library", icon: "📚", order: 4 },
+      sidebar: { title: "Tariff Library", icon: "book-open", order: 4 },
     },
   },
   {
@@ -107,7 +107,7 @@ const routes = [
     meta: {
       requiredRole: "admin",
       pageTitle: "Type Management",
-      sidebar: { title: "Type Management", icon: "⚙️", order: 15 },
+      sidebar: { title: "Type Management", icon: "cog", order: 15 },
     },
   },
 
@@ -119,7 +119,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "HS Directory",
-      sidebar: { title: "HS Directory", icon: "🗂️", order: 5 },
+      sidebar: { title: "HS Directory", icon: "folder-open", order: 5 },
     },
   },
   {
@@ -129,7 +129,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "About TARIFF",
-      sidebar: { title: "About TARIFF", icon: "ℹ️", order: 90 },
+      sidebar: { title: "About TARIFF", icon: "information-circle", order: 90 },
     },
   },
   {
@@ -139,7 +139,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Contact",
-      sidebar: { title: "Contact", icon: "✉️", order: 91 },
+      sidebar: { title: "Contact", icon: "mail", order: 91 },
     },
   },
   // {
