@@ -25,67 +25,6 @@
           <h2 class="mb-4 text-sm font-semibold text-slate-700">Destination Charge Information</h2>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Charge Type</label>
-              <div class="space-y-2">
-                <div class="relative">
-                  <input
-                    v-model="typeQuery"
-                    type="text"
-                    :disabled="loading"
-                    class="w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-50 disabled:text-slate-500"
-                    :class="fieldClass('taxType')"
-                    placeholder="Select or enter a charge type"
-                    autocomplete="off"
-                    @focus="openTypeDropdown"
-                    @input="handleTypeInput"
-                    @keydown.down.prevent="moveType(1)"
-                    @keydown.up.prevent="moveType(-1)"
-                    @keydown.enter.prevent="chooseType(activeTypeIndex)"
-                    @keydown.esc="closeTypeDropdown"
-                    @blur="onTypeBlur"
-                  />
-                  <button
-                    v-if="typeQuery"
-                    type="button"
-                    class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
-                    aria-label="Clear selected type"
-                    @mousedown.prevent
-                    @click="clearType"
-                  >
-                    &times;
-                  </button>
-                  <div
-                    v-if="typeOpen"
-                    class="absolute z-30 mt-1 max-h-52 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
-                    @mousedown.prevent
-                  >
-                    <div v-if="typeLoading" class="px-3 py-2 text-xs text-slate-500">
-                      Loading types...
-                    </div>
-                    <div v-else-if="filteredTypeOptions.length === 0" class="px-3 py-2 text-xs text-slate-500">
-                      No matching types
-                    </div>
-                    <ul v-else>
-                      <li
-                        v-for="(option, index) in filteredTypeOptions"
-                        :key="`dest-type-option-${option}`"
-                        class="cursor-pointer px-3 py-2 text-sm"
-                        :class="index === activeTypeIndex ? 'bg-slate-100 text-slate-900' : 'text-slate-700'"
-                        @mouseenter="activeTypeIndex = index"
-                        @click="selectType(option)"
-                      >
-                        {{ option }}
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-              <p v-if="typeLoading && !typeOpen" class="mt-1 text-xs text-slate-400">Loading types...</p>
-              <p v-if="typeLoadError" class="mt-1 text-xs text-warning">{{ typeLoadError }}</p>
-              <p v-if="errors.taxType" class="mt-1 text-xs text-warning">{{ errors.taxType }}</p>
-            </div>
-
-            <div>
               <label class="mb-1 block text-xs font-semibold text-slate-600">Rate (%)</label>
               <input
                 v-model.number="form.rate"
@@ -98,6 +37,38 @@
                 placeholder="e.g. 7.00"
               />
               <p v-if="errors.rate" class="mt-1 text-xs text-warning">{{ errors.rate }}</p>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs font-semibold text-slate-600">Charge Type</label>
+              <div class="relative">
+                <select
+                  v-model="form.taxType"
+                  :disabled="loading || typeLoading"
+                  class="w-full appearance-none rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-50 disabled:text-slate-500"
+                  :class="fieldClass('taxType')"
+                >
+                  <option value="" disabled>Select a charge type</option>
+                  <option v-for="option in typeOptions" :key="option" :value="option">
+                    {{ option }}
+                  </option>
+                </select>
+                <svg
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+              <p v-if="typeLoading" class="mt-1 text-xs text-slate-400">Loading types...</p>
+              <p v-if="typeLoadError" class="mt-1 text-xs text-warning">{{ typeLoadError }}</p>
+              <p v-if="errors.taxType" class="mt-1 text-xs text-warning">{{ errors.taxType }}</p>
             </div>
 
             <div class="md:col-span-2">
@@ -166,15 +137,15 @@
                 <div class="flex flex-wrap gap-2">
                   <span
                     v-for="code in form.hsCodes"
-                    :key="code.hscode"
+                    :key="getHsCodeValue(code)"
                     class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700"
                   >
-                    {{ code.hscode }}
+                    {{ getHsCodeValue(code) }}
                     <button
                       class="text-slate-400 hover:text-rose-500"
                       type="button"
                       aria-label="Remove HS code"
-                      @click="removeHs(code.hscode)"
+                      @click="removeHs(getHsCodeValue(code))"
                     >
                       &times;
                     </button>
@@ -209,13 +180,13 @@
                     <ul v-else>
                       <li
                         v-for="(result, index) in hsSearchResults"
-                        :key="result.hscode"
+                        :key="getHsCodeValue(result)"
                         class="cursor-pointer px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
                         :class="index === activeHsIndex ? 'bg-slate-50' : ''"
                         @mouseenter="activeHsIndex = index"
                         @click="selectHs(result)"
                       >
-                        {{ result.hscode }} - {{ result.description }}
+                        {{ getHsCodeValue(result) }} - {{ result.description }}
                       </li>
                     </ul>
                   </div>
@@ -329,14 +300,6 @@ const chargeTypes = ref([]);
 const typeOptions = computed(() => chargeTypes.value);
 const typeLoading = ref(false);
 const typeLoadError = ref("");
-const typeQuery = ref("");
-const typeOpen = ref(false);
-const activeTypeIndex = ref(-1);
-const filteredTypeOptions = computed(() => {
-  const term = typeQuery.value.trim().toLowerCase();
-  if (!term) return typeOptions.value;
-  return typeOptions.value.filter((option) => option.toLowerCase().includes(term));
-});
 const countryQuery = ref("");
 const countryOpen = ref(false);
 const activeCountryIndex = ref(-1);
@@ -369,78 +332,13 @@ const filteredCountries = computed(() => {
 
 const hsScopeSummary = computed(() => {
   if (!form.hsCodes.length) return "-";
-  const list = form.hsCodes.map((code) => code.hscode).slice(0, 3).join(", ");
+  const list = form.hsCodes
+    .map((code) => getHsCodeValue(code))
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(", ");
   return form.hsCodes.length > 3 ? `${list} +${form.hsCodes.length - 3}` : list;
 });
-
-function normalizeType(value) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function ensureTypeOption(option) {
-  const normalized = normalizeType(option);
-  if (!normalized) return;
-  if (!chargeTypes.value.includes(normalized)) {
-    chargeTypes.value = [...chargeTypes.value, normalized].sort((a, b) =>
-      a.localeCompare(b, undefined, { sensitivity: "base" }),
-    );
-  }
-}
-
-function openTypeDropdown() {
-  if (typeLoading.value) return;
-  typeOpen.value = true;
-  activeTypeIndex.value = -1;
-}
-
-function closeTypeDropdown() {
-  typeOpen.value = false;
-  activeTypeIndex.value = -1;
-}
-
-function handleTypeInput() {
-  typeOpen.value = true;
-  activeTypeIndex.value = -1;
-}
-
-function moveType(step) {
-  const options = filteredTypeOptions.value;
-  if (!options.length) return;
-  activeTypeIndex.value = (activeTypeIndex.value + step + options.length) % options.length;
-}
-
-function chooseType(index) {
-  const options = filteredTypeOptions.value;
-  if (index < 0 || index >= options.length) return;
-  selectType(options[index]);
-}
-
-function selectType(option) {
-  const normalized = normalizeType(option);
-  form.taxType = normalized;
-  typeQuery.value = normalized;
-  ensureTypeOption(normalized);
-  typeOpen.value = false;
-  errors.taxType = normalized ? "" : errors.taxType;
-}
-
-function clearType() {
-  form.taxType = "";
-  typeQuery.value = "";
-  typeOpen.value = false;
-}
-
-function onTypeBlur() {
-  const normalized = normalizeType(typeQuery.value);
-  form.taxType = normalized;
-  ensureTypeOption(normalized);
-  if (!normalized) {
-    errors.taxType = "Charge type is required.";
-  } else {
-    errors.taxType = "";
-  }
-  closeTypeDropdown();
-}
 
 function openCountryDropdown() {
   countryOpen.value = true;
@@ -520,17 +418,29 @@ function chooseHs(index) {
   selectHs(hsSearchResults.value[index]);
 }
 
+function getHsCodeValue(entry) {
+  if (!entry) return "";
+  if (typeof entry === "string") {
+    return entry.trim();
+  }
+  const value = entry.hsCode ?? entry.hscode ?? entry.hs_code ?? "";
+  return typeof value === "string" ? value.trim() : "";
+}
+
 function normalizeHsCode(code) {
   if (!code) return null;
-  const hscode = (code.hscode || code.hsCode || "").trim();
-  if (!hscode) return null;
-  return { hscode, description: code.description || "" };
+  const hsCode = getHsCodeValue(code);
+  if (!hsCode) return null;
+  return {
+    hsCode,
+    description: typeof code === "object" && code !== null ? code.description || "" : "",
+  };
 }
 
 function selectHs(code) {
   const normalized = normalizeHsCode(code);
   if (!normalized) return;
-  if (!form.hsCodes.some((entry) => entry.hscode === normalized.hscode)) {
+  if (!form.hsCodes.some((entry) => getHsCodeValue(entry) === normalized.hsCode)) {
     form.hsCodes.push(normalized);
   }
   hsQuery.value = "";
@@ -539,8 +449,8 @@ function selectHs(code) {
   errors.hsCodes = "";
 }
 
-function removeHs(hscode) {
-  const index = form.hsCodes.findIndex((entry) => entry.hscode === hscode);
+function removeHs(hsCode) {
+  const index = form.hsCodes.findIndex((entry) => getHsCodeValue(entry) === hsCode);
   if (index >= 0) {
     form.hsCodes.splice(index, 1);
   }
@@ -559,13 +469,9 @@ function clearHs() {
 watch(
   () => form.taxType,
   (value) => {
-    const normalized = normalizeType(value);
-    if (value !== normalized) {
-      form.taxType = normalized;
-      return;
+    if (typeof value === "string") {
+      form.taxType = value.trim();
     }
-    typeQuery.value = normalized;
-    if (normalized) ensureTypeOption(normalized);
   },
   { immediate: true },
 );
@@ -581,11 +487,8 @@ watch(
 );
 
 function validate() {
-  const normalizedType = normalizeType(typeQuery.value || form.taxType);
-  form.taxType = normalizedType;
-  typeQuery.value = normalizedType;
-  ensureTypeOption(normalizedType);
-  errors.taxType = normalizedType ? "" : "Charge type is required.";
+  form.taxType = typeof form.taxType === "string" ? form.taxType.trim() : "";
+  errors.taxType = form.taxType ? "" : "Charge type is required.";
   errors.rate =
     form.rate == null || Number.isNaN(Number(form.rate))
       ? "Rate is required."
@@ -601,7 +504,7 @@ function validate() {
 
 async function loadCountries() {
   try {
-    const { data } = await http.get("/country/public");
+    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`);
     countries.value = Array.isArray(data) ? data : [];
   } catch (err) {
     countries.value = [];
@@ -617,16 +520,17 @@ async function loadChargeTypes() {
     const extracted = Array.isArray(data)
       ? data
           .map((item) =>
-            typeof item === "string" ? item : normalizeType(item?.type),
+            typeof item === "string" ? item.trim() : (item?.type || "").trim(),
           )
-          .map((value) => normalizeType(value))
+          .map((value) => value.trim())
           .filter(Boolean)
       : [];
     chargeTypes.value = [...new Set(extracted)].sort((a, b) =>
       a.localeCompare(b, undefined, { sensitivity: "base" }),
     );
-    ensureTypeOption(form.taxType);
-    typeQuery.value = normalizeType(form.taxType);
+    if (!chargeTypes.value.includes(form.taxType)) {
+      form.taxType = chargeTypes.value[0] || "";
+    }
   } catch (err) {
     typeLoadError.value = `Unable to load charge types: ${parseHttpError(err).message}`;
   } finally {
@@ -638,13 +542,11 @@ async function loadCharge() {
   if (isCreate.value || !id.value) return;
   loading.value = true;
   try {
-    const { data } = await http.get(`/destination-charges/${id.value}`);
-    const normalizedType = normalizeType(data.taxType ?? "");
+    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${id.value}`);
+    const normalizedType = typeof data.taxType === "string" ? data.taxType.trim() : "";
     form.taxType = normalizedType;
     form.rate = data.rate ?? null;
     form.appliesToAllHsCodes = data.appliesToAllHsCodes ?? true;
-    ensureTypeOption(normalizedType);
-    typeQuery.value = normalizedType;
     errors.taxType = normalizedType ? "" : "Charge type is required.";
 
     form.hsCodes.splice(0, form.hsCodes.length);
@@ -669,22 +571,16 @@ async function loadCharge() {
 
 function mapHsCodesForPayload() {
   if (form.appliesToAllHsCodes) return [];
-  return form.hsCodes.map((code) => ({ hscode: code.hscode }));
+  return form.hsCodes.map((code) => getHsCodeValue(code)).filter(Boolean);
 }
 
 function buildPayload() {
   return {
-    taxType: form.taxType || null,
+    taxTypeId: form.taxType || null,
     rate: form.rate == null ? null : Number(form.rate),
     appliesToAllHsCodes: form.appliesToAllHsCodes,
-    hsCodes: mapHsCodesForPayload(),
-    country: form.country
-      ? {
-          id: form.country.id,
-          name: form.country.name,
-          isocode: form.country.isocode,
-        }
-      : null,
+    hsCodeIds: mapHsCodesForPayload(),
+    countryId: form.country?.id ?? null,
   };
 }
 
@@ -692,16 +588,13 @@ async function save() {
   if (!validate()) return;
   saving.value = true;
   try {
-    const normalizedType = normalizeType(typeQuery.value || form.taxType);
-    form.taxType = normalizedType;
-    typeQuery.value = normalizedType;
-    ensureTypeOption(normalizedType);
+    form.taxType = typeof form.taxType === "string" ? form.taxType.trim() : "";
     const payload = buildPayload();
     if (isCreate.value) {
-      await http.post("/destination-charges", payload);
+      await http.post(API_CONFIG.ENDPOINTS.DESTINATION_CHARGES, payload);
       showMessage && showMessage("success", "Destination charge created.");
     } else {
-      await http.put(`/destination-charges/${id.value}`, payload);
+      await http.put(`${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${id.value}`, payload);
       showMessage && showMessage("success", "Destination charge updated.");
     }
     router.replace("/DestinationCharges");

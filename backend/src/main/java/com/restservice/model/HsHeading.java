@@ -1,5 +1,6 @@
 package com.restservice.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -17,6 +18,7 @@ import java.util.List;
 @IdClass(HsHeadingId.class)
 @Getter
 @Setter
+@JsonIgnoreProperties({"hsCategory", "hsCodes"})
 public class HsHeading {
 
     // Default constructor (required by JPA)

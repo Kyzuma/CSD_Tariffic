@@ -849,10 +849,6 @@
                 toCurrency(totalChargeAmount)
               }}</span>
             </div>
-            <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600">VAT {{ vatRateDisplay }}%</span>
-              <span class="font-semibold">{{ toCurrency(vatTotal) }}</span>
-            </div>
             <div
               class="mt-3 flex items-center justify-between border-t border-slate-200 pt-3"
             >
@@ -942,7 +938,7 @@ const normaliseRate = (raw) => {
   const numeric = Number(raw);
   if (!Number.isFinite(numeric)) return 0;
   const abs = Math.abs(numeric);
-  return abs <= 1 ? numeric : numeric / 100;
+  return abs < 1 ? numeric : numeric / 100;
 };
 
 const filterLocationsByIso = (all, isoSet) =>
@@ -1147,6 +1143,7 @@ const destinationOptions = computed(() => {
     map.set(key, {
       key,
       label: charge?.taxType ?? charge?.typeCode ?? "Destination charge",
+      isVat: isVatCharge(charge),
     });
   });
   return Array.from(map.values());
@@ -2160,7 +2157,11 @@ watch(
       return;
     }
     if (!filtered.size && options.length && !destinationTouched.value) {
-      selectedDestinationTypes.value = new Set(optionKeysArray);
+      const defaultKeys = options
+        .filter((option) => !option.isVat)
+        .map((option) => option.key);
+      const fallback = defaultKeys.length ? defaultKeys : optionKeysArray;
+      selectedDestinationTypes.value = new Set(fallback);
     }
   },
   { immediate: true },

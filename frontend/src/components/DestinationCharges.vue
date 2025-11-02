@@ -103,11 +103,25 @@
               <td class="px-4 py-3 text-right">
                 <div class="flex justify-end gap-2">
                   <button
-                    class="inline-flex items-center rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-brand-400 hover:text-brand-700"
+                    class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
                     type="button"
+                    :aria-label="`View or edit ${charge.taxType || 'destination charge'}`"
                     @click="goToDetail(charge.id)"
                   >
-                    View / Edit
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4 text-slate-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
                   </button>
                   <button
                     class="inline-flex items-center rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-600 hover:border-rose-400 hover:text-rose-700"
@@ -130,6 +144,7 @@
 import { computed, inject, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 
 const router = useRouter();
 const showMessage = inject("showMessage", () => {});
@@ -187,7 +202,7 @@ async function loadCharges() {
   loading.value = true;
   error.value = "";
   try {
-    const { data } = await http.get("/destination-charges");
+    const { data } = await http.get(API_CONFIG.ENDPOINTS.DESTINATION_CHARGES);
     charges.value = Array.isArray(data) ? data : [];
   } catch (err) {
     error.value = parseHttpError(err).message;
@@ -214,7 +229,7 @@ async function confirmDelete(charge) {
   if (!confirmed) return;
 
   try {
-    await http.delete(`/destination-charges/${charge.id}`);
+    await http.delete(`${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${charge.id}`);
     showMessage && showMessage("success", "Destination charge deleted.");
     await loadCharges();
   } catch (err) {
