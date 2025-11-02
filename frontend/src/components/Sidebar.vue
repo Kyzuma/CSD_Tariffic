@@ -75,7 +75,36 @@
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="linkActive(item) ? 'bg-brand-200' : ''"
             >
-              <span class="text-lg">{{ item.icon || "🏷️" }}</span>
+              <svg
+                class="h-5 w-5 text-inherit"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <template
+                  v-for="(segment, idx) in iconSegments(item.icon)"
+                  :key="`link-icon-${item.title}-${idx}`"
+                >
+                  <path
+                    v-if="segment.type === 'path'"
+                    :d="segment.d"
+                    :stroke-width="segment.strokeWidth ?? 1.5"
+                    :stroke="segment.stroke ?? (segment.fill ? 'none' : 'currentColor')"
+                    :fill="segment.fill ?? 'none'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle
+                    v-else-if="segment.type === 'circle'"
+                    :cx="segment.cx"
+                    :cy="segment.cy"
+                    :r="segment.r"
+                    :stroke-width="segment.strokeWidth ?? 1.5"
+                    :stroke="segment.stroke ?? (segment.fill ? 'none' : 'currentColor')"
+                    :fill="segment.fill ?? 'none'"
+                  />
+                </template>
+              </svg>
             </span>
 
             <span
@@ -109,7 +138,36 @@
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="openSubmenu === item.title ? 'bg-brand-200' : ''"
             >
-              <span class="text-lg">{{ item.icon || "📁" }}</span>
+              <svg
+                class="h-5 w-5 text-inherit"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <template
+                  v-for="(segment, idx) in iconSegments(item.icon)"
+                  :key="`group-icon-${item.title}-${idx}`"
+                >
+                  <path
+                    v-if="segment.type === 'path'"
+                    :d="segment.d"
+                    :stroke-width="segment.strokeWidth ?? 1.5"
+                    :stroke="segment.stroke ?? (segment.fill ? 'none' : 'currentColor')"
+                    :fill="segment.fill ?? 'none'"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle
+                    v-else-if="segment.type === 'circle'"
+                    :cx="segment.cx"
+                    :cy="segment.cy"
+                    :r="segment.r"
+                    :stroke-width="segment.strokeWidth ?? 1.5"
+                    :stroke="segment.stroke ?? (segment.fill ? 'none' : 'currentColor')"
+                    :fill="segment.fill ?? 'none'"
+                  />
+                </template>
+              </svg>
             </span>
 
             <span
@@ -128,7 +186,20 @@
               class="transition-transform text-slate-400 group-hover:text-brand-700"
               :class="openSubmenu === item.title ? 'rotate-90' : ''"
             >
-              ▶
+              <svg
+                class="h-4 w-4 text-inherit"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M7.5 5.5l5 4.5-5 4.5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
             </span>
           </button>
 
@@ -154,7 +225,36 @@
                     class="grid place-items-center w-6 h-6 rounded transition-colors bg-brand-50 group-hover:bg-brand-100"
                     :class="linkActive(c) ? 'bg-brand-200' : ''"
                   >
-                    <span class="text-xs">•</span>
+                    <svg
+                      class="h-3.5 w-3.5 text-inherit"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <template
+                        v-for="(segment, idx) in iconSegments('bullet')"
+                        :key="`child-icon-${c.title}-${idx}`"
+                      >
+                        <path
+                          v-if="segment.type === 'path'"
+                          :d="segment.d"
+                          :stroke-width="segment.strokeWidth ?? 1.5"
+                          :stroke="segment.stroke ?? (segment.fill ? 'none' : 'currentColor')"
+                          :fill="segment.fill ?? 'none'"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <circle
+                          v-else-if="segment.type === 'circle'"
+                          :cx="segment.cx"
+                          :cy="segment.cy"
+                          :r="segment.r"
+                          :stroke-width="segment.strokeWidth ?? 1.5"
+                          :stroke="segment.stroke ?? (segment.fill ? 'none' : 'currentColor')"
+                          :fill="segment.fill ?? 'none'"
+                        />
+                      </template>
+                    </svg>
                   </span>
                   <span class="truncate">{{ c.title }}</span>
 
@@ -195,7 +295,7 @@ import {
   watch,
 } from "vue";
 import { useRoute, RouterLink } from "vue-router";
-import router from "@/router";
+import router, { SIDEBAR_ICONS } from "@/router";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
@@ -204,6 +304,8 @@ const emit = defineEmits(["close-mobile"]);
 
 /* ========= Composable ========= */
 const SidebarSymbol = Symbol("SidebarContext");
+
+const iconSegments = (name) => SIDEBAR_ICONS[name] ?? SIDEBAR_ICONS.default;
 
 function toMenu(node) {
   const meta = node.meta || {};
@@ -414,3 +516,7 @@ defineExpose({
   opacity: 0;
 }
 </style>
+
+
+
+

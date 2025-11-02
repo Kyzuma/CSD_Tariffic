@@ -16,7 +16,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Overview",
-      sidebar: { title: "Overview", icon: "📊", order: 1 },
+      sidebar: { title: "Overview", icon: "home", order: 1 },
     },
   },
   {
@@ -32,7 +32,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Bilateral Trade Term Calculator",
-      sidebar: { title: "Trade Term Calculator", icon: "calc", order: 2 },
+      sidebar: { title: "Trade Term Calculator", icon: "calculator", order: 2 },
     },
   },
   {
@@ -42,7 +42,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Agreement Comparison",
-      sidebar: { title: "Agreement Comparison", icon: "chart", order: 3 },
+      sidebar: { title: "Agreement Comparison", icon: "compare", order: 4 },
     },
   },
   {
@@ -52,7 +52,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Bilateral Trade Term Library",
-      sidebar: { title: "Trade Term Library", icon: "library", order: 4 },
+      sidebar: { title: "Trade Term Library", icon: "library", order: 3 },
     },
   },
   {
@@ -107,7 +107,7 @@ const routes = [
     meta: {
       requiredRole: "admin",
       pageTitle: "Type Management",
-      sidebar: { title: "Type Management", icon: "⚙️", order: 15 },
+      sidebar: { title: "Type Management", icon: "settings", order: 10 },
     },
   },
 
@@ -119,7 +119,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "HS Directory",
-      sidebar: { title: "HS Directory", icon: "🗂️", order: 5 },
+      sidebar: { title: "HS Directory", icon: "globe", order: 5 },
     },
   },
   {
@@ -129,7 +129,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "About TARIFF",
-      sidebar: { title: "About TARIFF", icon: "ℹ️", order: 90 },
+      sidebar: { title: "About TARIFF", icon: "info", order: 90 },
     },
   },
   {
@@ -139,7 +139,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Contact",
-      sidebar: { title: "Contact", icon: "✉️", order: 91 },
+      sidebar: { title: "Contact", icon: "chat", order: 91 },
     },
   },
   // {
@@ -163,6 +163,62 @@ const routes = [
 
   { path: "/:pathMatch(.*)*", redirect: "/", meta: { inmenu: false } },
 ];
+
+export const SIDEBAR_ICONS = Object.freeze({
+  home: [
+    { type: "path", d: "M2.25 12l9.154-8.7a.75.75 0 011.192 0L21.75 12", strokeWidth: 1.5 },
+    {
+      type: "path",
+      d: "M4.5 9.75v10.5c0 .414.336.75.75.75H9.75v-5.25c0-.414.336-.75.75-.75h3c.414 0 .75.336.75.75v5.25h4.5c.414 0 .75-.336.75-.75V9.75",
+      strokeWidth: 1.5,
+    },
+  ],
+  calculator: [
+    { type: "path", d: "M7.5 4.5h9a1.5 1.5 0 011.5 1.5v12a1.5 1.5 0 01-1.5 1.5h-9a1.5 1.5 0 01-1.5-1.5v-12A1.5 1.5 0 017.5 4.5z", strokeWidth: 1.5 },
+    { type: "path", d: "M9.75 8.25h5.25", strokeWidth: 1.5 },
+    { type: "path", d: "M9.75 12h5.25", strokeWidth: 1.5 },
+    { type: "path", d: "M9.75 15.75h5.25", strokeWidth: 1.5 },
+  ],
+  library: [
+    { type: "path", d: "M6.75 5.25h4.5A2.25 2.25 0 0113.5 7.5v12a2.25 2.25 0 00-2.25-2.25h-4.5A2.25 2.25 0 016 19.5V7.5a2.25 2.25 0 01.75-2.25z", strokeWidth: 1.5 },
+    { type: "path", d: "M17.25 5.25h-4.5A2.25 2.25 0 0010.5 7.5v12a2.25 2.25 0 012.25-2.25h4.5A2.25 2.25 0 0019.5 19.5V7.5a2.25 2.25 0 00-2.25-2.25z", strokeWidth: 1.5 },
+    { type: "path", d: "M10.5 9.75h-4.5", strokeWidth: 1.5 },
+    { type: "path", d: "M19.5 9.75h-4.5", strokeWidth: 1.5 },
+  ],
+  compare: [
+    { type: "path", d: "M6 5.25h12", strokeWidth: 1.5 },
+    { type: "path", d: "M6 5.25v12.75", strokeWidth: 1.5 },
+    { type: "path", d: "M5.25 19.5h13.5", strokeWidth: 1.5 },
+    { type: "path", d: "M8.25 19.5v-6.75", strokeWidth: 1.5 },
+    { type: "path", d: "M12 19.5V8.25", strokeWidth: 1.5 },
+    { type: "path", d: "M15.75 19.5v-4.5", strokeWidth: 1.5 },
+  ],
+  settings: [
+    { type: "path", d: "M5.25 7.5h13.5", strokeWidth: 1.5 },
+    { type: "circle", cx: "9.75", cy: "7.5", r: "1.5", fill: "currentColor", strokeWidth: 0 },
+    { type: "path", d: "M5.25 12h13.5", strokeWidth: 1.5 },
+    { type: "circle", cx: "14.25", cy: "12", r: "1.5", fill: "currentColor", strokeWidth: 0 },
+    { type: "path", d: "M5.25 16.5h13.5", strokeWidth: 1.5 },
+    { type: "circle", cx: "10.5", cy: "16.5", r: "1.5", fill: "currentColor", strokeWidth: 0 },
+  ],
+  globe: [
+    { type: "path", d: "M12 20.25c4.556 0 8.25-3.694 8.25-8.25s-3.694-8.25-8.25-8.25S3.75 7.444 3.75 12s3.694 8.25 8.25 8.25z", strokeWidth: 1.5 },
+    { type: "path", d: "M12 20.25c2.485 0 4.5-3.694 4.5-8.25s-2.015-8.25-4.5-8.25-4.5 3.694-4.5 8.25 2.015 8.25 4.5 8.25z", strokeWidth: 1.5 },
+    { type: "path", d: "M3.75 12h16.5", strokeWidth: 1.5 },
+  ],
+  info: [
+    { type: "path", d: "M12 20.25c4.556 0 8.25-3.694 8.25-8.25s-3.694-8.25-8.25-8.25-8.25 3.694-8.25 8.25 3.694 8.25 8.25 8.25z", strokeWidth: 1.5 },
+    { type: "path", d: "M12 10.5v6", strokeWidth: 1.5 },
+    { type: "circle", cx: "12", cy: "7.5", r: "0.75", fill: "currentColor", strokeWidth: 0 },
+  ],
+  chat: [
+    { type: "path", d: "M5.25 5.25A1.5 1.5 0 016.75 3.75h10.5a1.5 1.5 0 011.5 1.5v7.5a1.5 1.5 0 01-1.5 1.5H9l-3.75 3V5.25z", strokeWidth: 1.5 },
+    { type: "path", d: "M8.25 8.25h7.5", strokeWidth: 1.5 },
+    { type: "path", d: "M8.25 11.25h5.25", strokeWidth: 1.5 },
+  ],
+  bullet: [{ type: "circle", cx: "12", cy: "12", r: "1.8", fill: "currentColor", strokeWidth: 0 }],
+  default: [{ type: "path", d: "M5 6h14M5 12h14M5 18h14", strokeWidth: 1.5 }],
+});
 
 const router = createRouter({
   history: createWebHistory(),
