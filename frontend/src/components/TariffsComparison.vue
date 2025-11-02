@@ -33,7 +33,7 @@
               </h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-semibold text-slate-900">Import Price</h3>
+              <h3 class="text-sm font-semibold text-slate-900">Import Fee</h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
               <h3 class="text-sm font-semibold text-slate-900">HS Code</h3>
@@ -217,3 +217,4 @@ const removeComparison = (index) => {
   comparison.value.splice(index, 1);
 };
 </script>
+
