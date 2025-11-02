@@ -559,124 +559,234 @@
                 <div
                   class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3"
                 >
-                  <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-600"
-                      >Charge Breakdown</span
-                    >
-                    <span
-                      v-if="chargeLines.length"
-                      class="text-xs text-slate-500"
-                    >
-                      Total {{ combinedChargePercent }}%
-                    </span>
-                  </div>
-                  <div v-if="chargeLoading" class="mt-2 text-xs text-slate-500">
-                    Calculating charges...
-                  </div>
-                  <div v-else-if="chargeError" class="mt-2 text-xs text-warning">
-                    {{ chargeError }}
-                  </div>
-                  <div
-                    v-else-if="!chargeLines.length"
-                    class="mt-2 text-xs text-slate-400"
-                  >
-                    No additional charges for this HS code and route.
-                  </div>
-                  <div v-else class="mt-2 space-y-2">
-                    <div
-                      v-for="line in tradeTermLines"
-                      :key="line.key"
-                      class="rounded-lg bg-white px-3 py-2 shadow-sm"
-                      :class="line.isSelected ? 'ring-1 ring-brand-200' : ''"
-                    >
-                      <button
-                        type="button"
-                        class="flex w-full items-start justify-between gap-3 text-left"
-                        @click="toggleTradeTermDetails(line.key)"
-                      >
-                        <div>
-                          <p class="text-sm font-medium text-slate-700">
-                            {{ line.type || "Trade term" }} @
-                            {{ line.ratePercent }}%
-                          </p>
-                          <p
-                            v-if="line.isSelected"
-                            class="text-xs font-medium text-emerald-600"
+                  <div class="space-y-3">
+                    <div class="rounded-lg border border-slate-200 bg-white p-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600"
+                          >Bilateral charges</span
+                        >
+                        <div class="flex items-center gap-2 text-xs font-medium">
+                          <button
+                            type="button"
+                            class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            :disabled="!hasBilateralOptions"
+                            @click="selectAllBilateral"
                           >
-                            Selected tariff
-                          </p>
+                            Select all
+                          </button>
+                          <span class="text-slate-300">|</span>
+                          <button
+                            type="button"
+                            class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            :disabled="!hasBilateralOptions"
+                            @click="clearAllBilateral"
+                          >
+                            Clear all
+                          </button>
                         </div>
-                        <div class="flex items-center gap-2">
-                          <span class="text-sm font-semibold text-slate-700">
-                            {{ toCurrency(line.amount) }}
-                          </span>
-                          <svg
-                            class="h-4 w-4 text-slate-400 transition-transform duration-200"
-                            :class="{
-                              'rotate-180': isTradeTermExpanded(line.key),
-                            }"
-                            viewBox="0 0 20 20"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                          >
-                            <path
-                              d="M6 8l4 4 4-4"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
+                      </div>
+                      <div v-if="hasBilateralOptions" class="mt-3 space-y-2">
+                        <label
+                          v-for="option in bilateralOptions"
+                          :key="option.key"
+                          class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                        >
+                          <div class="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                              :checked="selectedBilateralTypes.has(option.key)"
+                              @change="toggleBilateral(option.key)"
                             />
-                          </svg>
-                        </div>
-                      </button>
-                      <div
-                        v-if="isTradeTermExpanded(line.key)"
-                        class="mt-2 space-y-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"
-                      >
-                        <div v-if="line.description">
-                          <span class="font-semibold">Description:</span>
-                          <span class="ml-1">{{ line.description }}</span>
-                        </div>
-                        <div>
-                          <span class="font-semibold">HS Codes:</span>
-                          <span class="ml-1">{{ formatTradeTermHsCodes(line) }}</span>
-                        </div>
-                        <div v-if="line.startDate">
-                          <span class="font-semibold">Start date:</span>
-                          <span class="ml-1">{{
-                            formatDate(line.startDate) || "Not specified"
-                          }}</span>
-                        </div>
-                        <div v-if="line.endDate">
-                          <span class="font-semibold">End date:</span>
-                          <span class="ml-1">{{
-                            formatDate(line.endDate) || "Not specified"
-                          }}</span>
-                        </div>
-                        <div v-if="!line.startDate && !line.endDate">
-                          <span class="font-semibold">Effective period:</span>
-                          <span class="ml-1">Not specified</span>
-                        </div>
+                            <span class="font-medium text-slate-700">
+                              {{ option.label }}
+                            </span>
+                          </div>
+                          <span class="text-xs text-slate-400">{{ option.key }}</span>
+                        </label>
+                      </div>
+                      <div v-else class="mt-3 text-xs text-slate-400">
+                        No charges available.
                       </div>
                     </div>
-                    <div
-                      v-for="line in destinationChargeLines"
-                      :key="line.key"
-                      class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
-                    >
-                      <div>
-                        <p class="text-sm font-medium text-slate-700">
-                          {{ line.taxType || "Destination charge" }} @
-                          {{ line.ratePercent }}%
-                        </p>
-                        <p
-                          v-if="line.appliesToAllHsCodes"
+
+                    <div class="rounded-lg border border-slate-200 bg-white p-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600"
+                          >Destination charges</span
+                        >
+                        <div class="flex items-center gap-2 text-xs font-medium">
+                          <button
+                            type="button"
+                            class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            :disabled="!hasDestinationOptions"
+                            @click="selectAllDestination"
+                          >
+                            Select all
+                          </button>
+                          <span class="text-slate-300">|</span>
+                          <button
+                            type="button"
+                            class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            :disabled="!hasDestinationOptions"
+                            @click="clearAllDestination"
+                          >
+                            Clear all
+                          </button>
+                        </div>
+                      </div>
+                      <div v-if="hasDestinationOptions" class="mt-3 space-y-2">
+                        <label
+                          v-for="option in destinationOptions"
+                          :key="option.key"
+                          class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                        >
+                          <div class="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                              :checked="selectedDestinationTypes.has(option.key)"
+                              @change="toggleDestination(option.key)"
+                            />
+                            <span class="font-medium text-slate-700">
+                              {{ option.label }}
+                            </span>
+                          </div>
+                          <span class="text-xs text-slate-400">{{ option.key }}</span>
+                        </label>
+                      </div>
+                      <div v-else class="mt-3 text-xs text-slate-400">
+                        No charges available.
+                      </div>
+                    </div>
+
+                    <div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600"
+                          >Charge Breakdown</span
+                        >
+                        <span
+                          v-if="chargeLines.length"
                           class="text-xs text-slate-500"
                         >
-                          Applies to all HS codes
-                        </p>
+                          Total {{ combinedChargePercent }}%
+                        </span>
                       </div>
-                      <div class="text-sm font-semibold text-slate-700">
-                        {{ toCurrency(line.amount) }}
+                      <div
+                        v-if="chargeLoading"
+                        class="mt-2 text-xs text-slate-500"
+                      >
+                        Calculating charges...
+                      </div>
+                      <div
+                        v-else-if="chargeError"
+                        class="mt-2 text-xs text-warning"
+                      >
+                        {{ chargeError }}
+                      </div>
+                      <div
+                        v-else-if="!chargeLines.length"
+                        class="mt-2 text-xs text-slate-400"
+                      >
+                        No additional charges for this HS code and route.
+                      </div>
+                      <div v-else class="mt-2 space-y-2">
+                        <div
+                          v-for="line in tradeTermLines"
+                          :key="line.key"
+                          class="rounded-lg bg-white px-3 py-2 shadow-sm"
+                          :class="line.isSelected ? 'ring-1 ring-brand-200' : ''"
+                        >
+                          <button
+                            type="button"
+                            class="flex w-full items-start justify-between gap-3 text-left"
+                            @click="toggleTradeTermDetails(line.key)"
+                          >
+                            <div>
+                              <p class="text-sm font-medium text-slate-700">
+                                {{ line.type || "Trade term" }} @
+                                {{ line.ratePercent }}%
+                              </p>
+                              <p
+                                v-if="line.isSelected"
+                                class="text-xs font-medium text-emerald-600"
+                              >
+                                Selected tariff
+                              </p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                              <span class="text-sm font-semibold text-slate-700">
+                                {{ toCurrency(line.amount) }}
+                              </span>
+                              <svg
+                                class="h-4 w-4 text-slate-400 transition-transform duration-200"
+                                :class="{
+                                  'rotate-180': isTradeTermExpanded(line.key),
+                                }"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                              >
+                                <path
+                                  d="M6 8l4 4 4-4"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                />
+                              </svg>
+                            </div>
+                          </button>
+                          <div
+                            v-if="isTradeTermExpanded(line.key)"
+                            class="mt-2 space-y-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"
+                          >
+                            <div v-if="line.description">
+                              <span class="font-semibold">Description:</span>
+                              <span class="ml-1">{{ line.description }}</span>
+                            </div>
+                            <div>
+                              <span class="font-semibold">HS Codes:</span>
+                              <span class="ml-1">{{ formatTradeTermHsCodes(line) }}</span>
+                            </div>
+                            <div v-if="line.startDate">
+                              <span class="font-semibold">Start date:</span>
+                              <span class="ml-1">{{
+                                formatDate(line.startDate) || "Not specified"
+                              }}</span>
+                            </div>
+                            <div v-if="line.endDate">
+                              <span class="font-semibold">End date:</span>
+                              <span class="ml-1">{{
+                                formatDate(line.endDate) || "Not specified"
+                              }}</span>
+                            </div>
+                            <div v-if="!line.startDate && !line.endDate">
+                              <span class="font-semibold">Effective period:</span>
+                              <span class="ml-1">Not specified</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          v-for="line in destinationChargeLines"
+                          :key="line.key"
+                          class="flex items-start justify-between gap-3 rounded-lg bg-white px-3 py-2 shadow-sm"
+                        >
+                          <div>
+                            <p class="text-sm font-medium text-slate-700">
+                              {{ line.taxType || "Destination charge" }} @
+                              {{ line.ratePercent }}%
+                            </p>
+                            <p
+                              v-if="line.appliesToAllHsCodes"
+                              class="text-xs text-slate-500"
+                            >
+                              Applies to all HS codes
+                            </p>
+                          </div>
+                          <div class="text-sm font-semibold text-slate-700">
+                            {{ toCurrency(line.amount) }}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -740,7 +850,7 @@
               }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600">VAT {{ vatRate }}%</span>
+              <span class="text-sm text-slate-600">VAT {{ vatRateDisplay }}%</span>
               <span class="font-semibold">{{ toCurrency(vatTotal) }}</span>
             </div>
             <div
@@ -837,6 +947,62 @@ const normaliseRate = (raw) => {
 
 const filterLocationsByIso = (all, isoSet) =>
   all.filter((loc) => isoSet.has(loc.isocode));
+
+const STORAGE_KEYS = {
+  bilateral: "sel_bilat",
+  destination: "sel_dest",
+};
+
+const toStringKey = (raw) => {
+  if (raw === null || raw === undefined) return "";
+  return String(raw);
+};
+
+const getBilateralKey = (term) =>
+  toStringKey(term?.type ?? term?.typeCode ?? term?.id);
+
+const getDestinationKey = (charge) =>
+  toStringKey(charge?.taxType ?? charge?.typeCode ?? charge?.id);
+
+const isVatCharge = (charge) => {
+  const label = (
+    charge?.taxType ??
+    charge?.typeCode ??
+    charge?.type ??
+    ""
+  )
+    .toString()
+    .toLowerCase();
+  return label.includes("vat");
+};
+
+// Persist chosen charge types between sessions.
+const loadSelection = (storageKey, touchedRef) => {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (raw === null) return new Set();
+    touchedRef.value = true;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.map((value) => toStringKey(value)));
+  } catch (err) {
+    console.error("Failed to load stored selection:", err);
+    return new Set();
+  }
+};
+
+const persistSelection = (storageKey, valueSet) => {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      storageKey,
+      JSON.stringify(Array.from(valueSet)),
+    );
+  } catch (err) {
+    console.error("Failed to persist selection:", err);
+  }
+};
 // #endregion
 
 // #region Core State
@@ -906,6 +1072,8 @@ const chargeBreakdown = ref({
 const chargeLoading = ref(false);
 const chargeError = ref("");
 let lastChargeRequestId = 0;
+const bilateralTouched = ref(false);
+const destinationTouched = ref(false);
 const selectedTariffHsLabel = computed(() => {
   const tariff = selectedTariff.value;
   if (!tariff) return null;
@@ -945,6 +1113,107 @@ const isGenerating = ref(false);
 const suggestedHsCodes = ref([]);
 
 const hsCodeDescriptions = ref({});
+
+const selectedBilateralTypes = ref(
+  loadSelection(STORAGE_KEYS.bilateral, bilateralTouched),
+);
+const selectedDestinationTypes = ref(
+  loadSelection(STORAGE_KEYS.destination, destinationTouched),
+);
+// #endregion
+
+// #region Charge Selection
+const bilateralOptions = computed(() => {
+  const terms = chargeBreakdown.value.tradeTerms ?? [];
+  const map = new Map();
+  terms.forEach((term) => {
+    const key = getBilateralKey(term);
+    if (!key || map.has(key)) return;
+    map.set(key, {
+      key,
+      label: term?.type ?? term?.typeCode ?? "Bilateral charge",
+      description: term?.description ?? "",
+    });
+  });
+  return Array.from(map.values());
+});
+
+const destinationOptions = computed(() => {
+  const charges = chargeBreakdown.value.destinationCharges ?? [];
+  const map = new Map();
+  charges.forEach((charge) => {
+    const key = getDestinationKey(charge);
+    if (!key || map.has(key)) return;
+    map.set(key, {
+      key,
+      label: charge?.taxType ?? charge?.typeCode ?? "Destination charge",
+    });
+  });
+  return Array.from(map.values());
+});
+
+const hasBilateralOptions = computed(() => bilateralOptions.value.length > 0);
+const hasDestinationOptions = computed(
+  () => destinationOptions.value.length > 0,
+);
+
+const toggleBilateral = (key) => {
+  if (!key) return;
+  bilateralTouched.value = true;
+  const next = new Set(selectedBilateralTypes.value);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  selectedBilateralTypes.value = next;
+};
+
+const toggleDestination = (key) => {
+  if (!key) return;
+  destinationTouched.value = true;
+  const next = new Set(selectedDestinationTypes.value);
+  if (next.has(key)) {
+    next.delete(key);
+  } else {
+    next.add(key);
+  }
+  selectedDestinationTypes.value = next;
+};
+
+const selectAllBilateral = () => {
+  if (!bilateralOptions.value.length) return;
+  bilateralTouched.value = true;
+  selectedBilateralTypes.value = new Set(
+    bilateralOptions.value.map((option) => option.key),
+  );
+};
+
+const clearAllBilateral = () => {
+  bilateralTouched.value = true;
+  selectedBilateralTypes.value = new Set();
+};
+
+const selectAllDestination = () => {
+  if (!destinationOptions.value.length) return;
+  destinationTouched.value = true;
+  selectedDestinationTypes.value = new Set(
+    destinationOptions.value.map((option) => option.key),
+  );
+};
+
+const clearAllDestination = () => {
+  destinationTouched.value = true;
+  selectedDestinationTypes.value = new Set();
+};
+
+const availableVatCharges = computed(() =>
+  (chargeBreakdown.value.destinationCharges ?? []).filter(isVatCharge),
+);
+
+const selectedVatCharges = computed(() =>
+  activeDestinationCharges.value.filter(isVatCharge),
+);
 // #endregion
 
 // #region Filtering + Keyboard Navigation
@@ -1063,10 +1332,19 @@ const importPrice = computed(() => parseMoney(importPriceInput?.value));
 
 const beforeTariff = computed(() => importPrice.value + productPrice.value);
 
+const activeTradeTerms = computed(() => {
+  const terms = chargeBreakdown.value.tradeTerms ?? [];
+  if (!terms.length) return [];
+  if (!hasBilateralOptions.value) return terms;
+  const keys = selectedBilateralTypes.value;
+  if (!keys.size) return [];
+  return terms.filter((term) => keys.has(getBilateralKey(term)));
+});
+
 const tradeTermLines = computed(() => {
   const base = beforeTariff.value;
   const selectedId = selectedTariff.value?.id ?? null;
-  return (chargeBreakdown.value.tradeTerms ?? []).map((term, index) => {
+  return activeTradeTerms.value.map((term, index) => {
     const rate = normaliseRate(term?.rate);
     const hsCodes = Array.isArray(term?.hsCodes)
       ? term.hsCodes
@@ -1098,7 +1376,7 @@ const selectedTradeTermLine = computed(
 );
 
 const otherTradeTermLines = computed(() =>
-  tradeTermLines.value.filter((line) => !line.isSelected && line.rate > 0),
+  tradeTermLines.value.filter((line) => !line.isSelected && line.rate !== 0),
 );
 
 const expandedTradeTermIds = ref(new Set());
@@ -1126,9 +1404,39 @@ const formatTradeTermHsCodes = (line) => {
   return "Not specified";
 };
 
+const activeDestinationCharges = computed(() => {
+  const charges = chargeBreakdown.value.destinationCharges ?? [];
+  if (!charges.length) return [];
+  if (!hasDestinationOptions.value) return charges;
+  const keys = selectedDestinationTypes.value;
+  if (!keys.size) return [];
+  return charges.filter((charge) => keys.has(getDestinationKey(charge)));
+});
+
+const nonVatDestinationCharges = computed(() =>
+  activeDestinationCharges.value.filter((charge) => !isVatCharge(charge)),
+);
+
+const vatRateFromCharges = computed(() =>
+  selectedVatCharges.value.reduce(
+    (sum, charge) => sum + normaliseRate(charge?.rate),
+    0,
+  ),
+);
+
+const vatChargeAmount = computed(() => {
+  if (!selectedVatCharges.value.length) return 0;
+  const base = beforeTariff.value;
+  const total = selectedVatCharges.value.reduce((sum, charge) => {
+    const rate = normaliseRate(charge?.rate);
+    return sum + base * rate;
+  }, 0);
+  return +total.toFixed(2);
+});
+
 const destinationChargeLines = computed(() => {
   const base = beforeTariff.value;
-  return (chargeBreakdown.value.destinationCharges ?? [])
+  return nonVatDestinationCharges.value
     .map((charge, index) => {
       const rate = normaliseRate(charge?.rate);
       return {
@@ -1141,15 +1449,19 @@ const destinationChargeLines = computed(() => {
         appliesToAllHsCodes: !!charge?.appliesToAllHsCodes,
       };
     })
-    .filter((line) => line.rate > 0);
+  .filter((line) => line.rate !== 0);
 });
 
 const selectedTariffRate = computed(() => normaliseRate(selectedTariff.value?.rate));
 
+const shouldIncludeBaseTariff = computed(
+  () => !hasBilateralOptions.value && selectedTariffRate.value > 0,
+);
+
 const effectiveTariffRate = computed(() => {
   if (selectedTradeTermLine.value) return selectedTradeTermLine.value.rate;
   if (tradeTermLines.value.length) return tradeTermLines.value[0].rate;
-  return selectedTariffRate.value;
+  return shouldIncludeBaseTariff.value ? selectedTariffRate.value : 0;
 });
 
 const displayRate = computed(() =>
@@ -1159,7 +1471,10 @@ const displayRate = computed(() =>
 const tariffAmount = computed(() => {
   if (selectedTradeTermLine.value) return selectedTradeTermLine.value.amount;
   if (tradeTermLines.value.length) return tradeTermLines.value[0].amount;
-  return +(beforeTariff.value * selectedTariffRate.value).toFixed(2);
+  if (shouldIncludeBaseTariff.value) {
+    return +(beforeTariff.value * selectedTariffRate.value).toFixed(2);
+  }
+  return 0;
 });
 
 const otherTradeTermAmount = computed(() => {
@@ -1183,18 +1498,43 @@ const totalChargeAmount = computed(() =>
 );
 
 const vatTotal = computed(() =>
-  +((beforeTariff.value + totalChargeAmount.value) * (vatRate.value / 100)).toFixed(2),
+  selectedVatCharges.value.length
+    ? vatChargeAmount.value
+    : !availableVatCharges.value.length
+      ? +(
+          (beforeTariff.value +
+            tradeTermTotalAmount.value +
+            destinationChargeAmount.value) *
+          (vatRate.value / 100)
+        ).toFixed(2)
+      : 0,
 );
 
+const vatRateDisplay = computed(() => {
+  if (selectedVatCharges.value.length) {
+    return +(vatRateFromCharges.value * 100).toFixed(2);
+  }
+  if (availableVatCharges.value.length) {
+    return 0;
+  }
+  return +(Number(vatRate.value) || 0);
+});
+
 const total = computed(
-  () => +(beforeTariff.value + totalChargeAmount.value + vatTotal.value).toFixed(2),
+  () =>
+    +(
+      beforeTariff.value +
+      tradeTermTotalAmount.value +
+      destinationChargeAmount.value +
+      vatTotal.value
+    ).toFixed(2),
 );
 
 const combinedTradeRate = computed(() => {
   if (tradeTermLines.value.length) {
     return tradeTermLines.value.reduce((sum, line) => sum + line.rate, 0);
   }
-  return selectedTariffRate.value;
+  return shouldIncludeBaseTariff.value ? selectedTariffRate.value : 0;
 });
 
 const combinedChargePercent = computed(() => {
@@ -1203,12 +1543,13 @@ const combinedChargePercent = computed(() => {
     (sum, line) => sum + line.rate,
     0,
   );
-  return +((tradeRate + destinationRate) * 100).toFixed(2);
+  const vatRateComponent = vatRateFromCharges.value;
+  return +((tradeRate + destinationRate + vatRateComponent) * 100).toFixed(2);
 });
 
 const chargeLines = computed(() => {
   const lines = [];
-  if (!tradeTermLines.value.length && selectedTariffRate.value > 0) {
+  if (shouldIncludeBaseTariff.value) {
     const percent = +(selectedTariffRate.value * 100).toFixed(2);
     lines.push({
       key: "trade-selected",
@@ -1237,13 +1578,28 @@ const chargeLines = computed(() => {
       category: "destination-charge",
     });
   });
+  if (selectedVatCharges.value.length) {
+    selectedVatCharges.value.forEach((charge, index) => {
+      const rate = normaliseRate(charge?.rate);
+      lines.push({
+        key: `vat-${getDestinationKey(charge)}-${index}`,
+        label: `${charge?.taxType || charge?.typeCode || "VAT"} @ ${
+          +(rate * 100).toFixed(2)
+        }%`,
+        amount: +(beforeTariff.value * rate).toFixed(2),
+        description: "",
+        category: "vat",
+      });
+    });
+  }
   return lines;
 });
 
 const hasAdditionalCharges = computed(
   () =>
     otherTradeTermLines.value.length > 0 ||
-    destinationChargeLines.value.length > 0,
+    destinationChargeLines.value.length > 0 ||
+    selectedVatCharges.value.length > 0,
 );
 // #endregion
 
@@ -1756,6 +2112,60 @@ const renderGlobe = () => {
 // #endregion
 
 // #region Watchers
+watch(selectedBilateralTypes, (set) => {
+  persistSelection(STORAGE_KEYS.bilateral, set);
+});
+
+watch(selectedDestinationTypes, (set) => {
+  persistSelection(STORAGE_KEYS.destination, set);
+});
+
+watch(
+  bilateralOptions,
+  (options) => {
+    const optionKeysArray = options.map((option) => option.key);
+    const optionKeys = new Set(optionKeysArray);
+    const current = selectedBilateralTypes.value;
+    const filtered = new Set(
+      [...current].filter((key) => optionKeys.has(key)),
+    );
+    if (filtered.size !== current.size) {
+      if (filtered.size === 0 && options.length) {
+        bilateralTouched.value = false;
+      }
+      selectedBilateralTypes.value = filtered;
+      return;
+    }
+    if (!filtered.size && options.length && !bilateralTouched.value) {
+      selectedBilateralTypes.value = new Set(optionKeysArray);
+    }
+  },
+  { immediate: true },
+);
+
+watch(
+  destinationOptions,
+  (options) => {
+    const optionKeysArray = options.map((option) => option.key);
+    const optionKeys = new Set(optionKeysArray);
+    const current = selectedDestinationTypes.value;
+    const filtered = new Set(
+      [...current].filter((key) => optionKeys.has(key)),
+    );
+    if (filtered.size !== current.size) {
+      if (filtered.size === 0 && options.length) {
+        destinationTouched.value = false;
+      }
+      selectedDestinationTypes.value = filtered;
+      return;
+    }
+    if (!filtered.size && options.length && !destinationTouched.value) {
+      selectedDestinationTypes.value = new Set(optionKeysArray);
+    }
+  },
+  { immediate: true },
+);
+
 watch(
   [() => form.chapter, () => form.heading, () => form.subheading],
   ([chapter, heading, subheading]) =>

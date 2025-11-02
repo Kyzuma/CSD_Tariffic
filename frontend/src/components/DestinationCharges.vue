@@ -29,7 +29,7 @@
             <input
               v-model="search"
               type="text"
-              placeholder="Search by type, country or product..."
+              placeholder="Search by type, country or HS code..."
               class="w-full rounded-xl border border-slate-300 px-9 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
             />
             <svg
@@ -65,13 +65,12 @@
         <table v-else class="min-w-full table-fixed text-sm">
           <thead class="bg-slate-50 text-slate-600">
             <tr>
-              <th class="w-[16%] px-4 py-3 text-left font-semibold">Type</th>
-              <th class="w-[10%] px-4 py-3 text-left font-semibold">Rate</th>
-              <th class="w-[14%] px-4 py-3 text-left font-semibold">Country</th>
-              <th class="w-[16%] px-4 py-3 text-left font-semibold">Product</th>
-              <th class="w-[14%] px-4 py-3 text-left font-semibold">HS Scope</th>
+              <th class="w-[18%] px-4 py-3 text-left font-semibold">Type</th>
+              <th class="w-[12%] px-4 py-3 text-left font-semibold">Rate</th>
+              <th class="w-[18%] px-4 py-3 text-left font-semibold">Country</th>
+              <th class="w-[20%] px-4 py-3 text-left font-semibold">HS Scope</th>
               <th class="w-[16%] px-4 py-3 text-left font-semibold">Updated</th>
-              <th class="w-[14%] px-4 py-3 text-right font-semibold">Actions</th>
+              <th class="w-[16%] px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -81,23 +80,14 @@
               class="hover:bg-slate-50"
             >
               <td class="px-4 py-3 text-slate-700 font-medium">
-                {{ charge.taxType || "—" }}
+                {{ charge.taxType || "-" }}
               </td>
               <td class="px-4 py-3 text-slate-700">{{ formatRate(charge.rate) }}</td>
               <td class="px-4 py-3 text-slate-700">
                 <span v-if="charge.country">
                   {{ charge.country.name }} ({{ charge.country.isocode }})
                 </span>
-                <span v-else>—</span>
-              </td>
-              <td class="px-4 py-3 text-slate-700">
-                <span v-if="charge.product">
-                  {{ charge.product.name }}
-                  <span v-if="charge.product.category" class="text-xs text-slate-400">
-                    ({{ formatProductCategory(charge.product.category) }})
-                  </span>
-                </span>
-                <span v-else>—</span>
+                <span v-else>-</span>
               </td>
               <td class="px-4 py-3 text-slate-700">
                 <span v-if="charge.appliesToAllHsCodes" class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">
@@ -108,7 +98,7 @@
                 </span>
               </td>
               <td class="px-4 py-3 text-slate-600 text-sm">
-                {{ prettyDate(charge.updatedAt || charge.createdAt) || "—" }}
+                {{ prettyDate(charge.updatedAt || charge.createdAt) || "-" }}
               </td>
               <td class="px-4 py-3 text-right">
                 <div class="flex justify-end gap-2">
@@ -161,11 +151,6 @@ function formatHsList(list) {
     (list.length > 3 ? ` +${list.length - 3}` : "");
 }
 
-function formatProductCategory(category) {
-  if (!category) return "";
-  return category.replace(/_/g, " ").toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
-}
-
 function prettyDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -187,7 +172,6 @@ const filteredCharges = computed(() => {
       charge.taxType,
       charge.country?.name,
       charge.country?.isocode,
-      charge.product?.name,
       ...(Array.isArray(charge.hsCodes)
         ? charge.hsCodes.map((code) => code?.hsCode || code?.hscode || "")
         : []),
@@ -242,3 +226,5 @@ onMounted(() => {
   loadCharges();
 });
 </script>
+
+

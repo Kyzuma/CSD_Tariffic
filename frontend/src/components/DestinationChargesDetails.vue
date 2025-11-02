@@ -26,14 +26,62 @@
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-600">Charge Type</label>
-              <input
-                v-model="form.taxType"
-                type="text"
-                :disabled="loading"
-                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400"
-                :class="fieldClass('taxType')"
-                placeholder="e.g. VAT, GST"
-              />
+              <div class="space-y-2">
+                <div class="relative">
+                  <input
+                    v-model="typeQuery"
+                    type="text"
+                    :disabled="loading"
+                    class="w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-50 disabled:text-slate-500"
+                    :class="fieldClass('taxType')"
+                    placeholder="Select or enter a charge type"
+                    autocomplete="off"
+                    @focus="openTypeDropdown"
+                    @input="handleTypeInput"
+                    @keydown.down.prevent="moveType(1)"
+                    @keydown.up.prevent="moveType(-1)"
+                    @keydown.enter.prevent="chooseType(activeTypeIndex)"
+                    @keydown.esc="closeTypeDropdown"
+                    @blur="onTypeBlur"
+                  />
+                  <button
+                    v-if="typeQuery"
+                    type="button"
+                    class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
+                    aria-label="Clear selected type"
+                    @mousedown.prevent
+                    @click="clearType"
+                  >
+                    &times;
+                  </button>
+                  <div
+                    v-if="typeOpen"
+                    class="absolute z-30 mt-1 max-h-52 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
+                    @mousedown.prevent
+                  >
+                    <div v-if="typeLoading" class="px-3 py-2 text-xs text-slate-500">
+                      Loading types...
+                    </div>
+                    <div v-else-if="filteredTypeOptions.length === 0" class="px-3 py-2 text-xs text-slate-500">
+                      No matching types
+                    </div>
+                    <ul v-else>
+                      <li
+                        v-for="(option, index) in filteredTypeOptions"
+                        :key="`dest-type-option-${option}`"
+                        class="cursor-pointer px-3 py-2 text-sm"
+                        :class="index === activeTypeIndex ? 'bg-slate-100 text-slate-900' : 'text-slate-700'"
+                        @mouseenter="activeTypeIndex = index"
+                        @click="selectType(option)"
+                      >
+                        {{ option }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <p v-if="typeLoading && !typeOpen" class="mt-1 text-xs text-slate-400">Loading types...</p>
+              <p v-if="typeLoadError" class="mt-1 text-xs text-warning">{{ typeLoadError }}</p>
               <p v-if="errors.taxType" class="mt-1 text-xs text-warning">{{ errors.taxType }}</p>
             </div>
 
@@ -102,61 +150,6 @@
                 </div>
               </div>
               <p v-if="errors.country" class="mt-1 text-xs text-warning">{{ errors.country }}</p>
-            </div>
-
-            <div class="md:col-span-2">
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Product</label>
-              <div class="relative">
-                <input
-                  v-model="productQuery"
-                  type="text"
-                  :disabled="loading"
-                  class="w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-brand-400"
-                  placeholder="Search product..."
-                  @focus="openProductDropdown"
-                  @input="onProductInput"
-                  @keydown.down.prevent="moveProduct(1)"
-                  @keydown.up.prevent="moveProduct(-1)"
-                  @keydown.enter.prevent="chooseProduct(activeProductIndex)"
-                  @keydown.esc="productOpen = false"
-                  @blur="productOpen = false"
-                />
-                <button
-                  v-if="form.product || productQuery"
-                  class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
-                  type="button"
-                  aria-label="Clear product"
-                  @mousedown.prevent
-                  @click="clearProduct"
-                >
-                  &times;
-                </button>
-                <div
-                  v-if="productOpen"
-                  class="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow"
-                  @mousedown.prevent
-                >
-                  <div v-if="!filteredProducts.length" class="px-3 py-2 text-xs text-slate-500">
-                    No matches found
-                  </div>
-                  <ul v-else>
-                    <li
-                      v-for="(product, index) in filteredProducts"
-                      :key="product.id"
-                      class="cursor-pointer px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
-                      :class="index === activeProductIndex ? 'bg-slate-50' : ''"
-                      @mouseenter="activeProductIndex = index"
-                      @click="selectProduct(product)"
-                    >
-                      {{ product.name }}
-                      <span v-if="product.category" class="text-slate-400 text-xs">
-                        ({{ formatProductCategory(product.category) }})
-                      </span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <p v-if="errors.product" class="mt-1 text-xs text-warning">{{ errors.product }}</p>
             </div>
 
             <div class="md:col-span-2">
@@ -282,12 +275,6 @@
             </span>
           </div>
           <div class="text-slate-600">
-            Product:
-            <span class="font-medium">
-              {{ form.product ? form.product.name : "-" }}
-            </span>
-          </div>
-          <div class="text-slate-600">
             HS Scope:
             <span class="font-medium">
               {{ form.appliesToAllHsCodes ? "All HS codes" : hsScopeSummary }}
@@ -310,6 +297,7 @@ import {
 } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 
 const showMessage = inject("showMessage", () => {});
 const route = useRoute();
@@ -325,7 +313,6 @@ const form = reactive({
   taxType: "",
   rate: null,
   country: null,
-  product: null,
   appliesToAllHsCodes: true,
   hsCodes: [],
 });
@@ -334,20 +321,25 @@ const errors = reactive({
   taxType: "",
   rate: "",
   country: "",
-  product: "",
   hsCodes: "",
 });
 
 const countries = ref([]);
-const products = ref([]);
-
+const chargeTypes = ref([]);
+const typeOptions = computed(() => chargeTypes.value);
+const typeLoading = ref(false);
+const typeLoadError = ref("");
+const typeQuery = ref("");
+const typeOpen = ref(false);
+const activeTypeIndex = ref(-1);
+const filteredTypeOptions = computed(() => {
+  const term = typeQuery.value.trim().toLowerCase();
+  if (!term) return typeOptions.value;
+  return typeOptions.value.filter((option) => option.toLowerCase().includes(term));
+});
 const countryQuery = ref("");
 const countryOpen = ref(false);
 const activeCountryIndex = ref(-1);
-
-const productQuery = ref("");
-const productOpen = ref(false);
-const activeProductIndex = ref(-1);
 
 const hsQuery = ref("");
 const hsOpen = ref(false);
@@ -375,21 +367,80 @@ const filteredCountries = computed(() => {
   );
 });
 
-const filteredProducts = computed(() => {
-  const term = productQuery.value.trim().toLowerCase();
-  if (!term) return products.value;
-  return products.value.filter(
-    (product) =>
-      product.name.toLowerCase().includes(term) ||
-      product.category?.toLowerCase().includes(term),
-  );
-});
-
 const hsScopeSummary = computed(() => {
   if (!form.hsCodes.length) return "-";
   const list = form.hsCodes.map((code) => code.hscode).slice(0, 3).join(", ");
   return form.hsCodes.length > 3 ? `${list} +${form.hsCodes.length - 3}` : list;
 });
+
+function normalizeType(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function ensureTypeOption(option) {
+  const normalized = normalizeType(option);
+  if (!normalized) return;
+  if (!chargeTypes.value.includes(normalized)) {
+    chargeTypes.value = [...chargeTypes.value, normalized].sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" }),
+    );
+  }
+}
+
+function openTypeDropdown() {
+  if (typeLoading.value) return;
+  typeOpen.value = true;
+  activeTypeIndex.value = -1;
+}
+
+function closeTypeDropdown() {
+  typeOpen.value = false;
+  activeTypeIndex.value = -1;
+}
+
+function handleTypeInput() {
+  typeOpen.value = true;
+  activeTypeIndex.value = -1;
+}
+
+function moveType(step) {
+  const options = filteredTypeOptions.value;
+  if (!options.length) return;
+  activeTypeIndex.value = (activeTypeIndex.value + step + options.length) % options.length;
+}
+
+function chooseType(index) {
+  const options = filteredTypeOptions.value;
+  if (index < 0 || index >= options.length) return;
+  selectType(options[index]);
+}
+
+function selectType(option) {
+  const normalized = normalizeType(option);
+  form.taxType = normalized;
+  typeQuery.value = normalized;
+  ensureTypeOption(normalized);
+  typeOpen.value = false;
+  errors.taxType = normalized ? "" : errors.taxType;
+}
+
+function clearType() {
+  form.taxType = "";
+  typeQuery.value = "";
+  typeOpen.value = false;
+}
+
+function onTypeBlur() {
+  const normalized = normalizeType(typeQuery.value);
+  form.taxType = normalized;
+  ensureTypeOption(normalized);
+  if (!normalized) {
+    errors.taxType = "Charge type is required.";
+  } else {
+    errors.taxType = "";
+  }
+  closeTypeDropdown();
+}
 
 function openCountryDropdown() {
   countryOpen.value = true;
@@ -423,40 +474,6 @@ function clearCountry() {
   form.country = null;
   countryQuery.value = "";
   countryOpen.value = false;
-}
-
-function openProductDropdown() {
-  productOpen.value = true;
-}
-
-function onProductInput() {
-  productOpen.value = true;
-  activeProductIndex.value = -1;
-}
-
-function moveProduct(step) {
-  if (!filteredProducts.value.length) return;
-  activeProductIndex.value =
-    (activeProductIndex.value + step + filteredProducts.value.length) %
-    filteredProducts.value.length;
-}
-
-function chooseProduct(index) {
-  if (index < 0 || index >= filteredProducts.value.length) return;
-  selectProduct(filteredProducts.value[index]);
-}
-
-function selectProduct(product) {
-  form.product = product;
-  productQuery.value = product.name;
-  productOpen.value = false;
-  errors.product = "";
-}
-
-function clearProduct() {
-  form.product = null;
-  productQuery.value = "";
-  productOpen.value = false;
 }
 
 function onHsQueryChange() {
@@ -540,6 +557,20 @@ function clearHs() {
 }
 
 watch(
+  () => form.taxType,
+  (value) => {
+    const normalized = normalizeType(value);
+    if (value !== normalized) {
+      form.taxType = normalized;
+      return;
+    }
+    typeQuery.value = normalized;
+    if (normalized) ensureTypeOption(normalized);
+  },
+  { immediate: true },
+);
+
+watch(
   () => form.appliesToAllHsCodes,
   (value) => {
     if (value) {
@@ -550,13 +581,16 @@ watch(
 );
 
 function validate() {
-  errors.taxType = form.taxType?.trim() ? "" : "Charge type is required.";
+  const normalizedType = normalizeType(typeQuery.value || form.taxType);
+  form.taxType = normalizedType;
+  typeQuery.value = normalizedType;
+  ensureTypeOption(normalizedType);
+  errors.taxType = normalizedType ? "" : "Charge type is required.";
   errors.rate =
     form.rate == null || Number.isNaN(Number(form.rate))
       ? "Rate is required."
       : "";
   errors.country = form.country?.id ? "" : "Country is required.";
-  errors.product = form.product?.id ? "" : "Product is required.";
   errors.hsCodes =
     form.appliesToAllHsCodes || form.hsCodes.length
       ? ""
@@ -575,13 +609,28 @@ async function loadCountries() {
   }
 }
 
-async function loadProducts() {
+async function loadChargeTypes() {
+  typeLoading.value = true;
+  typeLoadError.value = "";
   try {
-    const { data } = await http.get("/products");
-    products.value = Array.isArray(data) ? data : [];
+    const { data } = await http.get(API_CONFIG.ENDPOINTS.DESTINATION_CHARGE_TYPES);
+    const extracted = Array.isArray(data)
+      ? data
+          .map((item) =>
+            typeof item === "string" ? item : normalizeType(item?.type),
+          )
+          .map((value) => normalizeType(value))
+          .filter(Boolean)
+      : [];
+    chargeTypes.value = [...new Set(extracted)].sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" }),
+    );
+    ensureTypeOption(form.taxType);
+    typeQuery.value = normalizeType(form.taxType);
   } catch (err) {
-    products.value = [];
-    showMessage && showMessage("warning", parseHttpError(err).message);
+    typeLoadError.value = `Unable to load charge types: ${parseHttpError(err).message}`;
+  } finally {
+    typeLoading.value = false;
   }
 }
 
@@ -590,9 +639,13 @@ async function loadCharge() {
   loading.value = true;
   try {
     const { data } = await http.get(`/destination-charges/${id.value}`);
-    form.taxType = data.taxType ?? "";
+    const normalizedType = normalizeType(data.taxType ?? "");
+    form.taxType = normalizedType;
     form.rate = data.rate ?? null;
     form.appliesToAllHsCodes = data.appliesToAllHsCodes ?? true;
+    ensureTypeOption(normalizedType);
+    typeQuery.value = normalizedType;
+    errors.taxType = normalizedType ? "" : "Charge type is required.";
 
     form.hsCodes.splice(0, form.hsCodes.length);
     if (!form.appliesToAllHsCodes && Array.isArray(data.hsCodes)) {
@@ -607,10 +660,6 @@ async function loadCharge() {
       countryQuery.value = `${data.country.name} (${data.country.isocode})`;
     }
 
-    if (data.product) {
-      form.product = data.product;
-      productQuery.value = data.product.name;
-    }
   } catch (err) {
     showMessage && showMessage("danger", parseHttpError(err).message);
   } finally {
@@ -625,7 +674,7 @@ function mapHsCodesForPayload() {
 
 function buildPayload() {
   return {
-    taxType: form.taxType?.trim() || null,
+    taxType: form.taxType || null,
     rate: form.rate == null ? null : Number(form.rate),
     appliesToAllHsCodes: form.appliesToAllHsCodes,
     hsCodes: mapHsCodesForPayload(),
@@ -636,13 +685,6 @@ function buildPayload() {
           isocode: form.country.isocode,
         }
       : null,
-    product: form.product
-      ? {
-          id: form.product.id,
-          name: form.product.name,
-          category: form.product.category,
-        }
-      : null,
   };
 }
 
@@ -650,6 +692,10 @@ async function save() {
   if (!validate()) return;
   saving.value = true;
   try {
+    const normalizedType = normalizeType(typeQuery.value || form.taxType);
+    form.taxType = normalizedType;
+    typeQuery.value = normalizedType;
+    ensureTypeOption(normalizedType);
     const payload = buildPayload();
     if (isCreate.value) {
       await http.post("/destination-charges", payload);
@@ -670,13 +716,12 @@ function goBack() {
   router.replace("/DestinationCharges");
 }
 
-function formatProductCategory(category) {
-  if (!category) return "";
-  return category.replace(/_/g, " ").toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
-}
-
 onMounted(async () => {
-  await Promise.all([loadCountries(), loadProducts()]);
+  await Promise.all([loadCountries(), loadChargeTypes()]);
   await loadCharge();
 });
 </script>
+
+
+
+

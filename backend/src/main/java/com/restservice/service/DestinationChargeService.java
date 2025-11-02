@@ -32,7 +32,6 @@ public class DestinationChargeService {
         DestinationCharge charge = repo.findById(id).orElse(null);
         if (charge != null) {
             charge.setCountry(updatedCharge.getCountry());
-            charge.setProduct(updatedCharge.getProduct());
             charge.setRate(updatedCharge.getRate());
             charge.setTaxType(updatedCharge.getTaxType());
             charge.setAppliesToAllHsCodes(updatedCharge.isAppliesToAllHsCodes());
