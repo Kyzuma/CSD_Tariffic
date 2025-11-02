@@ -3,6 +3,7 @@ package com.restservice.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -158,10 +159,10 @@ public class TariffService {
     }
 
     @Transactional
-    public Tariff findActiveConflict(Tariff candidate) {
+    public List<Tariff> findActiveConflicts(Tariff candidate) {
         if (candidate == null || candidate.getDestinationCountry() == null
                 || candidate.getDestinationCountry().getIsocode() == null) {
-            return null;
+            return List.of();
         }
 
         List<Tariff> existing;
@@ -171,11 +172,14 @@ public class TariffService {
         } else if (candidate.getDestinationCountry().getId() != null) {
             existing = repo.findByDestinationCountryId(candidate.getDestinationCountry().getId());
         } else {
-            return null;
+            return List.of();
         }
 
+        Comparator<Tariff> byStartDate = Comparator.comparing(Tariff::getStartDate,
+                Comparator.nullsLast(Comparator.naturalOrder()));
+
         return existing.stream().filter(t -> overlapsOnHsCodes(t, candidate)).filter(t -> t.getEndDate() == null)
-                .findFirst().orElse(null);
+                .sorted(byStartDate).toList();
     }
 
     @Transactional
@@ -222,18 +226,14 @@ public class TariffService {
                 continue;
             }
             if (old.getEndDate() == null) {
-                if (confirm) {
-                    old.setEndDate(newTariff.getStartDate());
-                    repo.save(old);
-                } else {
-                    throw new IllegalStateException("Conflict detected: active tariff exists. Confirm to close it.");
+                if (!confirm) {
+                    throw new IllegalStateException(
+                            "Conflict detected: active tariff exists. Confirm to proceed with creation.");
                 }
-            } else {
-                if (!newTariff.getStartDate().isAfter(old.getEndDate())) {
-                    throw new IllegalStateException("New start date must be after existing tariff period: "
-                            + old.getStartDate() + " - " + old.getEndDate());
-                }
+                continue;
             }
+            // Historical tariffs with end dates are allowed to overlap; keep for reference
+            // only.
         }
         return repo.save(newTariff);
     }

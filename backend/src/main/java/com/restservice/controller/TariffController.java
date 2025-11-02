@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -65,7 +66,7 @@ public class TariffController {
     public record ErrorResponse(String code, String message) {
     }
 
-    public record ConflictResponse(String code, String message, TariffDTO oldTariff) {
+    public record ConflictResponse(String code, String message, List<TariffDTO> oldTariffs) {
     }
 
     public record TariffPageResponse(List<TariffDTO> items, Integer nextCursor, boolean hasMore) {
@@ -128,26 +129,29 @@ public class TariffController {
             @RequestParam(defaultValue = "false") boolean confirm) {
         try {
             Tariff newTariff = fromDTO(dto);
-            Tariff existingActive = tariffService.findActiveConflict(newTariff);
+            List<Tariff> conflicts = tariffService.findActiveConflicts(newTariff);
 
-            if (existingActive != null && !confirm) {
-                if (newTariff.getStartDate().isBefore(existingActive.getStartDate())) {
-                    return ResponseEntity.badRequest()
-                            .body(new ErrorResponse("INVALID_DATA",
-                                    "New start date cannot be earlier than existing tariff start date: "
-                                            + existingActive.getStartDate()));
+            if (!conflicts.isEmpty() && !confirm) {
+                LocalDateTime earliestStart = conflicts.stream().map(Tariff::getStartDate).filter(Objects::nonNull)
+                        .min(LocalDateTime::compareTo).orElse(null);
+                if (earliestStart != null && newTariff.getStartDate() != null
+                        && newTariff.getStartDate().isBefore(earliestStart)) {
+                    return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_DATA",
+                            "New start date cannot be earlier than existing tariff start date: " + earliestStart));
                 }
 
                 String message;
-                if (existingActive.getEndDate() == null) {
-                    message = "An active tariff exists. Do you want to update it?";
+                if (conflicts.size() == 1) {
+                    message = "An active tariff exists for the selected HS codes. Create another entry?";
                 } else {
-                    message = "An active tariff exists. It will end on " + existingActive.getEndDate()
-                            + ". Do you want to update it?";
+                    message = conflicts.size()
+                            + " active tariffs exist for the selected HS codes. Create another entry?";
                 }
 
+                List<TariffDTO> conflictDtos = conflicts.stream().map(TariffDTO::from).collect(Collectors.toList());
+
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(new ConflictResponse("CONFLICT_TARIFF", message, TariffDTO.from(existingActive)));
+                        .body(new ConflictResponse("CONFLICT_TARIFF", message, conflictDtos));
             }
             Tariff created = tariffService.createWithHistory(newTariff, confirm);
             return ResponseEntity.status(HttpStatus.CREATED).body(TariffDTO.from(created));

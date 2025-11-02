@@ -113,7 +113,7 @@
       <!-- Form -->
       <div class="order-1 xl:order-2 xl:col-span-1">
         <div class="rounded-2xl border border-slate-200 bg-white">
-          <!-- Product & Import Prices -->
+          <!-- Product & Import Fees -->
           <div class="p-4">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -132,13 +132,13 @@
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Import Price</label
+                  >Import Fee</label
                 >
                 <input
                   id="input-import-price"
                   v-model="importPriceInput"
                   type="text"
-                  placeholder="Enter import price…"
+                  placeholder="Enter Import Fee…"
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
                   @focus="setActiveStep('pricing')"
                   @blur="formatImportPrice"
@@ -696,7 +696,7 @@
               <span class="font-semibold">{{ toCurrency(productPrice) }}</span>
             </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600">Import Price</span>
+              <span class="text-sm text-slate-600">Import Fee</span>
               <span class="font-semibold">{{ toCurrency(importPrice) }}</span>
             </div>
             <div class="mt-3 border-t border-slate-200 pt-3">
@@ -830,8 +830,9 @@ const buildHsCode = (chapter, heading, subheading) =>
 const normaliseRate = (raw) => {
   if (raw == null) return 0;
   const numeric = Number(raw);
-  if (!Number.isFinite(numeric) || numeric < 0) return 0;
-  return numeric <= 1 ? numeric : numeric / 100;
+  if (!Number.isFinite(numeric)) return 0;
+  const abs = Math.abs(numeric);
+  return abs <= 1 ? numeric : numeric / 100;
 };
 
 const filterLocationsByIso = (all, isoSet) =>
@@ -843,7 +844,7 @@ const steps = [
   {
     id: "pricing",
     label: "1. Costs",
-    description: "Enter product and import prices",
+    description: "Enter product and Import Fees",
   },
   {
     id: "classification",
@@ -1611,7 +1612,7 @@ const downloadExcel = () => {
     ["Destination:", form.to],
     ["PRICING DETAILS"],
     ["Product Price:", productPrice.value],
-    ["Import Price:", importPrice.value],
+    ["Import Fee:", importPrice.value],
     ["Subtotal (Before Tariff):", beforeTariff.value],
     ["CHARGE CALCULATION"],
     ["Tariff Rate:", `${displayRate.value}%`],
@@ -1686,7 +1687,7 @@ const saveTariff = async () => {
     return;
   }
   if (!importPrice.value) {
-    showMessage && showMessage("warning", "Import price is required");
+    showMessage && showMessage("warning", "Import Fee is required");
     return;
   }
   if (!selectedTariff.value) {
@@ -1875,3 +1876,4 @@ onBeforeUnmount(() => {
 });
 // #endregion
 </script>
+
