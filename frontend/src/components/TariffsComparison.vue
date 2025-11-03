@@ -9,6 +9,12 @@
     </div>
     <!-- Comparison Section -->
     <div class="mt-2 pt-8">
+      <div class="mb-8 text-center">
+        <h2 class="text-3xl font-bold text-slate-900 mb-2">
+          Compare tariff calculations
+        </h2>
+        <p class="text-slate-500">See the differences at a glance</p>
+      </div>
 
       <div class="max-w-7xl mx-auto">
         <!-- Comparison Section -->

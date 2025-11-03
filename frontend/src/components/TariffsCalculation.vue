@@ -1,88 +1,77 @@
 <template>
   <section class="p-4 sm:p-6">
     <!-- Header -->
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
-      <p class="text-slate-500">
-        Compute payable tariff using HS code and route.
-      </p>
+    <div
+      class="mb-6 flex flex-col gap-4 md:flex-row md:items-start md:justify-between"
+    >
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
+        <p class="text-slate-500">
+          Compute payable tariff using HS code and route.
+        </p>
+      </div>
+      <button
+        class="group flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 md:w-auto"
+        @click="downloadExcel"
+      >
+        <svg
+          class="w-4 h-4 transition-transform group-hover:scale-110"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+        <span>Download Excel</span>
+      </button>
     </div>
 
-    <nav
-      class="mb-6 rounded-2xl border border-slate-200 bg-white/80 p-6 shadow-sm backdrop-blur-sm"
-    >
-      <!-- Step Labels -->
-      <div class="mb-3 flex justify-between">
-        <div
-          v-for="step in visibleSteps"
+    <nav class="mb-6">
+      <ol
+        class="flex flex-nowrap gap-4 overflow-x-auto pb-2 md:pb-0 md:gap-6 md:justify-between md:overflow-visible"
+      >
+        <li
+          v-for="(step, index) in steps"
           :key="step.id"
-          class="text-center overflow-hidden"
-          :class="[
-            step.id === 'summary' && !showSummaryStep
-              ? 'w-0 opacity-0 transition-none'
-              : step.id === 'summary'
-              ? 'flex-1 transition-all duration-500 ease-in-out'
-              : 'flex-1'
-          ]"
+          class="min-w-[13rem] flex-shrink-0 md:min-w-0 md:flex-1"
         >
-          <p
-            :class="[
-              'text-xs font-semibold transition-colors whitespace-nowrap',
-              stepCompleted[step.id]
-                ? 'text-emerald-600'
-                : activeStep === step.id
-                ? 'text-brand-600'
-                : 'text-slate-400',
-            ]"
-          >
-            {{ step.label }}
-          </p>
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="relative h-2 w-full overflow-hidden rounded-full bg-slate-200">
-        <!-- Background segments -->
-        <div class="absolute inset-0 flex">
           <div
-            v-for="(step, index) in visibleSteps"
-            :key="`bg-${step.id}`"
-            class="relative overflow-hidden"
             :class="[
-              step.id === 'summary' && !showSummaryStep
-                ? 'w-0 transition-none'
-                : step.id === 'summary'
-                ? 'flex-1 transition-all duration-500 ease-in-out'
-                : 'flex-1',
-              { 'border-r border-white': index < visibleSteps.length - 1 && !(step.id === 'summary' && !showSummaryStep) }
+              'flex h-full items-center gap-3 rounded-xl border px-4 py-3 shadow-sm transition',
+              activeStep === step.id
+                ? 'border-brand-200 bg-brand-50 text-brand-700'
+                : 'border-slate-200 bg-white text-slate-500',
             ]"
           >
-            <!-- Individual segment fill -->
-            <div
-              class="absolute inset-y-0 left-0 bg-emerald-500 transition-all duration-300 ease-out"
-              :style="{ width: stepCompleted[step.id] ? '100%' : '0%' }"
-            ></div>
+            <span
+              :class="[
+                'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border text-sm font-semibold',
+                activeStep === step.id
+                  ? 'border-brand-500 bg-brand-500 text-white'
+                  : 'border-slate-300 bg-white text-slate-500',
+              ]"
+            >
+              {{ index + 1 }}
+            </span>
+            <div class="min-w-0">
+              <p
+                :class="[
+                  'text-sm font-semibold',
+                  activeStep === step.id ? 'text-brand-700' : 'text-slate-600',
+                ]"
+              >
+                {{ step.label }}
+              </p>
+              <p class="text-xs text-slate-500">{{ step.description }}</p>
+            </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Step Descriptions -->
-      <div class="mt-3 flex justify-between">
-        <div
-          v-for="step in visibleSteps"
-          :key="`desc-${step.id}`"
-          class="text-center overflow-hidden"
-          :class="[
-            step.id === 'summary' && !showSummaryStep
-              ? 'w-0 opacity-0 transition-none'
-              : step.id === 'summary'
-              ? 'flex-1 transition-all duration-500 ease-in-out'
-              : 'flex-1'
-          ]"
-        >
-          <p class="text-xs text-slate-500 whitespace-nowrap">{{ step.description }}</p>
-        </div>
-      </div>
+        </li>
+      </ol>
     </nav>
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-[0.85fr_1.6fr_0.85fr]">
@@ -876,43 +865,11 @@
               @focus="setActiveStep('summary')"
             />
             <button
-              class="group mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              class="mt-4 w-full rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               @focus="setActiveStep('summary')"
               @click="saveTariff"
             >
-              <svg
-                class="w-4 h-4 transition-transform group-hover:scale-110"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                />
-              </svg>
-              <span>Save Tariff</span>
-            </button>
-            <button
-              class="group mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
-              @click="downloadExcel"
-            >
-              <svg
-                class="w-4 h-4 transition-transform group-hover:scale-110"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              <span>Download Excel</span>
+              Save Tariff
             </button>
           </div>
         </div>
@@ -1071,22 +1028,6 @@ const activeStep = ref(steps[0].id);
 const setActiveStep = (id) => {
   activeStep.value = id;
 };
-
-// Track step completion
-const stepCompleted = computed(() => ({
-  pricing: !!(productPrice.value && importPrice.value),
-  classification: !!(form.chapter && form.heading && form.subheading),
-  route: !!(form.from && form.to),
-  summary: !!(saveName.value),
-}));
-
-// Show summary step only when user starts typing in saveName
-const showSummaryStep = computed(() => {
-  return saveName.value && saveName.value.length > 0;
-});
-
-// Visible steps - always include all steps for smooth transition
-const visibleSteps = computed(() => steps);
 
 const form = reactive({
   chapter: "",
