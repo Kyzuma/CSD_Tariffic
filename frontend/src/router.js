@@ -64,7 +64,7 @@ const routes = [
     path: "/Tariffs/add",
     name: "Create Tariffs",
     component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false },
+    meta: { requiredRole: "admin", inmenu: false },
   },
   {
     path: "/DestinationCharges",
@@ -80,13 +80,13 @@ const routes = [
     path: "/DestinationCharges/:id",
     name: "Destination Charge Details",
     component: () => import("@/components/DestinationChargesDetails.vue"),
-    meta: { inmenu: false, public: true },
+    meta: { requiredRole: "admin",inmenu: false, public: true },
   },
   {
     path: "/DestinationCharges/add",
     name: "Create Destination Charge",
     component: () => import("@/components/DestinationChargesDetails.vue"),
-    meta: { inmenu: false, public: true },
+    meta: { requiredRole: "admin", inmenu: false, public: true },
   },
   {
     path: "/auth/callback",

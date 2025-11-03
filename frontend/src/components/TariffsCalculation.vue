@@ -530,42 +530,19 @@
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Tariff Rate</label
+                  >Combined additional charges (%) </label
                 >
                 <input
-                  :value="displayRate + '%'"
+                  :value="combinedChargePercent + '%'"
                   disabled
                   class="w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
                 />
-                <p
-                  v-if="hasAdditionalCharges"
-                  class="mt-1 text-xs text-slate-500"
-                >
-                  Combined charges (tariff + add-ons):
-                  <span class="font-semibold"
-                    >{{ combinedChargePercent }}%</span
-                  >
-                </p>
               </div>
               <div>
-                <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Tariff Description</label
-                >
-                <textarea
-                  :value="selectedTariff?.description"
-                  rows="2"
-                  placeholder="..."
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
-                  disabled
-                ></textarea>
                 <div
                   v-if="selectedTariffHsLabel"
                   class="mt-1 text-xs text-slate-500"
                 >
-                  HS coverage:
-                  <span class="font-semibold text-slate-700">{{
-                    selectedTariffHsLabel
-                  }}</span>
                 </div>
                 <div
                   class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3"
@@ -864,7 +841,7 @@
             <input
               v-model="saveName"
               type="text"
-              placeholder="Enter tariff name…"
+              placeholder="Enter calculation name…"
               class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
               @focus="setActiveStep('summary')"
             />
@@ -1088,19 +1065,16 @@ const form = reactive({
   tabulationSide: "CIF",
   from: "",
   to: "",
-  userPrice: null,
 });
 
 const search = reactive({ chapter: "", heading: "", subheading: "" });
 const open = reactive({ chapter: false, heading: false, subheading: false });
 
-const internalDisplayedProductPrice = ref(); // numeric
 const displayedProductPriceInput = ref(toCurrency(0)); // masked string
 const importPriceInput = ref(toCurrency(0)); // masked string
 
 // Country/Location
 const allLocations = ref([]);
-const locations = ref([]); // full list for UI
 const sourceLocations = ref([]);
 const destinationLocations = ref([]);
 const vatRate = ref(0); //numberic
@@ -1143,6 +1117,12 @@ const selectedHsCode = computed(() => {
   if (!form.chapter || !form.heading || !form.subheading) return "";
   return buildHsCode(form.chapter, form.heading, form.subheading);
 });
+
+const chargeParams = computed(() => ({
+  hsCode: selectedHsCode.value || null,
+  originIso: getIso(form.from),
+  destinationIso: getIso(form.to),
+}));
 
 // Globe
 const globeSvg = ref(null);
@@ -1370,12 +1350,7 @@ watch(
 // #endregion
 
 // #region Computed: Pricing & Tariff
-const productPrice = computed(() => {
-  if (displayedProductPriceInput.value != null) {
-    return parseMoney(displayedProductPriceInput.value);
-  }
-  return Number(internalDisplayedProductPrice.value || 0);
-});
+const productPrice = computed(() => parseMoney(displayedProductPriceInput.value));
 
 const importPrice = computed(() => parseMoney(importPriceInput?.value));
 
@@ -1507,16 +1482,6 @@ const shouldIncludeBaseTariff = computed(
   () => !hasBilateralOptions.value && selectedTariffRate.value > 0,
 );
 
-const effectiveTariffRate = computed(() => {
-  if (selectedTradeTermLine.value) return selectedTradeTermLine.value.rate;
-  if (tradeTermLines.value.length) return tradeTermLines.value[0].rate;
-  return shouldIncludeBaseTariff.value ? selectedTariffRate.value : 0;
-});
-
-const displayRate = computed(() =>
-  +(effectiveTariffRate.value * 100).toFixed(2),
-);
-
 const tariffAmount = computed(() => {
   if (selectedTradeTermLine.value) return selectedTradeTermLine.value.amount;
   if (tradeTermLines.value.length) return tradeTermLines.value[0].amount;
@@ -1644,12 +1609,6 @@ const chargeLines = computed(() => {
   return lines;
 });
 
-const hasAdditionalCharges = computed(
-  () =>
-    otherTradeTermLines.value.length > 0 ||
-    destinationChargeLines.value.length > 0 ||
-    selectedVatCharges.value.length > 0,
-);
 // #endregion
 
 // #region HS Code & Tariff Logic
@@ -1671,6 +1630,15 @@ const setAvailableLocationsFromTariffs = (tariffs) => {
     validDest.size > 0
       ? filterLocationsByIso(allLocations.value, validDest)
       : [];
+};
+
+const resetRouteOptions = () => {
+  if (availableTariffs.value.length > 0) {
+    setAvailableLocationsFromTariffs(availableTariffs.value);
+  } else {
+    sourceLocations.value = [];
+    destinationLocations.value = [];
+  }
 };
 
 const onHsCodeChange = async (chapter, heading, subheading) => {
@@ -1747,10 +1715,7 @@ const fetchVatRateByDestination = async (destIso) => {
       `${API_CONFIG.ENDPOINTS.COUNTRY}/isocode/${destIso}`,
     );
     const data = response.data;
-  // console.log("Fetched country data:", data);
-
     vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
-  // console.log("VAT rate set to:", vatRate.value);
   } catch (err) {
     console.error("Failed to get VAT rate:", parseHttpError(err));
     vatRate.value = 0;
@@ -1767,19 +1732,16 @@ const resetChargeBreakdown = () => {
   chargeLoading.value = false;
 };
 
-const fetchChargeBreakdown = async () => {
-  const hs = selectedHsCode.value || null;
-  const originIso = getIso(form.from);
-  const destinationIso = getIso(form.to);
+const fetchChargeBreakdown = async ({ hsCode, originIso, destinationIso }) => {
   if (!destinationIso) {
     resetChargeBreakdown();
     return;
   }
 
   const params = {
-    destinationIso: destinationIso,
+    destinationIso,
   };
-  if (hs) params.hsCode = hs;
+  if (hsCode) params.hsCode = hsCode;
   if (originIso) params.originIso = originIso;
 
   const requestId = ++lastChargeRequestId;
@@ -1879,8 +1841,7 @@ const clearChapter = () => {
   subheadings.value = [];
   selectedTariff.value = null;
   availableTariffs.value = [];
-  sourceLocations.value = [];
-  destinationLocations.value = [];
+  resetRouteOptions();
   resetChargeBreakdown();
 };
 const clearHeading = () => {
@@ -1889,8 +1850,7 @@ const clearHeading = () => {
   subheadings.value = [];
   selectedTariff.value = null;
   availableTariffs.value = [];
-  sourceLocations.value = [];
-  destinationLocations.value = [];
+  resetRouteOptions();
   resetChargeBreakdown();
 };
 const clearSubheading = () => {
@@ -1906,13 +1866,7 @@ const clearCountries = () => {
   selectedTariff.value = null;
   vatRate.value = 0;
   resetChargeBreakdown();
-
-  if (availableTariffs.value.length > 0) {
-    setAvailableLocationsFromTariffs(availableTariffs.value);
-  } else {
-    sourceLocations.value = [];
-    destinationLocations.value = [];
-  }
+  resetRouteOptions();
 };
 // #endregion
 
@@ -1932,13 +1886,11 @@ const onDocClick = (e) => {
 // #region Price Formatting
 const formatDisplayedProductPrice = () => {
   const numeric = parseMoney(displayedProductPriceInput.value);
-  internalDisplayedProductPrice.value = numeric;
   displayedProductPriceInput.value = toCurrency(numeric);
 };
 
 const formatImportPrice = () => {
   const numeric = parseMoney(importPriceInput.value);
-  form.userPrice = numeric;
   importPriceInput.value = toCurrency(numeric);
 };
 // #endregion
@@ -1956,7 +1908,6 @@ const generateHsCode = async () => {
       request: productName.value,
     });
 
-  // console.log(data.hscode);
 
     suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
   } catch (err) {
@@ -2020,11 +1971,10 @@ const downloadExcel = () => {
     ["Import Fee:", importPrice.value],
     ["Subtotal (Before Tariff):", beforeTariff.value],
     ["CHARGE CALCULATION"],
-    ["Tariff Rate:", `${displayRate.value}%`],
+    ["Tariff Rate:", `${combinedChargePercent.value}%`],
     ["Tariff Amount:", tariffAmount.value],
     ["Other Trade Term Charges:", otherTradeTermAmount.value],
     ["Destination Charges:", destinationChargeAmount.value],
-    ["Combined Charge Rate:", `${combinedChargePercent.value}%`],
     ["Total Charges Amount:", totalChargeAmount.value],
     ["VAT Amount:", vatTotal.value],
     ["Grand Total:", total.value],
@@ -2039,7 +1989,6 @@ const clearForm = () => {
   form.subheading = "";
   form.from = "";
   form.to = "";
-  form.userPrice = null;
 
   // Clear search inputs
   search.chapter = "";
@@ -2054,7 +2003,6 @@ const clearForm = () => {
   // Clear price inputs
   displayedProductPriceInput.value = toCurrency(0);
   importPriceInput.value = toCurrency(0);
-  internalDisplayedProductPrice.value = null;
 
   // Clear save name
   saveName.value = "";
@@ -2068,9 +2016,8 @@ const clearForm = () => {
   selectedTariff.value = null;
 
   // Clear location data
-  sourceLocations.value = [];
-  destinationLocations.value = [];
   vatRate.value = 0;
+  resetRouteOptions();
   resetChargeBreakdown();
   chargeLoading.value = false;
   chargeError.value = "";
@@ -2101,20 +2048,10 @@ const saveTariff = async () => {
   }
 
   let me = JSON.parse(sessionStorage.getItem("me"));
-  // console.log("Me:", me);
   // Get UUID of User
   let uuid = me.sub;
 
   // Details to save into DB
-  // console.log("Tariff data:", {
-  //   tariffName: saveName.value,
-  //   productPrice: productPrice.value,
-  //   importPrice: importPrice.value,
-  //   uuid: uuid,
-  //   tariff: {
-  //     tariffId: selectedTariff.value.id,
-  //   },
-  // });
 
   // Call backend API to save tariff
   try {
@@ -2161,6 +2098,40 @@ const renderGlobe = () => {
 // #endregion
 
 // #region Watchers
+const syncSelectionWithOptions = (
+  options,
+  selectionRef,
+  touchedRef,
+  pickDefaultKeys = (opts) => opts.map((option) => option.key),
+) => {
+  if (!options.length) {
+    if (selectionRef.value.size) {
+      selectionRef.value = new Set();
+    }
+    return;
+  }
+
+  const optionKeys = options.map((option) => option.key);
+  const optionKeySet = new Set(optionKeys);
+
+  const filtered = new Set(
+    [...selectionRef.value].filter((key) => optionKeySet.has(key)),
+  );
+
+  if (filtered.size !== selectionRef.value.size) {
+    if (!filtered.size) {
+      touchedRef.value = false;
+    }
+    selectionRef.value = filtered;
+    return;
+  }
+
+  if (!filtered.size && !touchedRef.value) {
+    const defaults = pickDefaultKeys(options);
+    selectionRef.value = new Set(defaults.length ? defaults : optionKeys);
+  }
+};
+
 watch(selectedBilateralTypes, (set) => {
   persistSelection(STORAGE_KEYS.bilateral, set);
 });
@@ -2172,22 +2143,11 @@ watch(selectedDestinationTypes, (set) => {
 watch(
   bilateralOptions,
   (options) => {
-    const optionKeysArray = options.map((option) => option.key);
-    const optionKeys = new Set(optionKeysArray);
-    const current = selectedBilateralTypes.value;
-    const filtered = new Set(
-      [...current].filter((key) => optionKeys.has(key)),
+    syncSelectionWithOptions(
+      options,
+      selectedBilateralTypes,
+      bilateralTouched,
     );
-    if (filtered.size !== current.size) {
-      if (filtered.size === 0 && options.length) {
-        bilateralTouched.value = false;
-      }
-      selectedBilateralTypes.value = filtered;
-      return;
-    }
-    if (!filtered.size && options.length && !bilateralTouched.value) {
-      selectedBilateralTypes.value = new Set(optionKeysArray);
-    }
   },
   { immediate: true },
 );
@@ -2195,26 +2155,13 @@ watch(
 watch(
   destinationOptions,
   (options) => {
-    const optionKeysArray = options.map((option) => option.key);
-    const optionKeys = new Set(optionKeysArray);
-    const current = selectedDestinationTypes.value;
-    const filtered = new Set(
-      [...current].filter((key) => optionKeys.has(key)),
+    syncSelectionWithOptions(
+      options,
+      selectedDestinationTypes,
+      destinationTouched,
+      (opts) =>
+        opts.filter((option) => !option.isVat).map((option) => option.key),
     );
-    if (filtered.size !== current.size) {
-      if (filtered.size === 0 && options.length) {
-        destinationTouched.value = false;
-      }
-      selectedDestinationTypes.value = filtered;
-      return;
-    }
-    if (!filtered.size && options.length && !destinationTouched.value) {
-      const defaultKeys = options
-        .filter((option) => !option.isVat)
-        .map((option) => option.key);
-      const fallback = defaultKeys.length ? defaultKeys : optionKeysArray;
-      selectedDestinationTypes.value = new Set(fallback);
-    }
   },
   { immediate: true },
 );
@@ -2228,37 +2175,58 @@ watch(
 watch(
   () => form.from,
   (newFrom) => {
-    if (!newFrom) return;
     const sourceIso = getIso(newFrom);
-    filterDestinationsBySource(sourceIso);
     const destIso = getIso(form.to);
-    if (destIso) updateTariffRate(sourceIso, destIso);
+    if (!sourceIso) {
+      updateTariffRate(null, destIso);
+      if (destIso) {
+        filterSourcesByDestination(destIso);
+      } else {
+        resetRouteOptions();
+      }
+      return;
+    }
+    filterDestinationsBySource(sourceIso);
+    updateTariffRate(sourceIso, destIso);
   },
 );
 
 watch(
   () => form.to,
-  (newTo) => {
-    if (!newTo) return;
+  (newTo, oldTo) => {
     const destIso = getIso(newTo);
-    filterSourcesByDestination(destIso);
+    const prevDestIso = getIso(oldTo);
     const sourceIso = getIso(form.from);
-    if (sourceIso) updateTariffRate(sourceIso, destIso);
-    fetchVatRateByDestination(destIso);
+    if (!destIso) {
+      vatRate.value = 0;
+      updateTariffRate(sourceIso, null);
+      if (sourceIso) {
+        filterDestinationsBySource(sourceIso);
+      } else {
+        resetRouteOptions();
+      }
+      return;
+    }
+    filterSourcesByDestination(destIso);
+    updateTariffRate(sourceIso, destIso);
+    if (destIso !== prevDestIso) {
+      fetchVatRateByDestination(destIso);
+    }
   },
 );
 
-watch([() => form.from, () => form.to], () => renderGlobe());
+watch([() => getIso(form.from), () => getIso(form.to)], () => renderGlobe());
 
 watch(
-  [selectedHsCode, () => getIso(form.from), () => getIso(form.to)],
-  ([, , destinationIso]) => {
-    if (!destinationIso) {
+  chargeParams,
+  (params) => {
+    if (!params.destinationIso) {
       resetChargeBreakdown();
       return;
     }
-    fetchChargeBreakdown();
+    void fetchChargeBreakdown(params);
   },
+  { immediate: true },
 );
 
 watch(
@@ -2303,7 +2271,6 @@ onMounted(async () => {
     }));
 
     allLocations.value = locationList;
-    locations.value = locationList;
     sourceLocations.value = [];
     destinationLocations.value = [];
 
@@ -2339,4 +2306,3 @@ onBeforeUnmount(() => {
 });
 // #endregion
 </script>
-
