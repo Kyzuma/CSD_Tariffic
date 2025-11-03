@@ -102,14 +102,26 @@ const loadTariffs = async () => {
     // tariffs.value = await response.json()
 
     // Get UUID of User
-    let me = JSON.parse(sessionStorage.getItem("me"));
-    let uuid = me.sub;
+    const meRaw = sessionStorage.getItem("me");
+    if (!meRaw) {
+      tariffs.value = [];
+      return;
+    }
+    const me = JSON.parse(meRaw);
+    const uuid = me?.sub;
+    if (!uuid) {
+      tariffs.value = [];
+      return;
+    }
 
     // Retrieve data from backend API
     const response = await http.get(
       `${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}?uuid=${uuid}`,
     );
-    tariffs.value = response.data;
+    tariffs.value = (response.data ?? []).map((item) => ({
+      ...item,
+      rate: Number(item.rate ?? item.tariffRate ?? 0),
+    }));
   } catch (error) {
     console.error("Failed to load tariffs:", error);
     showMessage && showMessage("error", "Failed to load tariffs");
@@ -126,7 +138,9 @@ const comparison = ref([
     importPrice: "",
     hsCode: "",
     originCountry: "",
+    originCountryIso: "",
     destinationCountry: "",
+    destinationCountryIso: "",
     rate: "",
   },
   {
@@ -135,7 +149,9 @@ const comparison = ref([
     importPrice: "",
     hsCode: "",
     originCountry: "",
+    originCountryIso: "",
     destinationCountry: "",
+    destinationCountryIso: "",
     rate: "",
   },
 ]);
@@ -145,7 +161,10 @@ const comparison = ref([
 const resolveHsLabel = (tariff) => {
   if (!tariff) return "";
   if (typeof tariff.hsCode === "string" && tariff.hsCode.length) {
-    return tariff.hsCode === "ALL" ? "All HS codes" : tariff.hsCode;
+    return tariff.hsCode.toUpperCase() === "ALL" ? "All HS codes" : tariff.hsCode;
+  }
+  if (typeof tariff.hsCodeLabel === "string" && tariff.hsCodeLabel.length) {
+    return tariff.hsCodeLabel;
   }
   if (tariff.appliesToAllHsCodes) return "All HS codes";
   if (Array.isArray(tariff.hsCodes) && tariff.hsCodes.length) {
@@ -161,6 +180,11 @@ const resolveHsLabel = (tariff) => {
   return single || "";
 };
 
+const formatCountryDisplay = (name, iso) => {
+  if (name && iso) return `${name} (${iso})`;
+  return name || iso || "";
+};
+
 const loadComparison = (index, tariffId) => {
   // Load from selected tariff
   const selectedTariff = tariffs.value.find((tariff) => tariff.id == tariffId);
@@ -170,9 +194,17 @@ const loadComparison = (index, tariffId) => {
       productPrice: selectedTariff.productPrice,
       importPrice: selectedTariff.importPrice,
       hsCode: resolveHsLabel(selectedTariff),
-      originCountry: selectedTariff.originCountry,
-      destinationCountry: selectedTariff.destinationCountry,
-      rate: selectedTariff.rate,
+      originCountry: formatCountryDisplay(
+        selectedTariff.originCountry,
+        selectedTariff.originCountryIso,
+      ),
+      originCountryIso: selectedTariff.originCountryIso ?? "",
+      destinationCountry: formatCountryDisplay(
+        selectedTariff.destinationCountry,
+        selectedTariff.destinationCountryIso,
+      ),
+      destinationCountryIso: selectedTariff.destinationCountryIso ?? "",
+      rate: Number(selectedTariff.rate ?? selectedTariff.tariffRate ?? 0),
     };
   }
 };
@@ -190,7 +222,9 @@ const addComparison = () => {
     importPrice: "",
     hsCode: "",
     originCountry: "",
+    originCountryIso: "",
     destinationCountry: "",
+    destinationCountryIso: "",
     rate: "",
   });
 };
@@ -202,7 +236,9 @@ const clearComparison = (index) => {
     importPrice: "",
     hsCode: "",
     originCountry: "",
+    originCountryIso: "",
     destinationCountry: "",
+    destinationCountryIso: "",
     rate: "",
   };
 };
@@ -211,4 +247,3 @@ const removeComparison = (index) => {
   comparison.value.splice(index, 1);
 };
 </script>
-

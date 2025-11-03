@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
+
+import org.springframework.util.StringUtils;
 
 @RestController
 @RequestMapping(path = "/usersavedtariffs")
@@ -33,16 +34,22 @@ public class UserSavedTariffsController {
     }
 
     public record UserSavedTariffsDTO(Integer id, String tariffName, BigDecimal productPrice, BigDecimal importPrice,
-            String hsCode, String originCountry, String destinationCountry, BigDecimal rate) {
+            String hsCode, String originCountry, String originCountryIso, String destinationCountry,
+            String destinationCountryIso, BigDecimal rate) {
         static UserSavedTariffsDTO from(UserSavedTariffs ust) {
-            String hsCodeLabel = "All HS codes";
-            if (ust.getTariff() != null && !ust.getTariff().isAppliesToAllHsCodes()) {
-                hsCodeLabel = ust.getTariff().getHsCodes().stream().map(code -> code.getHsCode()).sorted()
-                        .collect(Collectors.joining(", "));
-            }
+            String hsCodeLabel = StringUtils.hasText(ust.getHsCodeLabel()) ? ust.getHsCodeLabel() : "All HS codes";
+            String originCountry = StringUtils.hasText(ust.getOriginCountryName()) ? ust.getOriginCountryName() : "";
+            String originIso = StringUtils.hasText(ust.getOriginCountryIso()) ? ust.getOriginCountryIso() : "";
+            String destinationCountry = StringUtils.hasText(ust.getDestinationCountryName())
+                    ? ust.getDestinationCountryName()
+                    : "";
+            String destinationIso = StringUtils.hasText(ust.getDestinationCountryIso())
+                    ? ust.getDestinationCountryIso()
+                    : "";
+            BigDecimal rate = ust.getTariffRate();
             return new UserSavedTariffsDTO(ust.getId(), ust.getTariffName(), ust.getProductPrice(),
-                    ust.getImportPrice(), hsCodeLabel, ust.getTariff().getOriginCountry().getName(),
-                    ust.getTariff().getDestinationCountry().getName(), ust.getTariff().getRate());
+                    ust.getImportPrice(), hsCodeLabel, originCountry, originIso, destinationCountry, destinationIso,
+                    rate);
         }
     }
 

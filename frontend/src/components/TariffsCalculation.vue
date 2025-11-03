@@ -2055,22 +2055,41 @@ const saveTariff = async () => {
 
   // Call backend API to save tariff
   try {
-    await http.post(`${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}`, {
+    const origin = selectedTariff.value?.originCountry ?? null;
+    const destination = selectedTariff.value?.destinationCountry ?? null;
+    const hsLabel = selectedHsCode.value || selectedTariffHsLabel.value;
+    const totalRate =
+      typeof combinedChargePercent.value === "number"
+        ? Number((combinedChargePercent.value / 100).toFixed(6))
+        : null;
+    const payload = {
       tariffName: saveName.value,
       productPrice: productPrice.value,
       importPrice: importPrice.value,
       uuid: uuid,
-      tariff: {
-        tariffId: selectedTariff.value.id,
-      },
+      originCountryName: origin?.name ?? null,
+      originCountryIso: origin?.isocode ?? null,
+      destinationCountryName: destination?.name ?? null,
+      destinationCountryIso: destination?.isocode ?? null,
+      hsCodeLabel: hsLabel || null,
+      tariffRate:
+        totalRate != null
+          ? totalRate
+          : selectedTariff.value?.rate ?? null,
+    };
+
+    await http.post(`${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}`, {
+      ...payload,
     });
 
     // Clear all form variables after successful save
     clearForm();
     showMessage && showMessage("success", "Tariff saved");
   } catch (err) {
-    console.error("Failed to save tariff:", parseHttpError(err));
-    showMessage && showMessage("error", "Failed to save tariff");
+    const parsed = parseHttpError(err);
+    console.error("Failed to save tariff:", parsed);
+    showMessage &&
+      showMessage("error", parsed?.message || "Failed to save tariff");
   }
 };
 // #endregion
