@@ -19,7 +19,6 @@
       />
       <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
         <RouterView />
-        <ChatbotPopup />
         <ToastTariff />
       </main>
     </div>
