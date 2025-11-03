@@ -706,7 +706,6 @@
                           v-for="line in tradeTermLines"
                           :key="line.key"
                           class="rounded-lg bg-white px-3 py-2 shadow-sm"
-                          :class="line.isSelected ? 'ring-1 ring-brand-200' : ''"
                         >
                           <button
                             type="button"
@@ -717,12 +716,6 @@
                               <p class="text-sm font-medium text-slate-700">
                                 {{ line.type || "Trade term" }} @
                                 {{ line.ratePercent }}%
-                              </p>
-                              <p
-                                v-if="line.isSelected"
-                                class="text-xs font-medium text-emerald-600"
-                              >
-                                Selected tariff
                               </p>
                             </div>
                             <div class="flex items-center gap-2">
