@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import { fetchMe as apiFetchMe } from "@/lib/authApi";
+import { connectWebSocket, disconnectWebSocket } from "@/lib/websocketService";
 
 const STORAGE_KEY = "me";
 
@@ -28,11 +29,24 @@ export const useAuthStore = defineStore("auth", () => {
     if (v == null) {
       sessionStorage.removeItem(STORAGE_KEY);
       me.value = null;
+      // Disconnect WebSocket on logout
+      disconnectWebSocket();
       return;
     }
     me.value = v;
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(v));
+      
+      // Connect WebSocket on successful login
+      const userId = v.sub || v.userId || v.id;
+      if (userId) {
+        try {
+
+          connectWebSocket(userId);
+        } catch (error) {
+          console.warn("[AuthStore] WebSocket connection failed, continuing without notifications:", error.message);
+        }
+      }
     } catch (e) {
       console.error("Failed to write me to sessionStorage", e);
     }

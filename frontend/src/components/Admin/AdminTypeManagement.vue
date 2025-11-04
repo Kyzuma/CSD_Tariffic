@@ -129,7 +129,32 @@
           <li v-if="!chargeTypes.length" class="py-6 text-sm text-slate-400">No types defined yet.</li>
         </ul>
       </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-semibold text-slate-900">Notification Alert </h2>
+        <p class="text-sm text-slate-500">
+          The number of days in advance to alert users about upcoming tariffs.
+        </p>
+
+        <form class="mt-4 flex gap-2" @submit.prevent="updateNotificationInterval">
+          <select
+            v-model="notificationInterval"
+            placeholder="Select days in advance…"
+            class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
+          >
+            <option v-for="day in notificationDays" :key="day" :value="day">{{ day }} day(s)</option>
+          </select>
+          <button
+            type="submit"
+            class="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-brand-700 disabled:opacity-50"
+          >
+            Update
+          </button>
+        </form>
+        <p v-if="errors.notification" class="mt-2 text-sm text-warning">{{ errors.notification }}</p>
+      </div>
     </div>
+    
   </section>
 </template>
 
@@ -157,6 +182,9 @@ const errors = ref({ trade: "", charge: "" });
 const sortedTradeTypes = computed(() => [...tradeTypes.value].sort());
 const sortedChargeTypes = computed(() => [...chargeTypes.value].sort());
 
+const notificationInterval = ref(3);
+const notificationDays = ref([1, 2, 3, 4, 5, 7, 14, 30, 60, 90]);
+
 const normalize = (value) => (value ?? "").trim();
 
 const handleError = (err, fallback) => {
@@ -167,12 +195,14 @@ const handleError = (err, fallback) => {
 
 const fetchTypes = async () => {
   try {
-    const [tradeRes, chargeRes] = await Promise.all([
+    const [tradeRes, chargeRes, notificationRes] = await Promise.all([
       http.get(API_CONFIG.ENDPOINTS.TRADE_TERM_TYPES),
       http.get(API_CONFIG.ENDPOINTS.DESTINATION_CHARGE_TYPES),
+      http.get(API_CONFIG.ENDPOINTS.NOTIFICATION_INTERVAL),
     ]);
     tradeTypes.value = Array.isArray(tradeRes.data) ? tradeRes.data : [];
     chargeTypes.value = Array.isArray(chargeRes.data) ? chargeRes.data : [];
+    notificationInterval.value = parseInt(notificationRes.data);
   } catch (err) {
     handleError(err, "Failed to load type definitions");
   }
@@ -298,5 +328,14 @@ const saveChargeEdit = async () => {
   }
 };
 
+const updateNotificationInterval = async () => {
+  try {
+    await http.put(API_CONFIG.ENDPOINTS.NOTIFICATION_INTERVAL, { days: notificationInterval.value });
+    showMessage?.("success", "Notification interval updated to " + notificationInterval.value + " day(s) in advance.");
+  } catch (err) {
+    errors.value.notification = handleError(err, "Unable to update notification interval.");
+    showMessage?.("error", "Unable to update notification interval.");
+  }
+};
 onMounted(fetchTypes);
 </script>

@@ -183,6 +183,28 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
     @EntityGraph(attributePaths = {"hsCodes", "hsCodes.hsHeading", "destinationCountry", "originCountry"})
     List<Tariff> findTop5ByEndDateAfterOrderByEndDateAsc(LocalDateTime currentDate);
 
+    @Query("""
+            SELECT DISTINCT t FROM Tariff t
+            LEFT JOIN FETCH t.hsCodes h
+            LEFT JOIN FETCH h.hsHeading
+            JOIN FETCH t.destinationCountry
+            LEFT JOIN FETCH t.originCountry
+            WHERE FUNCTION('DATE', t.startDate) = FUNCTION('DATE', :today)
+            """)
+    List<Tariff> findByStartDateToday(@Param("today") LocalDateTime today);
+
+    @Query("""
+            SELECT DISTINCT t FROM Tariff t
+            LEFT JOIN FETCH t.hsCodes h
+            LEFT JOIN FETCH h.hsHeading
+            JOIN FETCH t.destinationCountry
+            LEFT JOIN FETCH t.originCountry
+            WHERE t.startDate >= :startDate
+              AND t.startDate <= :maxStartDate
+            """)
+    List<Tariff> findByStartDateBetween(@Param("startDate") LocalDateTime startDate,
+            @Param("maxStartDate") LocalDateTime maxStartDate);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Tariff t SET t.type = :newType WHERE t.type = :oldType")
     int updateType(@Param("oldType") String oldType, @Param("newType") String newType);

@@ -1,5 +1,6 @@
 package com.restservice.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 import jakarta.persistence.Column;
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "hs_category")
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties({"hsHeadings"})
 public class HsCategory {
 
     @Id

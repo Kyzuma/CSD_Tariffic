@@ -1,8 +1,8 @@
 package com.restservice.service;
 
 import com.restservice.model.DestinationChargeType;
+import com.restservice.repository.DestinationChargeRepository;
 import com.restservice.repository.DestinationChargeTypeRepository;
-import com.restservice.repository.TaxRepository;
 import jakarta.transaction.Transactional;
 import java.util.Comparator;
 import java.util.List;
@@ -12,11 +12,12 @@ import org.springframework.stereotype.Service;
 public class DestinationChargeTypeService {
 
     private final DestinationChargeTypeRepository repository;
-    private final TaxRepository taxRepository;
+    private final DestinationChargeRepository destinationChargeRepository;
 
-    public DestinationChargeTypeService(DestinationChargeTypeRepository repository, TaxRepository taxRepository) {
+    public DestinationChargeTypeService(DestinationChargeTypeRepository repository,
+            DestinationChargeRepository destinationChargeRepository) {
         this.repository = repository;
-        this.taxRepository = taxRepository;
+        this.destinationChargeRepository = destinationChargeRepository;
     }
 
     public List<String> findAll() {
@@ -49,7 +50,7 @@ public class DestinationChargeTypeService {
 
         repository.save(new DestinationChargeType(target));
         repository.flush();
-        taxRepository.updateType(current, target);
+        destinationChargeRepository.updateType(current, target);
         repository.deleteById(current);
     }
 

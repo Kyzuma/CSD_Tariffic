@@ -3,6 +3,7 @@ package com.restservice.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,10 +26,12 @@ import com.restservice.repository.TariffRepository;
 
 @Service
 public class TariffService {
-    private TariffRepository repo;
+    private final TariffRepository repo;
+    private final BilateralTradeTermTypeService tradeTermTypeService;
 
-    public TariffService(TariffRepository repo) {
+    public TariffService(TariffRepository repo, BilateralTradeTermTypeService tradeTermTypeService) {
         this.repo = repo;
+        this.tradeTermTypeService = tradeTermTypeService;
     }
 
     // Get the list of all Tariffs
@@ -88,7 +91,20 @@ public class TariffService {
             existing.setDescription(updatedTariff.getDescription());
             existing.setStartDate(updatedTariff.getStartDate());
             existing.setEndDate(updatedTariff.getEndDate());
-            existing.setType(updatedTariff.getType());
+
+            String existingType = existing.getType();
+            String incomingType = updatedTariff.getType();
+            if (incomingType != null && !incomingType.isBlank()) {
+                String normalizedIncoming = tradeTermTypeService.requireExisting(incomingType);
+                if (existingType != null && !existingType.equals(normalizedIncoming)) {
+                    throw new IllegalArgumentException("Trade term type cannot be changed once created.");
+                }
+                existingType = normalizedIncoming;
+            } else if (existingType == null || existingType.isBlank()) {
+                throw new IllegalArgumentException("Trade term type is required.");
+            }
+            existingType = tradeTermTypeService.requireExisting(existingType);
+            existing.setType(existingType);
             existing.setAppliesToAllHsCodes(updatedTariff.isAppliesToAllHsCodes());
             existing.getHsCodes().clear();
             if (!existing.isAppliesToAllHsCodes() && updatedTariff.getHsCodes() != null) {
@@ -117,6 +133,17 @@ public class TariffService {
         return repo.findActiveTariffs(LocalDateTime.now());
     }
 
+    public List<Tariff> findByStartDateToday() {
+        return repo.findByStartDateToday(LocalDateTime.now());
+    }
+
+    public List<Tariff> findByStartDate(LocalDateTime startDate, LocalDateTime endDate) {
+        if (startDate == null || endDate == null) {
+            return List.of();
+        }
+        return repo.findByStartDateBetween(startDate, endDate);
+    }
+
     public List<Tariff> findByHsCodeAndDestinationCountry(HsCode hsCode, Country destination) {
         if (hsCode == null || destination == null || destination.getId() == null) {
             return List.of();
@@ -139,10 +166,10 @@ public class TariffService {
     }
 
     @Transactional
-    public Tariff findActiveConflict(Tariff candidate) {
+    public List<Tariff> findActiveConflicts(Tariff candidate) {
         if (candidate == null || candidate.getDestinationCountry() == null
                 || candidate.getDestinationCountry().getIsocode() == null) {
-            return null;
+            return List.of();
         }
 
         List<Tariff> existing;
@@ -152,11 +179,14 @@ public class TariffService {
         } else if (candidate.getDestinationCountry().getId() != null) {
             existing = repo.findByDestinationCountryId(candidate.getDestinationCountry().getId());
         } else {
-            return null;
+            return List.of();
         }
 
+        Comparator<Tariff> byStartDate = Comparator.comparing(Tariff::getStartDate,
+                Comparator.nullsLast(Comparator.naturalOrder()));
+
         return existing.stream().filter(t -> overlapsOnHsCodes(t, candidate)).filter(t -> t.getEndDate() == null)
-                .findFirst().orElse(null);
+                .sorted(byStartDate).toList();
     }
 
     @Transactional
@@ -183,9 +213,8 @@ public class TariffService {
             newTariff.getHsCodes().clear();
         }
 
-        if (newTariff.getType() == null || newTariff.getType().isBlank()) {
-            newTariff.setType("tariff");
-        }
+        String normalizedType = tradeTermTypeService.requireExisting(newTariff.getType());
+        newTariff.setType(normalizedType);
 
         if (newTariff.getEndDate() != null && !newTariff.getEndDate().isAfter(newTariff.getStartDate())) {
             throw new IllegalStateException("End date must be after start date for the new tariff.");
@@ -204,18 +233,14 @@ public class TariffService {
                 continue;
             }
             if (old.getEndDate() == null) {
-                if (confirm) {
-                    old.setEndDate(newTariff.getStartDate());
-                    repo.save(old);
-                } else {
-                    throw new IllegalStateException("Conflict detected: active tariff exists. Confirm to close it.");
+                if (!confirm) {
+                    throw new IllegalStateException(
+                            "Conflict detected: active tariff exists. Confirm to proceed with creation.");
                 }
-            } else {
-                if (!newTariff.getStartDate().isAfter(old.getEndDate())) {
-                    throw new IllegalStateException("New start date must be after existing tariff period: "
-                            + old.getStartDate() + " - " + old.getEndDate());
-                }
+                continue;
             }
+            // Historical tariffs with end dates are allowed to overlap; keep for reference
+            // only.
         }
         return repo.save(newTariff);
     }

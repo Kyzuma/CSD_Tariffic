@@ -8,8 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.ManyToOne;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -19,7 +19,7 @@ import java.util.Set;
 @Entity
 @Table(name = "destination_charges")
 @Data
-public class Tax {
+public class DestinationCharge {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,10 +28,6 @@ public class Tax {
     @ManyToOne
     @JoinColumn(name = "country_id")
     private Country country;
-
-    @ManyToOne
-    @JoinColumn(name = "product_id")
-    private Product product;
 
     @Column(name = "tax_type", nullable = false)
     private String taxType;

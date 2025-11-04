@@ -1,8 +1,5 @@
 package com.restservice.model;
 
-import java.math.BigDecimal;
-
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,9 +20,6 @@ public class Country {
     private Long id;
     private String name;
     private String isocode;
-
-    @Column(name = "vat_rate", precision = 5, scale = 2)
-    private BigDecimal vatRate;
 
     public Country() {
     }
