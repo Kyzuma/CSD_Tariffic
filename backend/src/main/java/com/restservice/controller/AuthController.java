@@ -400,6 +400,8 @@ public class AuthController {
                 req.attributes().forEach((k, v) -> {
                     if (v != null) {
                         attrs.add(AttributeType.builder().name(k).value(v).build());
+                    } else {
+                        attrs.add(AttributeType.builder().name(k).value("").build());
                     }
                 });
             }

@@ -43,7 +43,7 @@
         </div>
       </div>
 
-      <!-- Import Price -->
+      <!-- Import Fee -->
       <div class="py-4 hover:bg-slate-50 rounded-lg transition-colors h-16">
         <div
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
@@ -157,11 +157,10 @@ const currency = (n) =>
   }).format(Number(n || 0));
 
 const rateDisplay = computed(() => {
-  if (props.comparisonData.rate) {
-    const rate = parseFloat(props.comparisonData.rate) || 0;
-    return `${(rate * 100).toFixed(1)}%`;
-  }
-  return "0%";
+  const rate = Number(props.comparisonData.rate);
+  if (!Number.isFinite(rate)) return "0%";
+  const percent = Math.abs(rate) <= 1 ? rate * 100 : rate;
+  return `${percent.toFixed(1)}%`;
 });
 
 const subtotal = computed(() => {
@@ -177,8 +176,10 @@ const subtotal = computed(() => {
 });
 
 const tariffAmount = computed(() => {
-  const rate = parseFloat(props.comparisonData.rate) || 0;
-  return subtotal.value * rate;
+  const rate = Number(props.comparisonData.rate);
+  if (!Number.isFinite(rate)) return 0;
+  const normalized = Math.abs(rate) <= 1 ? rate : rate / 100;
+  return subtotal.value * normalized;
 });
 
 const total = computed(() => {
@@ -199,3 +200,4 @@ const handleRemove = () => {
   emit("removeComparison", props.index);
 };
 </script>
+

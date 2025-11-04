@@ -19,7 +19,7 @@
       />
       <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
         <RouterView />
-        <ChatbotPopup />
+        <ToastTariff />
       </main>
     </div>
     <div id="snackbar"></div>
@@ -27,12 +27,15 @@
 </template>
 
 <script setup>
-import { ref, provide, computed } from "vue";
+import { ref, provide, computed, onMounted } from "vue";
 import { useRoute, RouterView } from "vue-router";
 import Sidebar from "@/components/Sidebar.vue";
 import TopBar from "@/components/TopBar.vue";
 import ChatbotPopup from "./components/AskJamie.vue";
+import ToastTariff from "./components/ToastTariff.vue";
 import { showMessage } from "@/lib/snackbar";
+import { setNotificationCallback } from "@/lib/websocketService";
+import { $toast } from "./components/ToastTariff.vue";
 
 const route = useRoute();
 const sidebarRef = ref(null);
@@ -40,6 +43,16 @@ const sidebarRef = ref(null);
 provide("showMessage", showMessage);
 
 const isAuthLayout = computed(() => route.meta.layout === "auth");
+
+const handleTariffNotification = (notificationMessage) => {
+  console.log('[App] Global notification received:', notificationMessage);
+  // Show notification using ToastTariff
+  $toast(notificationMessage, 5000);
+};
+
+onMounted(() => {
+  setNotificationCallback(handleTariffNotification);
+});
 
 const onToggleSidebar = () => {
   sidebarRef.value?.toggleSidebar();

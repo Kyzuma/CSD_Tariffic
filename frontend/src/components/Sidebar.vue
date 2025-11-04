@@ -13,7 +13,11 @@
       class="flex items-center justify-between gap-2 p-4 border-b border-slate-100 shrink-0"
     >
       <div class="flex items-center gap-2 font-semibold">
-        <div class="h-8 w-8 rounded-xl bg-brand-600"></div>
+        <div class="grid place-items-center w-10 h-10 rounded-xl bg-brand-500 text-white shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
         <span
           class="truncate transition-opacity duration-200"
           :class="
@@ -22,7 +26,7 @@
               : 'opacity-0 pointer-events-none select-none'
           "
         >
-          Tarriffic
+          Tariff Tubbies
         </span>
       </div>
 
@@ -75,7 +79,11 @@
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="linkActive(item) ? 'bg-brand-200' : ''"
             >
-              <span class="text-lg">{{ item.icon || "🏷️" }}</span>
+              <component
+                :is="getIcon(item.icon)"
+                class="h-5 w-5 text-inherit"
+                aria-hidden="true"
+              />
             </span>
 
             <span
@@ -109,7 +117,11 @@
               class="grid place-items-center w-8 h-8 rounded-lg transition-colors shrink-0 bg-brand-50 group-hover:bg-brand-100"
               :class="openSubmenu === item.title ? 'bg-brand-200' : ''"
             >
-              <span class="text-lg">{{ item.icon || "📁" }}</span>
+              <component
+                :is="getIcon(item.icon)"
+                class="h-5 w-5 text-inherit"
+                aria-hidden="true"
+              />
             </span>
 
             <span
@@ -128,7 +140,20 @@
               class="transition-transform text-slate-400 group-hover:text-brand-700"
               :class="openSubmenu === item.title ? 'rotate-90' : ''"
             >
-              ▶
+              <svg
+                class="h-4 w-4 text-inherit"
+                viewBox="0 0 20 20"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M7.5 5.5l5 4.5-5 4.5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
             </span>
           </button>
 
@@ -154,7 +179,11 @@
                     class="grid place-items-center w-6 h-6 rounded transition-colors bg-brand-50 group-hover:bg-brand-100"
                     :class="linkActive(c) ? 'bg-brand-200' : ''"
                   >
-                    <span class="text-xs">•</span>
+                    <component
+                      :is="getIcon('bullet')"
+                      class="h-3.5 w-3.5 text-inherit"
+                      aria-hidden="true"
+                    />
                   </span>
                   <span class="truncate">{{ c.title }}</span>
 
@@ -195,10 +224,14 @@ import {
   watch,
 } from "vue";
 import { useRoute, RouterLink } from "vue-router";
-import router from "@/router";
+import router, { SIDEBAR_ICONS } from "@/router";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
+
+// Function to get icon component
+const getIcon = (iconName) =>
+  SIDEBAR_ICONS[iconName] ?? SIDEBAR_ICONS.default;
 
 const emit = defineEmits(["close-mobile"]);
 
@@ -414,3 +447,7 @@ defineExpose({
   opacity: 0;
 }
 </style>
+
+
+
+

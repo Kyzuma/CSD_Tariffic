@@ -3,18 +3,12 @@
     <!-- Header -->
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Tariff Comparison</h1>
+        <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Term Comparison</h1>
         <p class="text-slate-500">Compare tariff calculations side by side.</p>
       </div>
     </div>
     <!-- Comparison Section -->
     <div class="mt-2 pt-8">
-      <div class="mb-8 text-center">
-        <h2 class="text-3xl font-bold text-slate-900 mb-2">
-          Compare tariff calculations
-        </h2>
-        <p class="text-slate-500">See the differences at a glance</p>
-      </div>
 
       <div class="max-w-7xl mx-auto">
         <!-- Comparison Section -->
@@ -33,7 +27,7 @@
               </h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-semibold text-slate-900">Import Price</h3>
+              <h3 class="text-sm font-semibold text-slate-900">Import Fee</h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
               <h3 class="text-sm font-semibold text-slate-900">HS Code</h3>
@@ -45,7 +39,7 @@
               <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-semibold text-slate-900">Tariff Rate</h3>
+              <h3 class="text-sm font-semibold text-slate-900">Trade Term Rate</h3>
             </div>
 
             <!-- Divider -->
@@ -55,7 +49,7 @@
               <h3 class="text-sm font-medium text-slate-600">Subtotal</h3>
             </div>
             <div class="py-3 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-medium text-slate-600">Tariff Amount</h3>
+              <h3 class="text-sm font-medium text-slate-600">Trade Term Amount</h3>
             </div>
             <div
               class="py-6 px-4 bg-slate-50 rounded-2xl mt-4 h-20 flex items-center"
@@ -148,6 +142,25 @@ const comparison = ref([
 
 /* ---------- Comparison Functions ---------- */
 
+const resolveHsLabel = (tariff) => {
+  if (!tariff) return "";
+  if (typeof tariff.hsCode === "string" && tariff.hsCode.length) {
+    return tariff.hsCode === "ALL" ? "All HS codes" : tariff.hsCode;
+  }
+  if (tariff.appliesToAllHsCodes) return "All HS codes";
+  if (Array.isArray(tariff.hsCodes) && tariff.hsCodes.length) {
+    return tariff.hsCodes
+      .map((c) => c?.hscode ?? c?.hsCode)
+      .filter(Boolean)
+      .join(", ");
+  }
+  const single =
+    tariff?.hsCode?.hscode ??
+    tariff?.hsCode?.hsCode ??
+    (typeof tariff?.hsCode === "string" ? tariff.hsCode : "");
+  return single || "";
+};
+
 const loadComparison = (index, tariffId) => {
   // Load from selected tariff
   const selectedTariff = tariffs.value.find((tariff) => tariff.id == tariffId);
@@ -156,7 +169,7 @@ const loadComparison = (index, tariffId) => {
       tariffName: selectedTariff.tariffName,
       productPrice: selectedTariff.productPrice,
       importPrice: selectedTariff.importPrice,
-      hsCode: selectedTariff.hsCode,
+      hsCode: resolveHsLabel(selectedTariff),
       originCountry: selectedTariff.originCountry,
       destinationCountry: selectedTariff.destinationCountry,
       rate: selectedTariff.rate,
@@ -198,3 +211,4 @@ const removeComparison = (index) => {
   comparison.value.splice(index, 1);
 };
 </script>
+

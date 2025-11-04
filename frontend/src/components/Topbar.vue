@@ -167,7 +167,7 @@ watch(
 );
 /* ---------------- Helpers ---------------- */
 function applyMe(me) {
-  console.log("[Topbar] applyMe called with:", me);
+  // console.log("[Topbar] applyMe called with:", me);
   if (!me) {
     isLoggedIn.value = false;
     profileName.value = "Guest";
@@ -177,7 +177,7 @@ function applyMe(me) {
   }
 
   isLoggedIn.value = true;
-  console.log("User info:", me);
+  // console.log("User info:", me);
   const fullName = [me?.given_name, me?.family_name]
     .filter(Boolean)
     .join(" ")
@@ -196,7 +196,7 @@ function applyMe(me) {
 
 /* ---------------- Lifecycle ---------------- */
 onMounted(() => {
-  console.log("[Topbar] Mounted, calling fetchAndSetMe");
+  // console.log("[Topbar] Mounted, calling fetchAndSetMe");
   // try to refresh claims from server on mount
   auth.fetchAndSetMe();
 });

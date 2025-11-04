@@ -1,5 +1,6 @@
 package com.restservice.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
 import jakarta.persistence.Column;
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "hs_category")
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties({"hsHeadings"})
 public class HsCategory {
 
     @Id
@@ -25,35 +27,4 @@ public class HsCategory {
 
     @OneToMany(mappedBy = "hsCategory")
     private List<HsHeading> hsHeadings;
-
-    // Getter and Setter methods
-    public String getHsCatCode() {
-        return hsCatCode;
-    }
-
-    public void setHsCatCode(String hsCatCode) {
-        this.hsCatCode = hsCatCode;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public List<HsHeading> getHsHeadings() {
-        return hsHeadings;
-    }
-
-    public void setHsHeadings(List<HsHeading> hsHeadings) {
-        this.hsHeadings = hsHeadings;
-    }
-
-    @Override
-    public String toString() {
-        // only include primitive/scalar fields, not relationships
-        return "HsCategory{hsCatCode='" + hsCatCode + "'}";
-    }
 }

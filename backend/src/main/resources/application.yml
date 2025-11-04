@@ -51,6 +51,13 @@ logging:
     org.hibernate.SQL: warn
     org.hibernate.orm.jdbc.bind: warn
 
+# AWS Configuration
+aws:
+  sqs:
+    queue:
+      url: ${AWS_SQS_QUEUE_URL}
+    region: ${AWS_SQS_REGION}
+
 ---
 # Prod Profile
 spring:
@@ -84,6 +91,13 @@ logging:
   level:
     root: warn
 
+# AWS Configuration
+aws:
+  sqs:
+    queue:
+      url: ${AWS_SQS_QUEUE_URL}
+    region: ${AWS_SQS_REGION}
+
 ---
 # Local Profile
 spring:
@@ -111,6 +125,13 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: https://cognito-idp.${VITE_COGNITO_REGION}.amazonaws.com/${VITE_COGNITO_USER_POOL_ID}
+
+# AWS Configuration
+aws:
+  sqs:
+    queue:
+      url: ${AWS_SQS_QUEUE_URL}
+    region: ${AWS_SQS_REGION}
 
 ---
 # Test Profile

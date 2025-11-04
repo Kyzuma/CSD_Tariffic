@@ -1,6 +1,8 @@
 package com.restservice.model;
 
-import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.HashSet;
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -8,21 +10,27 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "hs_code", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"hs_cat_code", "hs_head_code", "hs_sub_code"})})
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@JsonIgnoreProperties({"hsHeading", "tariffs"})
 public class HsCode {
 
     @Id
     @Column(name = "hs_code", length = 6)
+    @EqualsAndHashCode.Include
     private String hsCode;
 
     @Column(name = "hs_sub_code", length = 2, nullable = false)
@@ -36,7 +44,7 @@ public class HsCode {
             @JoinColumn(name = "hs_head_code", referencedColumnName = "hs_head_code")})
     private HsHeading hsHeading;
 
-    @OneToMany(mappedBy = "hsCode")
-    private List<Tariff> tariffs;
+    @ManyToMany(mappedBy = "hsCodes")
+    private Set<Tariff> tariffs = new HashSet<>();
 
 }

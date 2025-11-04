@@ -1,7 +1,11 @@
 package com.restservice.controller;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -44,12 +48,17 @@ public class TariffController {
 
     // DTOs as inner records
     public record TariffDTO(Integer id, Double rate, String description, LocalDateTime startDate, LocalDateTime endDate,
-            HSCodeDTO hsCode, Country originCountry, Country destinationCountry) {
+            Boolean appliesToAllHsCodes, HSCodeDTO hsCode, List<HSCodeDTO> hsCodes, String type, Country originCountry,
+            Country destinationCountry) {
         public static TariffDTO from(Tariff t) {
+            List<HSCodeDTO> mappedHsCodes = t.getHsCodes() == null
+                    ? List.of()
+                    : t.getHsCodes().stream().map(HSCodeDTO::toDTO).sorted(Comparator.comparing(HSCodeDTO::hscode))
+                            .toList();
+            HSCodeDTO primary = mappedHsCodes.isEmpty() ? null : mappedHsCodes.get(0);
             return new TariffDTO(t.getTariffId(), t.getRate() != null ? t.getRate().doubleValue() : null,
-                    t.getDescription(), t.getStartDate(), t.getEndDate(),
-                    t.getHsCode() != null ? HSCodeDTO.toDTO(t.getHsCode()) : null,
-                    t.getOriginCountry() != null ? t.getOriginCountry() : null,
+                    t.getDescription(), t.getStartDate(), t.getEndDate(), t.isAppliesToAllHsCodes(), primary,
+                    mappedHsCodes, t.getType(), t.getOriginCountry() != null ? t.getOriginCountry() : null,
                     t.getDestinationCountry() != null ? t.getDestinationCountry() : null);
         }
     }
@@ -57,7 +66,7 @@ public class TariffController {
     public record ErrorResponse(String code, String message) {
     }
 
-    public record ConflictResponse(String code, String message, TariffDTO oldTariff) {
+    public record ConflictResponse(String code, String message, List<TariffDTO> oldTariffs) {
     }
 
     public record TariffPageResponse(List<TariffDTO> items, Integer nextCursor, boolean hasMore) {
@@ -70,11 +79,33 @@ public class TariffController {
         tariff.setDescription(dto.description());
         tariff.setStartDate(dto.startDate());
         tariff.setEndDate(dto.endDate());
+        tariff.setType(dto.type());
+        tariff.setAppliesToAllHsCodes(Boolean.TRUE.equals(dto.appliesToAllHsCodes()));
 
-        if (dto.hsCode() != null) {
+        Set<HsCode> resolvedHsCodes = new LinkedHashSet<>();
+        if (dto.hsCodes() != null && !dto.hsCodes().isEmpty()) {
+            for (HSCodeDTO codeDTO : dto.hsCodes()) {
+                if (codeDTO == null || codeDTO.hscode() == null || codeDTO.hscode().isBlank()) {
+                    continue;
+                }
+                HsCode hs = hsCodeRepository.findByHsCode(codeDTO.hscode())
+                        .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + codeDTO.hscode()));
+                resolvedHsCodes.add(hs);
+            }
+        } else if (dto.hsCode() != null && dto.hsCode().hscode() != null && !dto.hsCode().hscode().isBlank()) {
             HsCode hs = hsCodeRepository.findByHsCode(dto.hsCode().hscode())
-                    .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + dto.hsCode()));
-            tariff.setHsCode(hs);
+                    .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + dto.hsCode().hscode()));
+            resolvedHsCodes.add(hs);
+        }
+
+        if (tariff.isAppliesToAllHsCodes()) {
+            tariff.getHsCodes().clear();
+        } else {
+            if (resolvedHsCodes.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "At least one HS code must be provided when appliesToAllHsCodes is false.");
+            }
+            tariff.setHsCodes(resolvedHsCodes);
         }
 
         if (dto.originCountry() != null) {
@@ -98,27 +129,29 @@ public class TariffController {
             @RequestParam(defaultValue = "false") boolean confirm) {
         try {
             Tariff newTariff = fromDTO(dto);
-            Tariff existingActive = tariffService.findActiveConflict(newTariff.getHsCode().getHsCode(),
-                    newTariff.getOriginCountry().getIsocode(), newTariff.getDestinationCountry().getIsocode());
+            List<Tariff> conflicts = tariffService.findActiveConflicts(newTariff);
 
-            if (existingActive != null && !confirm) {
-                if (newTariff.getStartDate().isBefore(existingActive.getStartDate())) {
-                    return ResponseEntity.badRequest()
-                            .body(new ErrorResponse("INVALID_DATA",
-                                    "New start date cannot be earlier than existing tariff start date: "
-                                            + existingActive.getStartDate()));
+            if (!conflicts.isEmpty() && !confirm) {
+                LocalDateTime earliestStart = conflicts.stream().map(Tariff::getStartDate).filter(Objects::nonNull)
+                        .min(LocalDateTime::compareTo).orElse(null);
+                if (earliestStart != null && newTariff.getStartDate() != null
+                        && newTariff.getStartDate().isBefore(earliestStart)) {
+                    return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_DATA",
+                            "New start date cannot be earlier than existing tariff start date: " + earliestStart));
                 }
 
                 String message;
-                if (existingActive.getEndDate() == null) {
-                    message = "An active tariff exists. Do you want to update it?";
+                if (conflicts.size() == 1) {
+                    message = "An active tariff exists for the selected HS codes. Create another entry?";
                 } else {
-                    message = "An active tariff exists. It will end on " + existingActive.getEndDate()
-                            + ". Do you want to update it?";
+                    message = conflicts.size()
+                            + " active tariffs exist for the selected HS codes. Create another entry?";
                 }
 
+                List<TariffDTO> conflictDtos = conflicts.stream().map(TariffDTO::from).collect(Collectors.toList());
+
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(new ConflictResponse("CONFLICT_TARIFF", message, TariffDTO.from(existingActive)));
+                        .body(new ConflictResponse("CONFLICT_TARIFF", message, conflictDtos));
             }
             Tariff created = tariffService.createWithHistory(newTariff, confirm);
             return ResponseEntity.status(HttpStatus.CREATED).body(TariffDTO.from(created));

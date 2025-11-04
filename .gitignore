@@ -34,6 +34,7 @@ backend/target/surefire-reports/
 # IDE files
 .idea/
 .vscode/
+backend/.factorypath
 
 # OS-specific files
 .DS_Store
