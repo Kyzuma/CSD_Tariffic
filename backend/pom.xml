@@ -72,6 +72,12 @@
       <version>${aws.sdk.version}</version>
     </dependency>
 
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>sqs</artifactId>
+      <version>${aws.sdk.version}</version>
+    </dependency>
+
     <!-- Database Dependencies -->
     <dependency>
       <groupId>com.h2database</groupId>
@@ -206,7 +212,7 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.12</version>
+        <version>0.8.14</version>
         <configuration>
           <destFile>${project.build.directory}/jacoco.exec</destFile>
           <outputDirectory>${project.build.directory}/site/jacoco</outputDirectory>
