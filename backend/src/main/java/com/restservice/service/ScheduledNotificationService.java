@@ -31,7 +31,7 @@ public class ScheduledNotificationService {
     private final ObjectMapper objectMapper;
     private final String queueUrl;
     private Duration interval;
-    
+
     public ScheduledNotificationService(AwsCredentialsProvider credentialsProvider,
             @Value("${aws.sqs.region:}") String region, @Value("${aws.sqs.queue.url:}") String queueUrl,
             TariffService tariffService, UserTariffsSubscriptionsService userTariffsSubscriptionsService,
@@ -49,7 +49,8 @@ public class ScheduledNotificationService {
         this.tariffService = tariffService;
         this.userTariffsSubscriptionsService = userTariffsSubscriptionsService;
         this.objectMapper = objectMapper;
-        this.interval = Duration.ofDays(Long.parseLong(settingService.getByKey("notification_days_in_advance").getSettingValue()));
+        this.interval = Duration
+                .ofDays(Long.parseLong(settingService.getByKey("notification_days_in_advance").getSettingValue()));
     }
 
     public void updateInterval(long days) {
@@ -67,10 +68,10 @@ public class ScheduledNotificationService {
             LocalDateTime todayMidnight = LocalDate.now(ZoneOffset.UTC).atTime(LocalTime.MIDNIGHT);
             LocalDateTime targetDateTime = todayMidnight.plus(this.interval);
             LocalDate targetDate = targetDateTime.toLocalDate();
-            
+
             LocalDateTime targetDateStart = targetDate.atTime(LocalTime.MIDNIGHT);
             LocalDateTime targetDateEnd = targetDate.plusDays(1).atTime(LocalTime.MIDNIGHT);
-            
+
             List<Tariff> newTariffs = tariffService.findByStartDate(targetDateStart, targetDateEnd);
             log.info("New tariffs found starting on {} (today + {}): {}", targetDate, this.interval, newTariffs.size());
             if (newTariffs.isEmpty()) {
@@ -79,7 +80,7 @@ public class ScheduledNotificationService {
             }
 
             for (Tariff tariff : newTariffs) {
-                try {   
+                try {
                     List<String> subscribers = userTariffsSubscriptionsService
                             .getSubscribersForTariff(tariff.getTariffId());
 
@@ -92,10 +93,8 @@ public class ScheduledNotificationService {
                     // Create notification message DTO
                     TariffNotificationMessage notificationMessage = new TariffNotificationMessage();
                     notificationMessage.setHsCodes(tariff.getHsCodes() != null
-                            ? tariff.getHsCodes().stream()
-                                    .map(code -> code != null ? code.getHsCode() : null)
-                                    .filter(value -> value != null && !value.isBlank())
-                                    .toList()
+                            ? tariff.getHsCodes().stream().map(code -> code != null ? code.getHsCode() : null)
+                                    .filter(value -> value != null && !value.isBlank()).toList()
                             : List.of());
                     notificationMessage
                             .setStartDate(tariff.getStartDate() != null ? tariff.getStartDate().toString() : null);
