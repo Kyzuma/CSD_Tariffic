@@ -137,6 +137,13 @@ public class TariffService {
         return repo.findByStartDateToday(LocalDateTime.now());
     }
 
+    public List<Tariff> findByStartDate(LocalDateTime startDate, LocalDateTime endDate) {
+        if (startDate == null || endDate == null) {
+            return List.of();
+        }
+        return repo.findByStartDateBetween(startDate, endDate);
+    }
+
     public List<Tariff> findByHsCodeAndDestinationCountry(HsCode hsCode, Country destination) {
         if (hsCode == null || destination == null || destination.getId() == null) {
             return List.of();

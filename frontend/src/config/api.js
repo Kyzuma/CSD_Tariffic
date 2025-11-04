@@ -13,5 +13,6 @@ export const API_CONFIG = {
     DESTINATION_CHARGE_TYPES: "/admin/destination-charge-types",
     DESTINATION_CHARGES: "/destinationCharges",
     CALCULATOR: "/calculator",
+    NOTIFICATION_INTERVAL: "/setting/schedulerinterval",
   },
 };

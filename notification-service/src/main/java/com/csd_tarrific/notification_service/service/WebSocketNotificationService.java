@@ -23,14 +23,20 @@ public class WebSocketNotificationService {
     // Send notification to user using TariffNotificationMessage object
     // This service will determine if user is online or offline and send the notification accordingly
     public void sendNotificationToUser(String userId, TariffNotificationMessage tariffNotification) {
+        // Join HS codes list into a string
+        String hsCodesString = tariffNotification.getHsCodes() != null && !tariffNotification.getHsCodes().isEmpty()
+                ? String.join(", ", tariffNotification.getHsCodes())
+                : "All HS Codes";
+        
         // Format the notification message
         String message = String.format(
-            "New Tariff Alert: %s from %s to %s - Rate: %s (Effective: %s)",
+            "New Tariff Alert: %s from %s to %s - Rate: %s (Effective: %s) - HS Codes: %s",
             tariffNotification.getDescription(),
             tariffNotification.getOrigin(),
             tariffNotification.getDestination(),
             tariffNotification.getRate(),
-            tariffNotification.getStartDate()
+            tariffNotification.getStartDate(),
+            hsCodesString
         );
         
         // Check if user is online
