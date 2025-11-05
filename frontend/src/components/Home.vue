@@ -195,25 +195,6 @@
         </section>
       </div>
     </section>
-
-    <!-- Support CTA -->
-    <section class="support">
-      <div class="support__content">
-        <h2>Need to align stakeholders?</h2>
-        <p>
-          Generate briefing packs with a single click or reach out to the TARIFF
-          governance team for bespoke support.
-        </p>
-      </div>
-      <div class="support__actions">
-        <RouterLink class="cta primary" to="/TariffsComparison"
-          >Compare agreements</RouterLink
-        >
-        <RouterLink class="cta outline" to="/contact"
-          >Talk to an advisor</RouterLink
-        >
-      </div>
-    </section>
   </div>
 </template>
 

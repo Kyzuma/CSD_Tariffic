@@ -157,16 +157,6 @@ const routes = [
       sidebar: { title: "About TARIFF", icon: "information-circle", order: 90 },
     },
   },
-  {
-    path: "/contact",
-    name: "Contact",
-    component: () => import("@/components/Contact.vue"),
-    meta: {
-      public: true,
-      pageTitle: "Contact",
-      sidebar: { title: "Contact", icon: "mail", order: 91 },
-    },
-  },
   // {
   //   path: "/hs/chapter/:code",
   //   name: "hs-chapter",
