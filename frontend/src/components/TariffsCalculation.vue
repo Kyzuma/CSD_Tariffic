@@ -908,7 +908,7 @@ import {
   watch,
 } from "vue";
 import { API_CONFIG } from "@/config/api.js";
-import { http, parseHttpError, httpPublic } from "@/lib/http";
+import { http, httpPublic, buildHttpErrorMessage } from "@/lib/http";
 import { renderGlobeLib } from "@/lib/globeRenderer";
 import { exportTariffExcel } from "@/lib/excelExport";
 import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
@@ -981,6 +981,17 @@ const isVatCharge = (charge) => {
   return label.includes("vat");
 };
 
+const handleHttpError = (err, type = "danger") => {
+  const { parsed, message } = buildHttpErrorMessage(err);
+  if (!err?.__notified) {
+    showMessage && showMessage(type, message);
+  }
+  if (err && typeof err === "object") {
+    err.__notified = true;
+  }
+  return parsed;
+};
+
 // Persist chosen charge types between sessions.
 const loadSelection = (storageKey, touchedRef) => {
   if (typeof window === "undefined") return new Set();
@@ -991,7 +1002,7 @@ const loadSelection = (storageKey, touchedRef) => {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
     return new Set(parsed.map((value) => toStringKey(value)));
-  } catch (_err) {
+  } catch {
     return new Set();
   }
 };
@@ -1003,7 +1014,7 @@ const persistSelection = (storageKey, valueSet) => {
       storageKey,
       JSON.stringify(Array.from(valueSet)),
     );
-  } catch (_err) {
+  } catch {
     // Ignore storage write errors (for example, quota exceeded).
   }
 };
@@ -1644,11 +1655,10 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
     availableTariffs.value = tariffs ?? [];
     setAvailableLocationsFromTariffs(availableTariffs.value);
   } catch (err) {
-    const parsed = parseHttpError(err);
+    const parsed = handleHttpError(err);
     availableTariffs.value = [];
     sourceLocations.value = [];
     destinationLocations.value = [];
-    showMessage && showMessage("danger", parsed.message);
   }
 };
 
@@ -1703,9 +1713,8 @@ const fetchVatRateByDestination = async (destIso) => {
     const data = response.data;
     vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
   } catch (err) {
-    const parsed = parseHttpError(err);
+    const parsed = handleHttpError(err, "warning");
     vatRate.value = 0;
-    showMessage && showMessage("warning", parsed.message);
   }
 };
 
@@ -1752,9 +1761,8 @@ const fetchChargeBreakdown = async ({ hsCode, originIso, destinationIso }) => {
       tradeTerms: [],
       destinationCharges: [],
     };
-    const parsed = parseHttpError(err);
+    const parsed = handleHttpError(err);
     chargeError.value = parsed.message;
-    showMessage && showMessage("danger", parsed.message);
   } finally {
     if (requestId === lastChargeRequestId) {
       chargeLoading.value = false;
@@ -1786,9 +1794,8 @@ const selectChapter = async (v) => {
       (x) => `${x.hsHeadCode} ${x.description}`,
     );
   } catch (err) {
-    const parsed = parseHttpError(err);
+    const parsed = handleHttpError(err);
     headings.value = [];
-    showMessage && showMessage("danger", parsed.message);
   }
 };
 
@@ -1812,9 +1819,8 @@ const selectHeading = async (v) => {
       (x) => `${x.hscode.substring(4)} ${x.description}`,
     );
   } catch (err) {
-    const parsed = parseHttpError(err);
+    const parsed = handleHttpError(err);
     subheadings.value = [];
-    showMessage && showMessage("danger", parsed.message);
   }
 };
 
@@ -1904,9 +1910,10 @@ const generateHsCode = async () => {
 
     suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
   } catch (err) {
-    const parsed = parseHttpError(err);
-    showMessage &&
-      showMessage("danger", parsed.message || "Failed to generate HS code suggestions");
+    const parsed = handleHttpError(err);
+    if (!parsed?.message && showMessage) {
+      showMessage("danger", "Failed to generate HS code suggestions");
+    }
   } finally {
     isGenerating.value = false;
   }
@@ -2079,9 +2086,10 @@ const saveTariff = async () => {
     clearForm();
     showMessage && showMessage("success", "Trade term saved");
   } catch (err) {
-    const parsed = parseHttpError(err);
-    showMessage &&
-      showMessage("danger", parsed?.message || "Failed to save trade term");
+    const parsed = handleHttpError(err);
+    if (!parsed?.message && showMessage) {
+      showMessage("danger", "Failed to save trade term");
+    }
   }
 };
 // #endregion
@@ -2297,8 +2305,10 @@ onMounted(async () => {
       return acc;
     }, {});
   } catch (err) {
-    const parsed = parseHttpError(err);
-    showMessage && showMessage("danger", parsed.message);
+    const parsed = handleHttpError(err);
+    if (!parsed?.message && showMessage) {
+      showMessage("danger", "Failed to load calculator data");
+    }
   }
 
   try {
@@ -2308,8 +2318,10 @@ onMounted(async () => {
     worldData.value = data;
     renderGlobe();
   } catch (err) {
-    const parsed = parseHttpError(err);
-    showMessage && showMessage("warning", parsed.message);
+    const parsed = handleHttpError(err, "warning");
+    if (!parsed?.message && showMessage) {
+      showMessage("warning", "Failed to load globe data");
+    }
   }
 });
 

@@ -485,7 +485,7 @@
 
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from "vue";
-import { http, parseHttpError } from "@/lib/http";
+import { http, buildHttpErrorMessage } from "@/lib/http";
 import { API_CONFIG } from "@/config/api";
 import { useAuthStore } from "@/stores/auth";
 
@@ -650,13 +650,17 @@ async function fetchNextChunk({ initial = false } = {}) {
 
     return appended.length;
   } catch (err) {
-    const e = parseHttpError(err);
+    const { parsed, message } = buildHttpErrorMessage(err);
     if (initial) {
-      loadError.value = e.message;
+      loadError.value = parsed.message;
     }
     serverHasMore.value = false;
     serverCursor.value = null;
-    showMessage && showMessage("danger", e.message);
+    showMessage && showMessage("danger", message);
+    if (err && typeof err === "object") {
+      // prevent duplicate surface in upstream catch blocks
+      err.__notified = true;
+    }
     throw err;
   } finally {
     if (!initial) {
@@ -672,8 +676,12 @@ async function preloadRemaining() {
     while (serverHasMore.value) {
       await fetchNextChunk();
     }
-  } catch (_err) {
-    // Errors are surfaced via fetchNextChunk
+  } catch (err) {
+    if (!err?.__notified) {
+      const { message } = buildHttpErrorMessage(err);
+      showMessage && showMessage("danger", message);
+      if (err && typeof err === "object") err.__notified = true;
+    }
   } finally {
     isPreloading.value = false;
   }
@@ -692,8 +700,12 @@ async function loadAll() {
     if (serverHasMore.value) {
       preloadRemaining();
     }
-  } catch (_err) {
-    // initial error already handled in fetchNextChunk
+  } catch (err) {
+    if (!err?.__notified) {
+      const { message } = buildHttpErrorMessage(err);
+      showMessage && showMessage("danger", message);
+      if (err && typeof err === "object") err.__notified = true;
+    }
   } finally {
     loading.value = false;
   }
@@ -927,8 +939,8 @@ async function fetchSubscribedTariffs() {
     subscribedTariffs.value = data;
   } catch (err) {
     subscribedTariffs.value = [];
-    const e = parseHttpError(err);
-    showMessage && showMessage("warning", e.message || "Failed to load subscriptions");
+    const { message } = buildHttpErrorMessage(err);
+    showMessage && showMessage("warning", message || "Failed to load subscriptions");
   }
 }
 
@@ -957,8 +969,8 @@ async function saveTariff(tariff) {
       showMessage("success", "Successfully subscribed to bilateral trade term!");
     return data;
   } catch (err) {
-    const e = parseHttpError(err);
-    showMessage && showMessage("danger", `Failed to subscribe: ${e.message}`);
+    const { message } = buildHttpErrorMessage(err);
+    showMessage && showMessage("danger", `Failed to subscribe: ${message}`);
     throw err;
   }
 }
@@ -981,8 +993,8 @@ async function deleteSubscribedTariff(userUuid, tariffId) {
     showMessage &&
       showMessage("success", "Successfully unsubscribed from bilateral trade term");
   } catch (err) {
-    const e = parseHttpError(err);
-    showMessage && showMessage("danger", `Failed to unsubscribe: ${e.message}`);
+    const { message } = buildHttpErrorMessage(err);
+    showMessage && showMessage("danger", `Failed to unsubscribe: ${message}`);
     throw err;
   }
 }
@@ -997,14 +1009,20 @@ const toggleNotification = async (tariffId) => {
 
   const savedRecord = subscribedTariffsMap.value[tariffId];
 
-  if (savedRecord) {
-    // Already subscribed - unsubscribe
-    await deleteSubscribedTariff(userUuid, tariffId);
-  } else {
-    // Not subscribed - subscribe
-    const tariff = rows.value.find(t => t.id === tariffId);
-    if (tariff) {
-      await saveTariff(tariff);
+  try {
+    if (savedRecord) {
+      await deleteSubscribedTariff(userUuid, tariffId);
+    } else {
+      const tariff = rows.value.find(t => t.id === tariffId);
+      if (tariff) {
+        await saveTariff(tariff);
+      }
+    }
+  } catch (err) {
+    if (!err?.__notified) {
+      const { message } = buildHttpErrorMessage(err);
+      showMessage && showMessage("danger", message);
+      if (err && typeof err === "object") err.__notified = true;
     }
   }
 };

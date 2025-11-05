@@ -397,12 +397,6 @@ function useSidebarProvider() {
   return context;
 }
 
-function useSidebar() {
-  const ctx = inject(SidebarSymbol, null);
-  if (!ctx) throw new Error("No Sidebar provider found");
-  return ctx;
-}
-
 /* ========= Component logic ========= */
 let api = inject(SidebarSymbol, null);
 if (!api) api = useSidebarProvider();

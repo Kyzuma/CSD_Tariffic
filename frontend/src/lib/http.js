@@ -55,3 +55,9 @@ export function parseHttpError(err) {
     message: err?.message?.trim() || "Unexpected error. Please try again.",
   };
 }
+
+export function buildHttpErrorMessage(err) {
+  const parsed = parseHttpError(err);
+  const statusPrefix = parsed.status ? `[${parsed.status}] ` : "";
+  return { parsed, message: `${statusPrefix}${parsed.message}` };
+}
