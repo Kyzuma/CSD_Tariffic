@@ -26,8 +26,8 @@ const routes = [
     component: () => import("@/components/TariffsCalculation.vue"),
     meta: {
       public: true,
-      pageTitle: "Tariff Calculator",
-      sidebar: { title: "Calculator", icon: "calculator", order: 2 },
+      pageTitle: "Bilateral Trade Term Calculator",
+      sidebar: { title: "Trade Term Calculator", icon: "calculator", order: 2 },
     },
   },
   {
@@ -35,7 +35,7 @@ const routes = [
     name: "Tariffs Comparison",
     component: () => import("@/components/TariffsComparison.vue"),
     meta: {
-      pageTitle: "Trade Term Comparison",
+      pageTitle: "Bilateral Trade Term Comparison",
       sidebar: { title: "Trade Term Comparison", icon: "scale", order: 3 },
     },
   },
@@ -148,8 +148,8 @@ const routes = [
     component: () => import("@/components/About.vue"),
     meta: {
       public: true,
-      pageTitle: "About TARIFF",
-      sidebar: { title: "About TARIFF", icon: "information-circle", order: 90 },
+      pageTitle: "About Trade Term Studio",
+      sidebar: { title: "About Trade Term Studio", icon: "information-circle", order: 90 },
     },
   },
 

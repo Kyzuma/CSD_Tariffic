@@ -3,7 +3,7 @@
     <header class="space-y-1">
       <h1 class="text-2xl font-semibold text-slate-900">Type Management</h1>
       <p class="text-slate-500">
-        Maintain the trade term and destination charge type catalogs used by tariff records.
+  Maintain the trade term and destination charge type catalogs used by bilateral trade term records.
       </p>
     </header>
 
@@ -11,7 +11,7 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-semibold text-slate-900">Trade Term Types</h2>
         <p class="text-sm text-slate-500">
-          These values classify bilateral trade terms (e.g. tariffs, surcharges).
+    These values classify bilateral trade terms (e.g. preferential rates, surcharges).
         </p>
 
         <form class="mt-4 flex gap-2" @submit.prevent="createTradeType">
@@ -72,7 +72,7 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-semibold text-slate-900">Destination Charge Types</h2>
         <p class="text-sm text-slate-500">
-          Used by destination charge records (e.g. taxes, local fees).
+          Used by destination charge records (e.g. VAT, local fees).
         </p>
 
         <form class="mt-4 flex gap-2" @submit.prevent="createChargeType">
@@ -133,7 +133,7 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-semibold text-slate-900">Notification Alert </h2>
         <p class="text-sm text-slate-500">
-          The number of days in advance to alert users about upcoming tariffs.
+    The number of days in advance to alert users about upcoming trade term changes.
         </p>
 
         <form class="mt-4 flex gap-2" @submit.prevent="updateNotificationInterval">

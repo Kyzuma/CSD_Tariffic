@@ -2,9 +2,9 @@
   <section class="p-4 sm:p-6">
     <!-- Header -->
     <div class="mb-6">
-      <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
+      <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Term Calculator</h1>
       <p class="text-slate-500">
-        Compute payable tariff using HS code and route.
+        Model bilateral trade terms using HS codes and shipment routes.
       </p>
     </div>
 
@@ -446,7 +446,7 @@
                         selected
                         v-if="!sourceLocations || sourceLocations.length === 0"
                       >
-                        ⚠️ No tariffs found for selected HS code
+                        ⚠️ No bilateral trade terms found for selected HS code
                       </option>
                       <option value="" disabled selected v-else>
                         Select origin country
@@ -486,7 +486,7 @@
                           destinationLocations.length === 0
                         "
                       >
-                        ⚠️ No tariffs found for selected HS code
+                        ⚠️ No bilateral trade terms found for selected HS code
                       </option>
                       <option value="" disabled selected v-else>
                         Select destination country
@@ -517,7 +517,7 @@
                       clip-rule="evenodd"
                     />
                   </svg>
-                  No active tariffs found for this HS code combination. Please
+                  No active bilateral trade terms found for this HS code combination. Please
                   select a different HS code.
                 </p>
                 <button
@@ -863,7 +863,7 @@
                   d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
                 />
               </svg>
-              <span>Save Tariff</span>
+              <span>Save Trade Term</span>
             </button>
             <button
               class="group mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
@@ -1659,7 +1659,7 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
     availableTariffs.value = tariffs ?? [];
     setAvailableLocationsFromTariffs(availableTariffs.value);
   } catch (err) {
-    console.error("Failed to get tariffs:", parseHttpError(err));
+  console.error("Failed to get trade terms:", parseHttpError(err));
     availableTariffs.value = [];
     sourceLocations.value = [];
     destinationLocations.value = [];
@@ -1960,7 +1960,7 @@ const getHsDescription = (code) => {
 
 const downloadExcel = () => {
   const data = [
-    ["TARIFF CALCULATION REPORT"],
+    ["BILATERAL TRADE TERM REPORT"],
     ["Generated:", new Date().toLocaleString()],
     ["HS CODE INFORMATION"],
     ["Chapter:", form.chapter],
@@ -1972,10 +1972,10 @@ const downloadExcel = () => {
     ["PRICING DETAILS"],
     ["Product Price:", productPrice.value],
     ["Import Fee:", importPrice.value],
-    ["Subtotal (Before Tariff):", beforeTariff.value],
+  ["Subtotal (Before Trade Term):", beforeTariff.value],
     ["CHARGE CALCULATION"],
-    ["Tariff Rate:", `${combinedChargePercent.value}%`],
-    ["Tariff Amount:", tariffAmount.value],
+  ["Trade Term Rate:", `${combinedChargePercent.value}%`],
+  ["Trade Term Amount:", tariffAmount.value],
     ["Other Trade Term Charges:", otherTradeTermAmount.value],
     ["Destination Charges:", destinationChargeAmount.value],
     ["Total Charges Amount:", totalChargeAmount.value],
@@ -2034,7 +2034,7 @@ const clearForm = () => {
 const saveTariff = async () => {
   // Input validation
   if (!saveName.value) {
-    showMessage && showMessage("warning", "Tariff name is required");
+    showMessage && showMessage("warning", "Trade term name is required");
     return;
   }
   if (!productPrice.value) {
@@ -2046,7 +2046,7 @@ const saveTariff = async () => {
     return;
   }
   if (!selectedTariff.value) {
-    showMessage && showMessage("warning", "Tariff is required");
+    showMessage && showMessage("warning", "Trade term selection is required");
     return;
   }
 
@@ -2087,12 +2087,12 @@ const saveTariff = async () => {
 
     // Clear all form variables after successful save
     clearForm();
-    showMessage && showMessage("success", "Tariff saved");
+    showMessage && showMessage("success", "Trade term saved");
   } catch (err) {
     const parsed = parseHttpError(err);
-    console.error("Failed to save tariff:", parsed);
+    console.error("Failed to save trade term:", parsed);
     showMessage &&
-      showMessage("error", parsed?.message || "Failed to save tariff");
+      showMessage("error", parsed?.message || "Failed to save trade term");
   }
 };
 // #endregion

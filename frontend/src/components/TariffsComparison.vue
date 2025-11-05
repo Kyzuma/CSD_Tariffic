@@ -4,7 +4,7 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Term Comparison</h1>
-        <p class="text-slate-500">Compare tariff calculations side by side.</p>
+        <p class="text-slate-500">Compare bilateral trade term calculations side by side.</p>
       </div>
     </div>
     <!-- Comparison Section -->
@@ -92,10 +92,10 @@ import { API_CONFIG } from "@/config/api";
 import { http } from "@/lib/http";
 import { showMessage } from "@/lib/snackbar";
 
-// Tariffs data fetched from API
+// Saved trade term data fetched from API
 const tariffs = ref([]);
 
-// Load tariffs from your backend API
+// Load saved trade terms from your backend API
 const loadTariffs = async () => {
   try {
     // const response = await fetch('/api/tariffs')
@@ -123,8 +123,8 @@ const loadTariffs = async () => {
       rate: Number(item.rate ?? item.tariffRate ?? 0),
     }));
   } catch (error) {
-    console.error("Failed to load tariffs:", error);
-    showMessage && showMessage("error", "Failed to load tariffs");
+    console.error("Failed to load saved trade terms:", error);
+    showMessage && showMessage("error", "Failed to load saved trade terms");
   }
 };
 

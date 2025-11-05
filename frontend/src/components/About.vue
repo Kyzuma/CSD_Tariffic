@@ -2,13 +2,13 @@
   <div class="page">
     <section class="intro">
       <div class="intro__content">
-        <span class="badge">About TARIFF</span>
+        <span class="badge">About Trade Term Studio</span>
         <h1>A governance cockpit for international duties</h1>
         <p>
-          TARIFF (Trade Agreements Regulating Imports and Foreign Fees) unifies
-          regulatory research, operational workflows, and documentation into a
-          single decision layer. Teams use it to understand exposure, simulate
-          changes, and coordinate actions when policies shift.
+          Trade Term Studio unifies regulatory research, operational workflows,
+          and documentation into a single decision layer. Teams use it to
+          understand exposure, simulate changes, and coordinate actions when
+          policies shift.
         </p>
       </div>
       <div class="intro__illustration" aria-hidden="true">
@@ -24,7 +24,7 @@
         <article class="pillar">
           <h3>Clarity</h3>
           <p>
-            Harmonized HS data, tariff history, and agreement metadata stitched
+            Harmonized HS data, trade term history, and agreement metadata stitched
             together to give a single source of truth across regions.
           </p>
         </article>
@@ -63,7 +63,7 @@
           <div>
             <h3>Compute</h3>
             <p>
-              Apply tariff rules, preferential rates, and surcharges per
+              Apply trade term rules, preferential rates, and surcharges per
               corridor.
             </p>
           </div>
@@ -82,7 +82,7 @@
       <h2>Core modules</h2>
       <div class="module-grid">
         <article>
-          <h3>Tariff intelligence</h3>
+          <h3>Trade term intelligence</h3>
           <p>
             Real-time tracking of rates, expiries, and renegotiation cycles.
           </p>
@@ -113,9 +113,9 @@
 
     <section class="cta">
       <div>
-        <h2>See how TARIFF supports your mandate</h2>
+        <h2>See how Trade Term Studio supports your mandate</h2>
         <p>
-          Take a guided tour or jump directly into a live tariff assessment.
+          Take a guided tour or jump directly into a live trade term assessment.
         </p>
       </div>
       <RouterLink class="cta-button" to="/TariffsCalculation"

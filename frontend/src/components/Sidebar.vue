@@ -26,7 +26,7 @@
               : 'opacity-0 pointer-events-none select-none'
           "
         >
-          Tariff Tubbies
+          Trade Term Hub
         </span>
       </div>
 

@@ -4,6 +4,7 @@ import com.restservice.model.DestinationCharge;
 import com.restservice.repository.DestinationChargeRepository;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +19,7 @@ public class DestinationChargeService {
 
     @Transactional
     public DestinationCharge create(DestinationCharge charge) {
+        validateUniqueness(charge, null);
         normaliseHsCodes(charge);
         DestinationCharge saved = repo.save(charge);
         initialiseRelations(saved);
@@ -50,6 +52,7 @@ public class DestinationChargeService {
             if (!charge.isAppliesToAllHsCodes() && updatedCharge.getHsCodes() != null) {
                 charge.getHsCodes().addAll(updatedCharge.getHsCodes());
             }
+            validateUniqueness(charge, charge.getId());
             normaliseHsCodes(charge);
             DestinationCharge saved = repo.save(charge);
             initialiseRelations(saved);
@@ -102,5 +105,50 @@ public class DestinationChargeService {
                 }
             });
         }
+    }
+
+    private void validateUniqueness(DestinationCharge charge, Long existingId) {
+        if (charge == null) {
+            return;
+        }
+
+        String taxType = charge.getTaxType();
+        if (taxType == null || taxType.isBlank()) {
+            return;
+        }
+
+        Long countryId = charge.getCountry() != null ? charge.getCountry().getId() : null;
+        List<DestinationCharge> conflicts = repo.findByTaxTypeAndCountry(taxType.trim(), countryId);
+
+        for (DestinationCharge conflict : conflicts) {
+            if (conflict == null || (existingId != null && Objects.equals(conflict.getId(), existingId))) {
+                continue;
+            }
+
+            if (charge.isAppliesToAllHsCodes() != conflict.isAppliesToAllHsCodes()) {
+                throw new IllegalStateException(
+                        buildConflictMessage(charge, "Cannot mix 'applies to all HS codes' with HS-specific entries."));
+            }
+
+            throw new IllegalStateException(buildConflictMessage(charge,
+                    "A destination charge with this type already exists for the selected country."));
+        }
+
+        if (charge.isAppliesToAllHsCodes() && !conflicts.isEmpty()) {
+            DestinationCharge conflict = conflicts.get(0);
+            if (conflict != null && !Objects.equals(conflict.getId(), existingId)
+                    && !conflict.isAppliesToAllHsCodes()) {
+                throw new IllegalStateException(
+                        buildConflictMessage(charge, "Cannot mix 'applies to all HS codes' with HS-specific entries."));
+            }
+        }
+    }
+
+    private String buildConflictMessage(DestinationCharge charge, String detail) {
+        String type = charge.getTaxType() == null ? "" : charge.getTaxType().trim();
+        String scope = charge.getCountry() == null
+                ? "for all countries"
+                : String.format("for %s (%s)", charge.getCountry().getName(), charge.getCountry().getIsocode());
+        return String.format("%s %s: %s", type, scope, detail).trim();
     }
 }

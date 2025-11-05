@@ -14,14 +14,14 @@
       </button>
 
       <div class="w-full text-center text-lg font-bold text-slate-500 mb-3">
-        {{ comparisonData.tariffName || `Tariff ${index + 1}` }}
+        {{ comparisonData.tariffName || `Trade Term ${index + 1}` }}
       </div>
       <select
         v-model="selectedTariffId"
         class="w-full rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-700 focus:ring-2 focus:ring-slate-400 focus:border-transparent transition-all"
         @change="handleTariffChange"
       >
-        <option value="" key="none">Load Saved Tariff</option>
+        <option value="" key="none">Load Saved Trade Term</option>
         <option v-for="tariff in tariffs" :key="tariff.id" :value="tariff.id">
           {{ tariff.tariffName }}
         </option>
@@ -83,7 +83,7 @@
         </div>
       </div>
 
-      <!-- Tariff Rate -->
+      <!-- Trade Term Rate -->
       <div class="py-4 hover:bg-slate-50 rounded-lg transition-colors h-16">
         <div
           class="w-full text-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
@@ -102,7 +102,7 @@
         </p>
       </div>
 
-      <!-- Tariff Amount -->
+      <!-- Trade Term Amount -->
       <div class="py-3 text-center h-16 flex items-center justify-center">
         <p class="text-base font-semibold text-slate-900">
           {{ currency(tariffAmount) }}

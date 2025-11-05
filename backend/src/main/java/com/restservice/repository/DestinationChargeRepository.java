@@ -25,4 +25,12 @@ public interface DestinationChargeRepository extends JpaRepository<DestinationCh
             """)
     List<DestinationCharge> findByHsCodeAndDestinationIso(@Param("hsCode") String hsCode,
             @Param("destinationIso") String destinationIso);
+
+    @Query("""
+            SELECT d FROM DestinationCharge d
+            WHERE UPPER(d.taxType) = UPPER(:taxType)
+              AND ((:countryId IS NULL AND d.country IS NULL) OR (:countryId IS NOT NULL AND d.country.id = :countryId))
+            """)
+    List<DestinationCharge> findByTaxTypeAndCountry(@Param("taxType") String taxType,
+            @Param("countryId") Long countryId);
 }

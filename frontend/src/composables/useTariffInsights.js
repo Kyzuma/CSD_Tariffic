@@ -16,7 +16,7 @@ export function useTariffInsights() {
       );
       insights.value = data;
     } catch (err) {
-      console.error("Failed to load tariff insights", err);
+  console.error("Failed to load trade term insights", err);
       error.value = err;
     } finally {
       loading.value = false;

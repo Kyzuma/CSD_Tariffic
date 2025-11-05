@@ -161,111 +161,143 @@
             </div>
 
             <!-- HS Codes -->
-            <div class="md:col-span-2 space-y-2">
-              <label class="block text-xs font-semibold text-slate-600"
-                >HS Codes</label
-              >
-              <label class="inline-flex items-center gap-2 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
-                  v-model="form.appliesToAllHsCodes"
-                  :disabled="loading || saving"
-                />
-                <span>Applies to all HS codes</span>
-              </label>
-
-              <div class="relative">
-              <input
-                v-model="hsQuery"
-                type="text"
-                :disabled="loading || searchLoading || form.appliesToAllHsCodes"
-                class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-50 disabled:text-slate-400"
-                :class="fieldClass('hsCodes')"
-                placeholder="Search HS code (min 2 characters)"
-                @input="onHsQueryChange"
-                @focus="hsOpen = true"
-                @keydown.down.prevent="moveHs(1)"
-                @keydown.up.prevent="moveHs(-1)"
-                @keydown.enter.prevent="chooseHs(activeHsIndex)"
-                @keydown.esc="hsOpen = false"
-              />
-              <!-- Results -->
-              <div
-                v-if="hsOpen && hsQuery && hsQuery.trim().length >= 2 && !form.appliesToAllHsCodes"
-                class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-slate-200 bg-white shadow"
-                @mousedown.prevent
-              >
-                <!-- Loading state -->
-                <div
-                  v-if="searchLoading"
-                  class="px-3 py-2 text-sm text-slate-500 text-center"
-                >
-                  Searching...
+            <div class="md:col-span-2">
+              <div class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      HS Codes
+                    </p>
+                    <p class="text-xs text-slate-500">
+                      Search and add HS codes to scope this trade term.
+                    </p>
+                  </div>
+                  <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                      v-model="form.appliesToAllHsCodes"
+                      :disabled="loading || saving"
+                    />
+                    <span>Applies to all HS codes</span>
+                  </label>
                 </div>
 
-                <!-- No results -->
-                <div
-                  v-else-if="!filteredHsCodes.length"
-                  class="px-3 py-2 text-sm text-slate-500 text-center"
-                >
-                  No HS codes found for "{{ hsQuery }}"
-                </div>
-
-                <!-- Results list -->
-                <ul v-else>
-                  <li
-                    v-for="(h, i) in filteredHsCodes"
-                    :key="h.hscode"
-                    class="px-3 py-2 text-sm hover:bg-slate-100 cursor-pointer border-b border-slate-100 last:border-b-0"
-                    :class="i === activeHsIndex ? 'bg-slate-50' : ''"
-                    @click="selectHs(h)"
+                <div class="relative">
+                  <input
+                    v-model="hsQuery"
+                    type="text"
+                    :disabled="loading || searchLoading || form.appliesToAllHsCodes"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-100 disabled:text-slate-400"
+                    :class="fieldClass('hsCodes')"
+                    placeholder="Search HS code (min 2 characters)"
+                    @input="onHsQueryChange"
+                    @focus="hsOpen = true"
+                    @keydown.down.prevent="moveHs(1)"
+                    @keydown.up.prevent="moveHs(-1)"
+                    @keydown.enter.prevent="chooseHs(activeHsIndex)"
+                    @keydown.esc="hsOpen = false"
+                  />
+                  <div
+                    v-if="hsOpen && hsQuery && hsQuery.trim().length >= 2 && !form.appliesToAllHsCodes"
+                    class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow"
+                    @mousedown.prevent
                   >
-                    <div class="font-medium text-slate-900">{{ h.hscode }}</div>
-                    <div class="text-xs text-slate-600 mt-1">
-                      {{ h.description }}
+                    <div
+                      v-if="searchLoading"
+                      class="px-4 py-3 text-center text-sm text-slate-500"
+                    >
+                      Searching...
                     </div>
-                    <div class="text-xs text-slate-400 mt-1">
-                      {{ h.heading }} - {{ h.category }}
+                    <div
+                      v-else-if="!filteredHsCodes.length"
+                      class="px-4 py-3 text-center text-sm text-slate-500"
+                    >
+                      No HS codes found for "{{ hsQuery }}"
                     </div>
-                  </li>
-                </ul>
-              </div>
-              </div>
-            </div>
-            <p
-              v-if="!form.appliesToAllHsCodes && errors.hsCodes"
-              class="text-xs text-warning"
-            >
-              {{ errors.hsCodes }}
-            </p>
-            <div
-              v-if="!form.appliesToAllHsCodes"
-              class="flex flex-wrap gap-2"
-            >
-              <div
-                v-for="code in form.hsCodes"
-                :key="code.hscode"
-                class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-800"
-              >
-                <span>{{ code.hscode }}</span>
-                <button
-                  class="text-brand-600 hover:text-brand-800"
-                  type="button"
-                  aria-label="Remove HS code"
-                  @click="removeHs(code.hscode)"
+                    <ul v-else class="divide-y divide-slate-100">
+                      <li
+                        v-for="(h, i) in filteredHsCodes"
+                        :key="h.hscode"
+                        class="cursor-pointer px-4 py-3 text-sm transition hover:bg-slate-50"
+                        :class="i === activeHsIndex ? 'bg-slate-50' : ''"
+                        @click="selectHs(h)"
+                      >
+                        <div class="flex flex-col gap-1">
+                          <span class="text-sm font-semibold text-slate-900">{{ h.hscode }}</span>
+                          <span class="text-xs text-slate-600 line-clamp-2">
+                            {{ h.description || 'No description provided.' }}
+                          </span>
+                          <span
+                            v-if="hsMetaLabel(h)"
+                            class="text-[11px] uppercase tracking-wide text-slate-400"
+                          >
+                            {{ hsMetaLabel(h) }}
+                          </span>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div
+                  v-if="!form.appliesToAllHsCodes"
+                  class="space-y-3"
                 >
-                  &times;
-                </button>
+                  <p
+                    v-if="errors.hsCodes"
+                    class="text-xs text-warning"
+                  >
+                    {{ errors.hsCodes }}
+                  </p>
+                  <div v-if="form.hsCodes.length" class="space-y-2">
+                    <div
+                      v-for="code in form.hsCodes"
+                      :key="code.hscode"
+                      class="rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200"
+                    >
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                          <p class="text-sm font-semibold text-slate-900">
+                            {{ code.hscode }}
+                          </p>
+                          <p class="text-xs text-slate-600">
+                            {{ code.description || 'No description available.' }}
+                          </p>
+                          <p
+                            v-if="hsMetaLabel(code)"
+                            class="text-[11px] uppercase tracking-wide text-slate-400"
+                          >
+                            {{ hsMetaLabel(code) }}
+                          </p>
+                        </div>
+                        <button
+                          class="text-xs font-semibold text-brand-600 hover:text-brand-800"
+                          type="button"
+                          aria-label="Remove HS code"
+                          @click="removeHs(code.hscode)"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    v-else
+                    class="rounded-xl border border-dashed border-slate-300 bg-white px-3 py-4 text-xs text-slate-500"
+                  >
+                    No HS codes selected yet.
+                  </div>
+                  <button
+                    v-if="form.hsCodes.length"
+                    class="text-xs font-medium text-slate-600 hover:text-slate-800"
+                    type="button"
+                    @click="clearHs"
+                  >
+                    Clear all selected HS codes
+                  </button>
+                </div>
               </div>
-              <button
-                v-if="form.hsCodes.length"
-                class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 hover:bg-slate-200"
-                type="button"
-                @click="clearHs"
-              >
-                Clear all
-              </button>
             </div>
 
             <!-- Origin Country (searchable, optional) -->
@@ -823,6 +855,14 @@ function normalizeHsCode(raw) {
     heading: raw.heading ?? "",
     category: raw.category ?? "",
   };
+}
+
+function hsMetaLabel(raw) {
+  if (!raw) return "";
+  const heading = raw.heading ? String(raw.heading).trim() : "";
+  const category = raw.category ? String(raw.category).trim() : "";
+  if (heading && category) return `${heading} • ${category}`;
+  return heading || category || "";
 }
 
 const hsSummaryLabel = computed(() => {
