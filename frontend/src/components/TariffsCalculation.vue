@@ -838,33 +838,38 @@
                 toCurrency(total)
               }}</span>
             </div>
-            <input
-              v-model="saveName"
-              type="text"
-              placeholder="Enter calculation name…"
-              class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-              @focus="setActiveStep('summary')"
-            />
-            <button
-              class="group mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              @focus="setActiveStep('summary')"
-              @click="saveTariff"
-            >
-              <svg
-                class="w-4 h-4 transition-transform group-hover:scale-110"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            <template v-if="isLoggedIn">
+              <input
+                v-model="saveName"
+                type="text"
+                placeholder="Enter calculation name…"
+                class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                @focus="setActiveStep('summary')"
+              />
+              <button
+                class="group mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                @focus="setActiveStep('summary')"
+                @click="saveTariff"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                />
-              </svg>
-              <span>Save Trade Term</span>
-            </button>
+                <svg
+                  class="w-4 h-4 transition-transform group-hover:scale-110"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+                  />
+                </svg>
+                <span>Save Trade Term</span>
+              </button>
+            </template>
+            <p v-else class="mt-4 text-xs text-slate-500">
+              Log in to save this trade term to your profile.
+            </p>
             <button
               class="group mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
               @click="downloadExcel"
@@ -907,12 +912,14 @@ import {
   nextTick,
   watch,
 } from "vue";
+import { storeToRefs } from "pinia";
 import { API_CONFIG } from "@/config/api.js";
 import { http, httpPublic, buildHttpErrorMessage } from "@/lib/http";
 import { renderGlobeLib } from "@/lib/globeRenderer";
 import { exportTariffExcel } from "@/lib/excelExport";
 import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
 import { showMessage } from "@/lib/snackbar";
+import { useAuthStore } from "@/stores/auth";
 // #endregion
 
 // #region Constants & Utils
@@ -957,6 +964,12 @@ const STORAGE_KEYS = {
   bilateral: "sel_bilat",
   destination: "sel_dest",
 };
+
+// #region Auth state
+const authStore = useAuthStore();
+const { me } = storeToRefs(authStore);
+const isLoggedIn = computed(() => Boolean(me.value));
+// #endregion
 
 const toStringKey = (raw) => {
   if (raw === null || raw === undefined) return "";
@@ -1053,12 +1066,12 @@ const stepCompleted = computed(() => ({
   pricing: !!(productPrice.value && importPrice.value),
   classification: !!(form.chapter && form.heading && form.subheading),
   route: !!(form.from && form.to),
-  summary: !!(saveName.value),
+  summary: isLoggedIn.value && !!saveName.value,
 }));
 
 // Show summary step only when user starts typing in saveName
 const showSummaryStep = computed(() => {
-  return saveName.value && saveName.value.length > 0;
+  return isLoggedIn.value && saveName.value && saveName.value.length > 0;
 });
 
 // Visible steps - always include all steps for smooth transition
@@ -1138,6 +1151,12 @@ let globeCleanup = null;
 
 // Save functionality
 const saveName = ref("");
+
+watch(isLoggedIn, (loggedIn) => {
+  if (!loggedIn) {
+    saveName.value = "";
+  }
+});
 
 // AI Product Search
 const productName = ref("");
@@ -2047,9 +2066,19 @@ const saveTariff = async () => {
     return;
   }
 
-  let me = JSON.parse(sessionStorage.getItem("me"));
-  // Get UUID of User
-  let uuid = me.sub;
+  const currentUser = me.value;
+  if (!currentUser) {
+    showMessage && showMessage("warning", "Please log in to save trade terms");
+    return;
+  }
+
+  const uuid =
+    currentUser.sub || currentUser.uuid || currentUser.userId || currentUser.id;
+  if (!uuid) {
+    showMessage &&
+      showMessage("warning", "Your account is missing an identifier to save trade terms");
+    return;
+  }
 
   // Details to save into DB
 
