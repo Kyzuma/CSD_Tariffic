@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
@@ -20,6 +21,7 @@ import static org.springframework.security.web.util.matcher.AntPathRequestMatche
 
 @Configuration
 @Profile("!test")
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
     private static final String ACCESS_TOKEN_COOKIE = "ACCESS_TOKEN";
@@ -40,7 +42,15 @@ public class SecurityConfig {
                         .requestMatchers(antMatcher("/**/public/**")).permitAll()
                         .requestMatchers("/tariffs/public", "/tariffs/public/**", "/hscodes/public",
                                 "/hscodes/public/**")
-                        .permitAll().requestMatchers("/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
+                        .permitAll().requestMatchers(HttpMethod.GET, "/setting/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/tariffs/**", "/destinationCharges/**", "/setting/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/tariffs/**", "/destinationCharges/**", "/setting/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/tariffs/**", "/destinationCharges/**", "/setting/**")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/tariffs/**", "/destinationCharges/**", "/setting/**")
+                        .hasRole("ADMIN").requestMatchers("/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         // 1) Validate Cognito JWTs
