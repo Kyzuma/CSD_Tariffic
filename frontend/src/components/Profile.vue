@@ -444,7 +444,8 @@ async function loadProfile() {
     form.givenName = data.given_name || "";
     form.familyName = data.family_name || "";
   } catch (err) {
-    console.warn("Failed to load profile:", parseHttpError(err));
+    const parsed = parseHttpError(err);
+    profileErr.value = parsed.message;
   }
 }
 onMounted(loadProfile);
@@ -461,7 +462,7 @@ async function saveProfile() {
     });
     profileMsg.value = "Profile updated.";
   } catch (err) {
-    profileErr.value = parseHttpError(err);
+    profileErr.value = parseHttpError(err).message;
   } finally {
     savingProfile.value = false;
   }
@@ -502,7 +503,7 @@ async function changePassword() {
     security.newPassword = "";
     security.confirmPassword = "";
   } catch (err) {
-    passwordError.value = parseHttpError(err);
+    passwordError.value = parseHttpError(err).message;
   }
 }
 

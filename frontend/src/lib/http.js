@@ -15,21 +15,43 @@ httpPublic.defaults.headers.common["Accept"] = "application/json";
 
 // Reuse your error parser
 export function parseHttpError(err) {
-  if (err.code === "ECONNABORTED")
-    return { kind: "timeout", message: "The request took too long." };
-  if (err.message === "Network Error")
-    return { kind: "network", message: "Could not reach the server." };
-  if (err.response) {
+  if (err?.code === "ECONNABORTED")
+    return {
+      kind: "timeout",
+      message: "The request took too long. Please try again.",
+    };
+  if (err?.message === "Network Error")
+    return {
+      kind: "network",
+      message: "Unable to reach the server. Check your connection and try again.",
+    };
+  if (err?.response) {
     const status = err.response.status;
     const body = err.response.data;
-    const detail = typeof body === "string" ? body : body?.message;
+    const detailCandidate =
+      typeof body === "string"
+        ? body
+        : body?.message || body?.error || body?.detail || "";
+    const detail = typeof detailCandidate === "string" ? detailCandidate.trim() : "";
+
+    const fallbackMessage = (() => {
+      if (status >= 500)
+        return "The server encountered a problem. Please try again later.";
+      if (status === 404) return "The requested resource could not be found.";
+      if (status === 401) return "You are not authorised to perform this action.";
+      if (status === 400)
+        return "The request could not be processed. Please verify the details and try again.";
+      return "The request could not be completed. Please try again.";
+    })();
+
     return {
       kind: "http",
       status,
-      message: detail
-        ? `HTTP ${status}: ${detail}`
-        : `Server returned HTTP ${status}.`,
+      message: detail || fallbackMessage,
     };
   }
-  return { kind: "unknown", message: err.message || "Unexpected error." };
+  return {
+    kind: "unknown",
+    message: err?.message?.trim() || "Unexpected error. Please try again.",
+  };
 }

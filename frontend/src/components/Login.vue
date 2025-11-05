@@ -1134,10 +1134,8 @@ async function onLogin() {
     if (response.data && response.data.user) {
       // fetch authoritative claims and set reactive auth.me
       try {
-        const claims = await auth.fetchAndSetMe();
-  // console.log("[Login] Fetched and set claims:", claims);
+        await auth.fetchAndSetMe();
       } catch (e) {
-  // console.log("[Login] Fallback to response user:", response.data.user);
         auth.setMe(response.data.user);
       }
     }
@@ -1160,7 +1158,7 @@ async function onLogin() {
       return;
     }
 
-    loginError.value = parseHttpError(error);
+  loginError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1191,7 +1189,7 @@ async function onSignup() {
   } catch (error) {
     signupButtonText.value = "Create account";
     isLoading.value = false;
-    signupError.value = parseHttpError(error);
+  signupError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1217,7 +1215,7 @@ async function onConfirm() {
   } catch (error) {
     confirmButtonText.value = "Confirm";
     isLoading.value = false;
-    confirmError.value = parseHttpError(error);
+  confirmError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1249,13 +1247,8 @@ async function onNewPassword() {
 
     if (response.data && response.data.user) {
       try {
-    const claims = await auth.fetchAndSetMe();
-    // console.log("[Login/NewPassword] Fetched and set claims:", claims);
+        await auth.fetchAndSetMe();
       } catch (e) {
-        // console.log(
-        //   "[Login/NewPassword] Fallback to response user:",
-        //   response.data.user,
-        // );
         auth.setMe(response.data.user);
       }
     }
@@ -1266,7 +1259,7 @@ async function onNewPassword() {
   } catch (error) {
     newPasswordButtonText.value = "Set Password";
     isLoading.value = false;
-    newPasswordError.value = parseHttpError(error);
+  newPasswordError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1279,7 +1272,7 @@ async function onForgot() {
 
   try {
     const email = (forgotEmail.value || "").trim();
-  await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/forgot`, { username: email });
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/forgot`, { username: email });
 
     forgotButtonText.value = "Send reset code";
     isLoading.value = false;
@@ -1290,7 +1283,7 @@ async function onForgot() {
   } catch (error) {
     forgotButtonText.value = "Send reset code";
     isLoading.value = false;
-    forgotError.value = parseHttpError(error);
+  forgotError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1345,7 +1338,7 @@ async function onForgotConfirm() {
   } catch (error) {
     forgotConfirmButtonText.value = "Reset password";
     isLoading.value = false;
-    forgotConfirmError.value = parseHttpError(error);
+  forgotConfirmError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }

@@ -41,7 +41,6 @@ export function renderGlobeLib({
 
   // bail if mapping isn't ready
   if (!isoMap || !Object.keys(isoMap).length) {
-    // console.log('[globeRenderer] ISO mapping not ready yet');
     return { destroy() {} };
   }
 

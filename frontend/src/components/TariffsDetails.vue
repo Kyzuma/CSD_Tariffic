@@ -642,8 +642,8 @@ async function loadTradeTermTypes() {
     );
     ensureTypeOption(form.type);
     typeQuery.value = normalizeType(form.type);
-  } catch (err) {
-    typeLoadError.value = `Unable to load types: ${parseHttpError(err).message}`;
+  } catch (_err) {
+    typeLoadError.value = `Unable to load types: ${parseHttpError(_err).message}`;
   } finally {
     typeLoading.value = false;
   }
@@ -983,7 +983,6 @@ async function searchHsCodes(query) {
     );
     hsSearchResults.value = Array.isArray(data) ? data : [];
   } catch (err) {
-    console.error("Search failed:", err);
     hsSearchResults.value = [];
     // Don't show error message for search failures, just return empty results
   } finally {

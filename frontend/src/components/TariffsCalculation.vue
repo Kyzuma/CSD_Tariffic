@@ -995,8 +995,7 @@ const loadSelection = (storageKey, touchedRef) => {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
     return new Set(parsed.map((value) => toStringKey(value)));
-  } catch (err) {
-    console.error("Failed to load stored selection:", err);
+  } catch (_err) {
     return new Set();
   }
 };
@@ -1008,8 +1007,8 @@ const persistSelection = (storageKey, valueSet) => {
       storageKey,
       JSON.stringify(Array.from(valueSet)),
     );
-  } catch (err) {
-    console.error("Failed to persist selection:", err);
+  } catch (_err) {
+    // Ignore storage write errors (for example, quota exceeded).
   }
 };
 // #endregion
@@ -1659,10 +1658,11 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
     availableTariffs.value = tariffs ?? [];
     setAvailableLocationsFromTariffs(availableTariffs.value);
   } catch (err) {
-  console.error("Failed to get trade terms:", parseHttpError(err));
+    const parsed = parseHttpError(err);
     availableTariffs.value = [];
     sourceLocations.value = [];
     destinationLocations.value = [];
+    showMessage && showMessage("danger", parsed.message);
   }
 };
 
@@ -1717,8 +1717,9 @@ const fetchVatRateByDestination = async (destIso) => {
     const data = response.data;
     vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
   } catch (err) {
-    console.error("Failed to get VAT rate:", parseHttpError(err));
+    const parsed = parseHttpError(err);
     vatRate.value = 0;
+    showMessage && showMessage("warning", parsed.message);
   }
 };
 
@@ -1765,8 +1766,9 @@ const fetchChargeBreakdown = async ({ hsCode, originIso, destinationIso }) => {
       tradeTerms: [],
       destinationCharges: [],
     };
-    chargeError.value = parseHttpError(err).message;
-    console.error("Failed to get additional charges:", parseHttpError(err));
+    const parsed = parseHttpError(err);
+    chargeError.value = parsed.message;
+    showMessage && showMessage("danger", parsed.message);
   } finally {
     if (requestId === lastChargeRequestId) {
       chargeLoading.value = false;
@@ -1798,8 +1800,9 @@ const selectChapter = async (v) => {
       (x) => `${x.hsHeadCode} ${x.description}`,
     );
   } catch (err) {
-    console.error("Failed to get headings:", parseHttpError(err));
+    const parsed = parseHttpError(err);
     headings.value = [];
+    showMessage && showMessage("danger", parsed.message);
   }
 };
 
@@ -1823,8 +1826,9 @@ const selectHeading = async (v) => {
       (x) => `${x.hscode.substring(4)} ${x.description}`,
     );
   } catch (err) {
-    console.error("Failed to get subheadings:", parseHttpError(err));
+    const parsed = parseHttpError(err);
     subheadings.value = [];
+    showMessage && showMessage("danger", parsed.message);
   }
 };
 
@@ -1914,9 +1918,9 @@ const generateHsCode = async () => {
 
     suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
   } catch (err) {
-    console.error("Failed to generate HS code:", parseHttpError(err));
+    const parsed = parseHttpError(err);
     showMessage &&
-      showMessage("error", "Failed to generate HS code suggestions");
+      showMessage("danger", parsed.message || "Failed to generate HS code suggestions");
   } finally {
     isGenerating.value = false;
   }
@@ -2090,9 +2094,8 @@ const saveTariff = async () => {
     showMessage && showMessage("success", "Trade term saved");
   } catch (err) {
     const parsed = parseHttpError(err);
-    console.error("Failed to save trade term:", parsed);
     showMessage &&
-      showMessage("error", parsed?.message || "Failed to save trade term");
+      showMessage("danger", parsed?.message || "Failed to save trade term");
   }
 };
 // #endregion
@@ -2308,7 +2311,8 @@ onMounted(async () => {
       return acc;
     }, {});
   } catch (err) {
-    console.error("Init fetch failed:", parseHttpError(err));
+    const parsed = parseHttpError(err);
+    showMessage && showMessage("danger", parsed.message);
   }
 
   try {
@@ -2318,7 +2322,8 @@ onMounted(async () => {
     worldData.value = data;
     renderGlobe();
   } catch (err) {
-    console.error("Failed to get world data:", parseHttpError(err));
+    const parsed = parseHttpError(err);
+    showMessage && showMessage("warning", parsed.message);
   }
 });
 

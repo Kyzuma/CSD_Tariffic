@@ -89,7 +89,7 @@
 import { ref, onMounted } from "vue";
 import ComparisonComponent from "./ComparisonComponent.vue";
 import { API_CONFIG } from "@/config/api";
-import { http } from "@/lib/http";
+import { http, parseHttpError } from "@/lib/http";
 import { showMessage } from "@/lib/snackbar";
 
 // Saved trade term data fetched from API
@@ -123,8 +123,8 @@ const loadTariffs = async () => {
       rate: Number(item.rate ?? item.tariffRate ?? 0),
     }));
   } catch (error) {
-    console.error("Failed to load saved trade terms:", error);
-    showMessage && showMessage("error", "Failed to load saved trade terms");
+    const parsed = parseHttpError(error);
+    showMessage && showMessage("danger", parsed.message || "Failed to load saved trade terms");
   }
 };
 

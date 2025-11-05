@@ -45,8 +45,6 @@ provide("showMessage", showMessage);
 const isAuthLayout = computed(() => route.meta.layout === "auth");
 
 const handleTariffNotification = (notificationMessage) => {
-  console.log('[App] Global notification received:', notificationMessage);
-  // Show notification using ToastTariff
   $toast(notificationMessage, 5000);
 };
 

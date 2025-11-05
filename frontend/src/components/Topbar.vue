@@ -139,11 +139,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
+import { ref, computed, onMounted, watch, inject } from "vue";
 import { useRouter, useRoute, RouterLink } from "vue-router";
-import { http } from "@/lib/http";
+import { http, parseHttpError } from "@/lib/http";
 import { API_CONFIG } from "@/config/api";
 import { useAuthStore } from "@/stores/auth";
+const showMessage = inject("showMessage", () => {});
 
 defineEmits(["toggle-sidebar"]);
 
@@ -168,7 +169,6 @@ watch(
 );
 /* ---------------- Helpers ---------------- */
 function applyMe(me) {
-  // console.log("[Topbar] applyMe called with:", me);
   if (!me) {
     isLoggedIn.value = false;
     profileName.value = "Guest";
@@ -178,7 +178,6 @@ function applyMe(me) {
   }
 
   isLoggedIn.value = true;
-  // console.log("User info:", me);
   const fullName = [me?.given_name, me?.family_name]
     .filter(Boolean)
     .join(" ")
@@ -197,12 +196,9 @@ function applyMe(me) {
 
 /* ---------------- Lifecycle ---------------- */
 onMounted(() => {
-  // console.log("[Topbar] Mounted, calling fetchAndSetMe");
   // try to refresh claims from server on mount
   auth.fetchAndSetMe();
 });
-
-onBeforeUnmount(() => {});
 
 /* ---------------- Computed ---------------- */
 const profileInitial = computed(() =>
@@ -212,9 +208,10 @@ const profileInitial = computed(() =>
 /* ---------------- Actions ---------------- */
 async function handleLogout() {
   try {
-  await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/logout`);
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/logout`);
   } catch (error) {
-    console.error("Logout failed (client will clear state anyway):", error);
+    const parsed = parseHttpError(error);
+    showMessage && showMessage("warning", parsed.message);
   } finally {
     auth.setMe(null);
     router.push("/");

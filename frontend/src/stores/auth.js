@@ -25,7 +25,6 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   function setMe(v) {
-    // console.log("[AuthStore] setMe called with:", v);
     if (v == null) {
       sessionStorage.removeItem(STORAGE_KEY);
       me.value = null;
@@ -44,11 +43,11 @@ export const useAuthStore = defineStore("auth", () => {
 
           connectWebSocket(userId);
         } catch (error) {
-          console.warn("[AuthStore] WebSocket connection failed, continuing without notifications:", error.message);
+          void error;
         }
       }
     } catch (e) {
-      console.error("Failed to write me to sessionStorage", e);
+      void e;
     }
   }
 

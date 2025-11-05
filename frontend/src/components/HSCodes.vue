@@ -299,9 +299,9 @@ async function loadMore() {
     if (err.response && err.response.status >= 500) {
       hasFatalError.value = true;
       next.value = null;
-      errorMsg.value = parseHttpError(err);
+      errorMsg.value = parseHttpError(err).message;
     } else if (err.response && err.response.status !== 404) {
-      errorMsg.value = parseHttpError(err);
+      errorMsg.value = parseHttpError(err).message;
     }
   } finally {
     loading.value = false;

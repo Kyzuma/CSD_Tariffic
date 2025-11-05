@@ -6,8 +6,6 @@ let emitNotification = null;
 
 export function connectWebSocket(userId) {
   try {
-    console.log('[WebSocket] Connecting for user:', userId);
-
     // Disconnect existing connection if any
     if (stompClient) {
       disconnectWebSocket();
@@ -23,22 +21,16 @@ export function connectWebSocket(userId) {
         userId: userId
       },
       onConnect: (frame) => {
-        console.log('[WebSocket] Connected:', frame);
-        
         // Subscribe to user-specific notifications
         stompClient.subscribe(
           `/user/${userId}/notifications`,
           (message) => {
-            console.log('[WebSocket] Received notification:', message.body);
             // Call the stored notification callback
             if (emitNotification && typeof emitNotification === 'function') {
               emitNotification(message.body);
             }
           }
         );
-
-        console.log('[WebSocket] Subscribed to notifications for user:', userId);
-        
         // Check for offline messages
         stompClient.publish({
           destination: '/app/checkMessages',
@@ -46,11 +38,11 @@ export function connectWebSocket(userId) {
         });
       },
       onStompError: (frame) => {
-        console.error('[WebSocket] STOMP error:', frame);
+        // Swallow STOMP errors silently in production
         // Don't throw, just log and continue
       },
       onWebSocketError: (error) => {
-        console.error('[WebSocket] WebSocket error:', error);
+        // Swallow WebSocket errors silently in production
         // Don't throw, just log and continue
       }
     });
@@ -58,7 +50,6 @@ export function connectWebSocket(userId) {
     // Activate the client
     stompClient.activate();
   } catch (error) {
-    console.warn('[WebSocket] Failed to connect WebSocket, continuing without notifications:', error.message);
     // Clean up any partial state
     stompClient = null;
   }
@@ -66,7 +57,6 @@ export function connectWebSocket(userId) {
 
 export function disconnectWebSocket() {
   if (stompClient) {
-    console.log('[WebSocket] Disconnecting...');
     stompClient.deactivate();
     stompClient = null;
   }

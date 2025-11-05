@@ -913,27 +913,20 @@ const toggleSort = (key) => {
 async function fetchSubscribedTariffs() {
   const userUuid = authStore.me?.sub || authStore.me?.uuid;
   if (!userUuid) {
-    console.warn("No user UUID found, skipping subscribed trade terms fetch");
     return;
   }
 
   try {
-    console.log("Fetching subscribed bilateral trade terms for user:", userUuid);
     const { data } = await http.post(
       `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/usersubscriptions`,
       {
         userId: userUuid,
       },
     );
-    console.log("Raw response from usersubscriptions:", data);
-    
     // Store the data in the subscribedTariffs state
     subscribedTariffs.value = data;
-    console.log("Updated subscribed trade terms:", subscribedTariffs.value);
-
   } catch (err) {
     const e = parseHttpError(err);
-    console.error("Failed to load subscribed trade terms:", e.message);
     subscribedTariffs.value = [];
   }
 }
@@ -947,7 +940,6 @@ async function saveTariff(tariff) {
   }
 
   try {
-    console.log("Subscribing to bilateral trade term:", tariff.id);
     const { data } = await http.post(
       `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/subscribe`,
       null,
@@ -958,17 +950,13 @@ async function saveTariff(tariff) {
         },
       },
     );
-    console.log("Subscribe response:", data);
     // Refresh subscriptions list after subscribing
     await fetchSubscribedTariffs();
-    console.log("Updated subscribed trade terms after subscribe:", subscribedTariffs.value);
-    console.log("Updated subscribedTariffsMap after subscribe:", subscribedTariffsMap.value);
     showMessage &&
       showMessage("success", "Successfully subscribed to bilateral trade term!");
     return data;
   } catch (err) {
     const e = parseHttpError(err);
-    console.error("Failed to subscribe to bilateral trade term:", err);
     showMessage && showMessage("danger", `Failed to subscribe: ${e.message}`);
     throw err;
   }

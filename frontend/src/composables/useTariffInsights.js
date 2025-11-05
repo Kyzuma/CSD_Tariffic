@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import { API_CONFIG } from "@/config/api";
-import { http } from "@/lib/http";
+import { http, parseHttpError } from "@/lib/http";
 
 export function useTariffInsights() {
   const insights = ref(null);
@@ -16,8 +16,7 @@ export function useTariffInsights() {
       );
       insights.value = data;
     } catch (err) {
-  console.error("Failed to load trade term insights", err);
-      error.value = err;
+      error.value = parseHttpError(err).message;
     } finally {
       loading.value = false;
     }
