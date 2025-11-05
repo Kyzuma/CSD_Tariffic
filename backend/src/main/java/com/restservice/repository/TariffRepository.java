@@ -203,7 +203,7 @@ public interface TariffRepository extends JpaRepository<Tariff, Integer> {
               AND t.startDate <= :maxStartDate
             """)
     List<Tariff> findByStartDateBetween(@Param("startDate") LocalDateTime startDate,
-                                        @Param("maxStartDate") LocalDateTime maxStartDate);
+            @Param("maxStartDate") LocalDateTime maxStartDate);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE Tariff t SET t.type = :newType WHERE t.type = :oldType")

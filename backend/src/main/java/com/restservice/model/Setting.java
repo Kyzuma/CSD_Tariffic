@@ -1,6 +1,5 @@
 package com.restservice.model;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -13,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class Setting {
-    
+
     @Id
     @Column(name = "id")
     private Integer id;

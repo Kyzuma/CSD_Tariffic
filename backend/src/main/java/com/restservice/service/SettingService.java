@@ -23,7 +23,7 @@ public class SettingService {
     @Transactional
     public Setting updateOrCreate(String settingKey, String settingValue) {
         Optional<Setting> existingSetting = repository.findBySettingKey(settingKey);
-        
+
         if (existingSetting.isPresent()) {
             Setting setting = existingSetting.get();
             setting.setSettingValue(settingValue);
@@ -40,4 +40,3 @@ public class SettingService {
         return repository.save(setting);
     }
 }
-

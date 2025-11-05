@@ -21,9 +21,7 @@ public class SettingController {
     private final SettingService settingService;
     private final ScheduledNotificationService scheduledNotificationService;
 
-    public SettingController(
-            SettingService settingService,
-            ScheduledNotificationService scheduledNotificationService) {
+    public SettingController(SettingService settingService, ScheduledNotificationService scheduledNotificationService) {
         this.settingService = settingService;
         this.scheduledNotificationService = scheduledNotificationService;
     }
@@ -41,6 +39,7 @@ public class SettingController {
         }
         settingService.updateOrCreate("notification_days_in_advance", days);
         scheduledNotificationService.updateInterval(Long.parseLong(days));
-        return ResponseEntity.ok("Interval updated to " + days + " day(s). Next scheduled run will use the new interval.");
+        return ResponseEntity
+                .ok("Interval updated to " + days + " day(s). Next scheduled run will use the new interval.");
     }
 }
