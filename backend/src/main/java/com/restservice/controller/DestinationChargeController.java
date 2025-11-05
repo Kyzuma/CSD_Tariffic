@@ -65,12 +65,12 @@ public class DestinationChargeController {
         }
     }
 
-    @GetMapping
+    @GetMapping({"", "/", "/public"})
     public ResponseEntity<List<DestinationCharge>> getAll() {
         return ResponseEntity.ok(destinationChargeService.getAll());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping({"/{id}", "/public/{id}"})
     public ResponseEntity<DestinationCharge> getById(@PathVariable Long id) {
         DestinationCharge charge = destinationChargeService.getById(id);
         if (charge == null) {

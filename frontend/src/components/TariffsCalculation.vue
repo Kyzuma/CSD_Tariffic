@@ -1712,7 +1712,7 @@ const fetchVatRateByDestination = async (destIso) => {
 
   try {
     const response = await http.get(
-      `${API_CONFIG.ENDPOINTS.COUNTRY}/isocode/${destIso}`,
+      `${API_CONFIG.ENDPOINTS.COUNTRY}/public/isocode/${destIso}`,
     );
     const data = response.data;
     vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
@@ -1749,7 +1749,7 @@ const fetchChargeBreakdown = async ({ hsCode, originIso, destinationIso }) => {
   chargeError.value = "";
   try {
     const { data } = await http.get(
-      `${API_CONFIG.ENDPOINTS.CALCULATOR}/charges`,
+      `${API_CONFIG.ENDPOINTS.CALCULATOR}/public/charges`,
       { params },
     );
     if (requestId !== lastChargeRequestId) return;

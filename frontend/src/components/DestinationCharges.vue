@@ -202,7 +202,7 @@ async function loadCharges() {
   loading.value = true;
   error.value = "";
   try {
-    const { data } = await http.get(API_CONFIG.ENDPOINTS.DESTINATION_CHARGES);
+  const { data } = await http.get(`${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/public`);
     charges.value = Array.isArray(data) ? data : [];
   } catch (err) {
     error.value = parseHttpError(err).message;

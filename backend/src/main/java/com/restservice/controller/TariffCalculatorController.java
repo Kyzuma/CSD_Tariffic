@@ -29,7 +29,7 @@ public class TariffCalculatorController {
         this.destinationChargeService = destinationChargeService;
     }
 
-    @GetMapping("/charges")
+    @GetMapping({"/charges", "/public/charges"})
     public ChargeBreakdownResponse getChargeBreakdown(@RequestParam(required = false) String hsCode,
             @RequestParam(required = false) String originIso, @RequestParam String destinationIso) {
         String trimmedHsCode = StringUtils.hasText(hsCode) ? hsCode.trim() : null;
