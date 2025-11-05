@@ -493,14 +493,16 @@ onMounted(() => {
 }
 
 .step__index {
-  height: 2.25rem;
-  width: 2.25rem;
+  flex: 0 0 auto;
+  height: clamp(1.75rem, 6vw, 2.25rem);
+  width: clamp(1.75rem, 6vw, 2.25rem);
   border-radius: 999px;
   background: rgba(59, 130, 246, 0.25);
   display: grid;
   place-items: center;
   font-weight: 600;
   color: #e0f2fe;
+  font-size: clamp(0.85rem, 3.3vw, 1rem);
 }
 
 .step__title {
@@ -569,6 +571,21 @@ onMounted(() => {
 
   .category-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .panel__steps li {
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .step__title {
+    font-size: 0.95rem;
+  }
+
+  .step__copy {
+    font-size: 0.9rem;
   }
 }
 
