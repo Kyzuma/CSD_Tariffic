@@ -36,7 +36,7 @@
             <!-- Rate -->
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >Rate</label
+                >Rate (%)</label
               >
               <input
                 v-model.number="form.rate"
@@ -417,7 +417,7 @@
               {{ hsSummaryLabel }}
             </div>
             <div class="mt-2 text-slate-600">
-              Rate: <span class="font-medium">{{ form.rate ?? "-" }}</span>
+              Rate (%): <span class="font-medium">{{ form.rate ?? "-" }}</span>
             </div>
             <div class="text-slate-600">
               Type:
@@ -474,7 +474,7 @@
               <thead class="bg-slate-50 text-slate-600">
                 <tr>
                   <th class="px-3 py-2 text-left font-semibold">HS Codes</th>
-                  <th class="px-3 py-2 text-left font-semibold">Rate</th>
+                  <th class="px-3 py-2 text-left font-semibold">Rate (%)</th>
                   <th class="px-3 py-2 text-left font-semibold">Type</th>
                   <th class="px-3 py-2 text-left font-semibold">Origin</th>
                   <th class="px-3 py-2 text-left font-semibold">Destination</th>
