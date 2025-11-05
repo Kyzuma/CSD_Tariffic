@@ -53,7 +53,7 @@ const routes = [
     path: "/trade-terms/:id",
     name: "Trade Term Details",
     component: () => import("@/components/TariffsDetails.vue"),
-    meta: { inmenu: false, public: true },
+    meta: { requiredRole: "admin",inmenu: false },
   },
   {
     path: "/trade-terms/add",
@@ -82,31 +82,16 @@ const routes = [
     meta: { inmenu: false, public: true },
   },
   {
-    path: "/Tariffs",
-    redirect: "/trade-terms",
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/Tariffs/add",
-    redirect: "/trade-terms/add",
-    meta: { inmenu: false, public: true },
-  },
-  {
-    path: "/Tariffs/:id",
-    redirect: (to) => ({ path: `/trade-terms/${to.params.id}` }),
-    meta: { inmenu: false, public: true },
-  },
-  {
     path: "/DestinationCharges/:id",
     name: "Destination Charge Details",
     component: () => import("@/components/DestinationChargesDetails.vue"),
-    meta: { requiredRole: "admin", inmenu: false, public: true },
+    meta: { requiredRole: "admin", inmenu: false},
   },
   {
     path: "/DestinationCharges/add",
     name: "Create Destination Charge",
     component: () => import("@/components/DestinationChargesDetails.vue"),
-    meta: { requiredRole: "admin", inmenu: false, public: true },
+    meta: { requiredRole: "admin", inmenu: false },
   },
   {
     path: "/auth/callback",

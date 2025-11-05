@@ -69,7 +69,6 @@
               <th class="w-[12%] px-4 py-3 text-left font-semibold">Rate</th>
               <th class="w-[18%] px-4 py-3 text-left font-semibold">Country</th>
               <th class="w-[20%] px-4 py-3 text-left font-semibold">HS Scope</th>
-              <th class="w-[16%] px-4 py-3 text-left font-semibold">Updated</th>
               <th class="w-[16%] px-4 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
@@ -97,9 +96,6 @@
                   {{ formatHsList(charge.hsCodes) }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-slate-600 text-sm">
-                {{ prettyDate(charge.updatedAt || charge.createdAt) || "-" }}
-              </td>
               <td class="px-4 py-3 text-right">
                 <div class="flex justify-end gap-2">
                   <button
@@ -122,13 +118,6 @@
                         d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                       />
                     </svg>
-                  </button>
-                  <button
-                    class="inline-flex items-center rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-600 hover:border-rose-400 hover:text-rose-700"
-                    type="button"
-                    @click="confirmDelete(charge)"
-                  >
-                    Delete
                   </button>
                 </div>
               </td>

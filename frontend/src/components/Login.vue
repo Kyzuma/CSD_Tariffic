@@ -12,7 +12,29 @@
 
       <!-- Forms -->
       <div class="bg-white rounded-b-2xl shadow-lg overflow-hidden">
-        <div class="relative p-8">
+        <!-- Header with back button -->
+        <div class="flex items-center border-b border-gray-100 px-6 py-4">
+          <button
+            type="button"
+            class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 group -ml-2"
+            aria-label="Go back"
+            @click="handleClose"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4 group-hover:-translate-x-1 transition-transform duration-200"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            <span class="hidden sm:inline">Back</span>
+          </button>
+        </div>
+
+        <div class="p-8">
           <!-- Login -->
           <div
             v-if="currentForm === 'login'"
@@ -543,10 +565,10 @@
                 : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
             "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+            <h1 class="text-3xl font-bold mb-2 text-slate-800 ml-12">
               Forgot password
             </h1>
-            <p class="text-slate-600 mb-8">
+            <p class="text-slate-600 mb-8 ml-12">
               Enter your email and we’ll send you a reset code
             </p>
 
@@ -930,6 +952,14 @@ function calculateInputMultiplier(inputElement) {
     inputLookMultiplier = inputElement.offsetWidth / 100;
   }
 }
+
+const handleClose = () => {
+  if (typeof window !== "undefined" && window.history.length > 1) {
+    router.back();
+    return;
+  }
+  router.push("/");
+};
 
 /* ---------- Email field handlers ---------- */
 // Login email
