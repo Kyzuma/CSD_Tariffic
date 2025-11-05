@@ -14,8 +14,31 @@
     >
       <div class="flex items-center gap-2 font-semibold">
         <div class="grid place-items-center w-10 h-10 rounded-xl bg-brand-500 text-white shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="7" cy="6.5" r="1.5" />
+            <circle cx="17" cy="6.5" r="1.5" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4.5 11.5c0-3.038 3.134-5.5 7.5-5.5s7.5 2.462 7.5 5.5V16a3 3 0 01-3 3h-9a3 3 0 01-3-3v-4.5z"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 11.5v.5m6-.5v.5"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10 13.5c0-.828.895-1.5 2-1.5s2 .672 2 1.5-.895 1.5-2 1.5-2-.672-2-1.5z"
+            />
           </svg>
         </div>
         <span

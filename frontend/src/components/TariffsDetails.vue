@@ -582,7 +582,7 @@ const showMessage = inject("showMessage");
 const route = useRoute();
 const router = useRouter();
 const id = computed(() => route.params.id ?? null);
-const isCreate = computed(() => route.path.includes("/Tariffs/add"));
+const isCreate = computed(() => route.name === "Create Trade Term");
 
 /** Form state */
 const form = reactive({
@@ -1134,7 +1134,7 @@ async function save() {
       showMessage &&
         showMessage("success", "Bilateral trade term updated");
     }
-    router.replace("/Tariffs");
+  router.replace("/trade-terms");
   } catch (err) {
     if (err?.response?.status === 409 && err.response.data) {
       // { code, message, oldTariffs }
@@ -1164,7 +1164,7 @@ async function confirmCreateDuplicate() {
     await http.post(`${API_CONFIG.ENDPOINTS.TARIFFS}?confirm=true`, payload);
     showMessage &&
       showMessage("success", "Bilateral trade term created");
-    router.replace("/Tariffs");
+  router.replace("/trade-terms");
   } catch (err) {
     showMessage && showMessage("danger", parseHttpError(err).message);
   } finally {
@@ -1194,7 +1194,7 @@ function prettyDate(iso) {
   });
 }
 function goBack() {
-  safeBack("/Tariffs");
+  safeBack("/trade-terms");
 }
 
 /** HS search handlers */

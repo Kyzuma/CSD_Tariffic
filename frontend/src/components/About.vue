@@ -118,7 +118,7 @@
           Take a guided tour or jump directly into a live trade term assessment.
         </p>
       </div>
-      <RouterLink class="cta-button" to="/TariffsCalculation"
+        <RouterLink class="cta-button" to="/trade-term-calculation"
         >Launch the calculator</RouterLink
       >
     </section>

@@ -21,43 +21,43 @@ const routes = [
     meta: { public: true, inmenu: false, layout: "auth" },
   },
   {
-    path: "/TariffsCalculation",
-    name: "Tariffs Calculation",
+    path: "/trade-term-calculation",
+    name: "Trade Term Calculator",
     component: () => import("@/components/TariffsCalculation.vue"),
     meta: {
       public: true,
       pageTitle: "Bilateral Trade Term Calculator",
-      sidebar: { title: "Trade Term Calculator", icon: "calculator", order: 2 },
+      sidebar: { title: "Trade Term Calculator", icon: "calculator", order: 4 },
     },
   },
   {
-    path: "/TariffsComparison",
-    name: "Tariffs Comparison",
+    path: "/trade-term-comparison",
+    name: "Trade Term Comparison",
     component: () => import("@/components/TariffsComparison.vue"),
     meta: {
       pageTitle: "Bilateral Trade Term Comparison",
-      sidebar: { title: "Trade Term Comparison", icon: "scale", order: 3 },
+      sidebar: { title: "Trade Term Comparison", icon: "scale", order: 5 },
     },
   },
   {
-    path: "/Tariffs",
-    name: "Tariffs",
+    path: "/trade-terms",
+    name: "Trade Terms",
     component: () => import("@/components/Tariffs.vue"),
     meta: {
       public: true,
       pageTitle: "Bilateral Trade Terms",
-      sidebar: { title: "Bilateral Trade Terms", icon: "book-open", order: 4 },
+      sidebar: { title: "Bilateral Trade Terms", icon: "book-open", order: 6 },
     },
   },
   {
-    path: "/Tariffs/:id",
-    name: "Tariffs Details",
+    path: "/trade-terms/:id",
+    name: "Trade Term Details",
     component: () => import("@/components/TariffsDetails.vue"),
     meta: { inmenu: false, public: true },
   },
   {
-    path: "/Tariffs/add",
-    name: "Create Tariffs",
+    path: "/trade-terms/add",
+    name: "Create Trade Term",
     component: () => import("@/components/TariffsDetails.vue"),
     meta: { requiredRole: "admin", inmenu: false },
   },
@@ -68,8 +68,33 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "Destination Charges",
-      sidebar: { title: "Destination Charges", icon: "coins", order: 6 },
+      sidebar: { title: "Destination Charges", icon: "coins", order: 7 },
     },
+  },
+  {
+    path: "/TariffsCalculation",
+    redirect: "/trade-term-calculation",
+    meta: { inmenu: false, public: true },
+  },
+  {
+    path: "/TariffsComparison",
+    redirect: "/trade-term-comparison",
+    meta: { inmenu: false, public: true },
+  },
+  {
+    path: "/Tariffs",
+    redirect: "/trade-terms",
+    meta: { inmenu: false, public: true },
+  },
+  {
+    path: "/Tariffs/add",
+    redirect: "/trade-terms/add",
+    meta: { inmenu: false, public: true },
+  },
+  {
+    path: "/Tariffs/:id",
+    redirect: (to) => ({ path: `/trade-terms/${to.params.id}` }),
+    meta: { inmenu: false, public: true },
   },
   {
     path: "/DestinationCharges/:id",
@@ -104,7 +129,7 @@ const routes = [
     meta: {
       requiredRole: "admin",
       pageTitle: "All Users",
-      sidebar: { title: "All Users", icon: "users", order: 14 },
+      sidebar: { title: "All Users", icon: "users", order: 101 },
     },
   },
   {
@@ -121,13 +146,13 @@ const routes = [
     meta: { requiredRole: "admin", inmenu: false },
   },
   {
-    path: "/admin/types",
-    name: "Type Management",
+    path: "/admin/website-settings",
+    name: "Website Settings",
     component: () => import("@/components/Admin/AdminTypeManagement.vue"),
     meta: {
       requiredRole: "admin",
-      pageTitle: "Type Management",
-      sidebar: { title: "Type Management", icon: "cog", order: 15 },
+      pageTitle: "Website Settings",
+      sidebar: { title: "Type Management", icon: "cog", order: 102 },
     },
   },
 
@@ -139,7 +164,7 @@ const routes = [
     meta: {
       public: true,
       pageTitle: "HS Codes",
-      sidebar: { title: "HS Codes", icon: "folder-open", order: 5 },
+      sidebar: { title: "HS Codes", icon: "folder-open", order: 3 },
     },
   },
   {
@@ -148,8 +173,8 @@ const routes = [
     component: () => import("@/components/About.vue"),
     meta: {
       public: true,
-      pageTitle: "About Trade Term Studio",
-      sidebar: { title: "About Trade Term Studio", icon: "information-circle", order: 90 },
+      pageTitle: "About",
+      sidebar: { title: "About", icon: "information-circle", order: 2 },
     },
   },
 

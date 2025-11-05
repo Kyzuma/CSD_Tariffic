@@ -10,7 +10,7 @@
           <p class="text-slate-500">Browse, filter and manage bilateral trade terms.</p>
         </div>
         <RouterLink
-          to="/Tariffs/add"
+          to="/trade-terms/add"
           class="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 md:w-auto"
           role="button"
         >
@@ -304,7 +304,7 @@
               >
                 <td class="px-4 py-3">
                   <RouterLink
-                    :to="`/Tariffs/${t.id}`"
+                    :to="`/trade-terms/${t.id}`"
                     class="text-brand-800 hover:underline"
                   >
                     {{ hs(t) || "—" }}
@@ -394,7 +394,7 @@
                       </svg>
                     </button>
                     <RouterLink
-                      :to="`/Tariffs/${t.id}`"
+                      :to="`/trade-terms/${t.id}`"
                       class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
                       role="button"
                       :aria-label="`Edit bilateral trade term ${hs(t)}`"
