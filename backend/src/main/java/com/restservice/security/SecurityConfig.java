@@ -1,6 +1,5 @@
 package com.restservice.security;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -13,7 +12,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
@@ -42,7 +40,8 @@ public class SecurityConfig {
                         .requestMatchers(antMatcher("/**/public/**")).permitAll()
                         .requestMatchers("/tariffs/public", "/tariffs/public/**", "/hscodes/public",
                                 "/hscodes/public/**")
-                        .permitAll().requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
+                        .permitAll().requestMatchers("/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         // 1) Validate Cognito JWTs
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(cognitoJwtAuthConverter()))
@@ -82,20 +81,13 @@ public class SecurityConfig {
      */
     @Bean
     JwtAuthenticationConverter cognitoJwtAuthConverter() {
-        JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter(); // SCOPE_*
         JwtAuthenticationConverter conv = new JwtAuthenticationConverter();
         conv.setJwtGrantedAuthoritiesConverter(jwt -> {
-            // scopes
-            Collection<GrantedAuthority> base = scopes.convert(jwt);
-
-            // groups -> ROLE_*
             @SuppressWarnings("unchecked")
             List<String> groups = (List<String>) jwt.getClaims().getOrDefault("cognito:groups", List.of());
             List<GrantedAuthority> roles = groups.stream()
                     .map(g -> new SimpleGrantedAuthority("ROLE_" + g.toUpperCase())).collect(Collectors.toList());
             return roles.stream().collect(Collectors.toSet()); // include only roles if you prefer
-            // If you also want scopes, merge: new HashSet<>(Stream.concat(base.stream(),
-            // roles.stream()).toList());
         });
         return conv;
     }
