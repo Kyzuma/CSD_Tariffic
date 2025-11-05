@@ -207,7 +207,7 @@ export function renderGlobeLib({
       if (rotationTimer) rotationTimer.stop();
       svg.on(".drag", null); // remove drag listeners
       svg.selectAll("*").remove();
-    } catch (e) {
+    } catch (_err) {
       // no-op
     }
   }

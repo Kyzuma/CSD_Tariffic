@@ -17,7 +17,7 @@ export const useAuthStore = defineStore("auth", () => {
     try {
       me.value = JSON.parse(raw);
       return me.value;
-    } catch (e) {
+    } catch {
       sessionStorage.removeItem(STORAGE_KEY);
       me.value = null;
       return null;
@@ -40,14 +40,13 @@ export const useAuthStore = defineStore("auth", () => {
       const userId = v.sub || v.userId || v.id;
       if (userId) {
         try {
-
           connectWebSocket(userId);
-        } catch (error) {
-          void error;
+        } catch {
+          // Ignore WebSocket handshake failures; retry happens on the next login event.
         }
       }
-    } catch (e) {
-      void e;
+    } catch {
+      // Ignore serialization issues; storage simply stays empty.
     }
   }
 
@@ -60,7 +59,7 @@ export const useAuthStore = defineStore("auth", () => {
       }
       setMe(null);
       return null;
-    } catch (err) {
+    } catch {
       setMe(null);
       return null;
     }

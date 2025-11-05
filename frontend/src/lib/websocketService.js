@@ -1,5 +1,5 @@
-import SockJS from 'sockjs-client';
-import { Client } from '@stomp/stompjs';
+import SockJS from "sockjs-client";
+import { Client } from "@stomp/stompjs";
 
 let stompClient = null;
 let emitNotification = null;
@@ -12,44 +12,44 @@ export function connectWebSocket(userId) {
     }
 
     // Create SockJS connection
-    const socket = new SockJS('http://localhost:8081/ws');
+    const socket = new SockJS("http://localhost:8081/ws");
     
     // Create STOMP client
     stompClient = new Client({
       webSocketFactory: () => socket,
       connectHeaders: {
-        userId: userId
+        userId: userId,
       },
-      onConnect: (frame) => {
+      onConnect: (_frame) => {
         // Subscribe to user-specific notifications
         stompClient.subscribe(
           `/user/${userId}/notifications`,
           (message) => {
             // Call the stored notification callback
-            if (emitNotification && typeof emitNotification === 'function') {
+            if (emitNotification && typeof emitNotification === "function") {
               emitNotification(message.body);
             }
           }
         );
         // Check for offline messages
         stompClient.publish({
-          destination: '/app/checkMessages',
-          body: userId
+          destination: "/app/checkMessages",
+          body: userId,
         });
       },
-      onStompError: (frame) => {
+      onStompError: (_frame) => {
         // Swallow STOMP errors silently in production
         // Don't throw, just log and continue
       },
-      onWebSocketError: (error) => {
+      onWebSocketError: (_error) => {
         // Swallow WebSocket errors silently in production
         // Don't throw, just log and continue
-      }
+      },
     });
 
     // Activate the client
     stompClient.activate();
-  } catch (error) {
+  } catch (_error) {
     // Clean up any partial state
     stompClient = null;
   }

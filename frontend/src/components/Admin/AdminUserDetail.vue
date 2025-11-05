@@ -221,6 +221,11 @@ const { safeBack } = useAppUtils();
 const cognitoUsername = computed(() => route.params.uuid ?? null);
 const isCreate = computed(() => !cognitoUsername.value);
 
+const clone = (value) =>
+  typeof structuredClone === "function"
+    ? structuredClone(value)
+    : JSON.parse(JSON.stringify(value));
+
 /** Side data */
 const groups = ref([]); // from AdminListGroupsForUser
 
@@ -232,7 +237,7 @@ const initial = {
   role: "user", // admin | user
   status: "pending", // active | pending | disabled (UI)
 };
-const form = reactive(structuredClone(initial));
+const form = reactive(clone(initial));
 
 /** UI state */
 const loading = ref(false);
@@ -447,7 +452,7 @@ onMounted(() => {
   if (!isCreate.value) {
     loadUser(cognitoUsername.value);
   } else {
-    Object.assign(form, structuredClone(initial));
+  Object.assign(form, clone(initial));
     takeSnapshot();
   }
 });

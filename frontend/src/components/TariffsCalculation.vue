@@ -915,10 +915,6 @@ import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
 import { showMessage } from "@/lib/snackbar";
 // #endregion
 
-// #region Emits
-const emit = defineEmits(["save"]);
-// #endregion
-
 // #region Constants & Utils
 const CURRENCY = "USD";
 
@@ -1522,16 +1518,6 @@ const vatTotal = computed(() =>
         ).toFixed(2)
       : 0,
 );
-
-const vatRateDisplay = computed(() => {
-  if (selectedVatCharges.value.length) {
-    return +(vatRateFromCharges.value * 100).toFixed(2);
-  }
-  if (availableVatCharges.value.length) {
-    return 0;
-  }
-  return +(Number(vatRate.value) || 0);
-});
 
 const total = computed(
   () =>

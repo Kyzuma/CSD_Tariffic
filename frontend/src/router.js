@@ -200,7 +200,7 @@ const resolveClaims = async () => {
   try {
     const authStore = useAuthStore();
     return await authStore.fetchAndSetMe();
-  } catch (error) {
+  } catch {
     return ensureAuth();
   }
 };

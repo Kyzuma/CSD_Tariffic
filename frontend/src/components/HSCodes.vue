@@ -240,8 +240,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-import { RouterLink } from "vue-router";
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { http, parseHttpError } from "@/lib/http";
 import { API_CONFIG } from "@/config/api";
 
@@ -390,16 +389,15 @@ onBeforeUnmount(() => {
 const search = ref("");
 
 /** Group ALL rows into Chapter -> Heading -> Subheading hierarchy and apply search filtering */
-const chapters = computed(() => {
+const chaptersTree = computed(() => {
   const q = search.value.trim().toLowerCase();
   const chMap = new Map();
-  const newOpenSet = new Set();
+  const autoOpenKeys = new Set();
 
   // Build the full hierarchy from all rows
   for (const r of rows.value) {
     const chapterCode = r.chapterCode;
     const chapterTitle = r.chapterDesc;
-    const headingCode = r.headingCode;
     const headingDisplay =
       String(r.chapterCode ?? "") + String(r.headingCode ?? "");
     const headingTitle = r.headingDesc;
@@ -456,15 +454,9 @@ const chapters = computed(() => {
 
     // Auto-expand parents if any level matches and we're searching
     if (q && (chapterMatch || headingMatch || subMatch)) {
-      newOpenSet.add(keyFor("chapter", chapterCode));
-      // Use hdKey format to match what the template uses
-      newOpenSet.add(keyFor("heading", `${chapterCode}|${headingDisplay}`));
+      autoOpenKeys.add(keyFor("chapter", chapterCode));
+      autoOpenKeys.add(keyFor("heading", `${chapterCode}|${headingDisplay}`));
     }
-  }
-
-  // Update openSet if searching
-  if (q) {
-    openSet.value = newOpenSet;
   }
 
   // Convert to sorted array
@@ -485,11 +477,14 @@ const chapters = computed(() => {
       highlight: ch.highlight,
     });
   }
-  return out;
+  return {
+    list: out,
+    autoOpen: q ? Array.from(autoOpenKeys) : [],
+  };
 });
 
 /** Keep your original computed for the template */
-const filteredChapters = chapters;
+const filteredChapters = computed(() => chaptersTree.value.list);
 
 /** ----------------- Expand / collapse ----------------- **/
 const openSet = ref(new Set());
@@ -503,13 +498,20 @@ const toggle = (level, id) => {
 };
 const hdKey = (chCode, hdCode) => `${chCode}|${hdCode}`;
 
+watch(
+  () => chaptersTree.value.autoOpen,
+  (autoOpen) => {
+    if (search.value && autoOpen.length) {
+      openSet.value = new Set(autoOpen);
+    }
+    if (!search.value) {
+      openSet.value = new Set();
+    }
+  },
+  { immediate: true },
+);
+
 /** ----------------- Misc ----------------- **/
 
 /** Path-based detail links */
-const toDetail = (level, code) => {
-  const c = encodeURIComponent(String(code));
-  if (level === "chapter") return `/hs/chapter/${c}`;
-  if (level === "heading") return `/hs/heading/${c}`;
-  return `/hs/subheading/${c}`;
-};
 </script>

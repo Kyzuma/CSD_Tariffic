@@ -295,71 +295,71 @@
             </tbody>
             <tbody v-else>
               <tr
-                v-for="t in paged.items"
-                :key="rowKey(t)"
+                v-for="tariff in paged.items"
+                :key="rowKey(tariff)"
                 :class="[
                   'border-t border-slate-100 transition-colors hover:bg-brand-50/50',
-                  isExpired(t) ? 'opacity-60' : '',
+                  isExpired(tariff) ? 'opacity-60' : '',
                 ]"
               >
                 <td class="px-4 py-3">
                   <RouterLink
-                    :to="`/trade-terms/${t.id}`"
+                    :to="`/trade-terms/${tariff.id}`"
                     class="text-brand-800 hover:underline"
                   >
-                    {{ hs(t) || "—" }}
+                    {{ hs(tariff) || "—" }}
                   </RouterLink>
                   <div
-                    v-if="t.appliesToAllHsCodes"
+                    v-if="tariff.appliesToAllHsCodes"
                     class="mt-0.5 text-xs text-slate-400"
                   >
                     Applies to all HS codes
                   </div>
                   <div
-                    v-else-if="t.primaryHsCodeObj?.description"
+                    v-else-if="tariff.primaryHsCodeObj?.description"
                     class="mt-0.5 text-xs text-slate-400"
                   >
-                    {{ t.primaryHsCodeObj.description }}
+                    {{ tariff.primaryHsCodeObj.description }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ originIso(t) || "—" }}
+                  {{ originIso(tariff) || "—" }}
                   <div
-                    v-if="t.originCountry?.name"
+                    v-if="tariff.originCountry?.name"
                     class="text-xs text-slate-500"
                   >
-                    {{ t.originCountry.name }}
+                    {{ tariff.originCountry.name }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ destIso(t) || "—" }}
+                  {{ destIso(tariff) || "—" }}
                   <div
-                    v-if="t.destinationCountry?.name"
+                    v-if="tariff.destinationCountry?.name"
                     class="text-xs text-slate-500"
                   >
-                    {{ t.destinationCountry.name }}
+                    {{ tariff.destinationCountry.name }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatRate(t.rate) }}
+                  {{ formatRate(tariff.rate) }}
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatType(t.type) }}
+                  {{ formatType(tariff.type) }}
                 </td>
                 <td class="px-4 py-3">
-                  <span :class="statusChip(getTariffStatus(t))">
-                    {{ prettyStatus(getTariffStatus(t)) }}
+                  <span :class="statusChip(getTariffStatus(tariff))">
+                    {{ prettyStatus(getTariffStatus(tariff)) }}
                   </span>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatDate(t.startDate) }}
+                  {{ formatDate(tariff.startDate) }}
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatDate(t.endDate) || "-" }}
+                  {{ formatDate(tariff.endDate) || "-" }}
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  <span :title="t.description">{{
-                    truncate(t.description, 64)
+                  <span :title="tariff.description">{{
+                    truncate(tariff.description, 64)
                   }}</span>
                 </td>
                 <td class="px-4 py-3 text-right">
@@ -368,20 +368,20 @@
                       type="button"
                       :class="[
                         'inline-flex items-center justify-center rounded-lg border p-2 transition-colors',
-                        subscribedTariffsMap[t.id]
+                        subscribedTariffsMap[tariff.id]
                           ? 'border-blue-400 bg-blue-50 hover:bg-blue-100'
                           : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
                       ]"
-                      :aria-label="subscribedTariffsMap[t.id] ? `Unsubscribe from bilateral trade term ${hs(t)}` : `Subscribe to bilateral trade term ${hs(t)}`"
-                      @click="toggleNotification(t.id)"
+                      :aria-label="subscribedTariffsMap[tariff.id] ? `Unsubscribe from bilateral trade term ${hs(tariff)}` : `Subscribe to bilateral trade term ${hs(tariff)}`"
+                      @click="toggleNotification(tariff.id)"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         :class="[
                           'h-4 w-4 transition-colors',
-                          subscribedTariffsMap[t.id] ? 'text-blue-600' : 'text-slate-600'
+                          subscribedTariffsMap[tariff.id] ? 'text-blue-600' : 'text-slate-600'
                         ]"
-                        :fill="subscribedTariffsMap[t.id] ? 'currentColor' : 'none'"
+                        :fill="subscribedTariffsMap[tariff.id] ? 'currentColor' : 'none'"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                         stroke-width="2"
@@ -394,10 +394,10 @@
                       </svg>
                     </button>
                     <RouterLink
-                      :to="`/trade-terms/${t.id}`"
+                      :to="`/trade-terms/${tariff.id}`"
                       class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
                       role="button"
-                      :aria-label="`Edit bilateral trade term ${hs(t)}`"
+                      :aria-label="`Edit bilateral trade term ${hs(tariff)}`"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -672,7 +672,7 @@ async function preloadRemaining() {
     while (serverHasMore.value) {
       await fetchNextChunk();
     }
-  } catch (err) {
+  } catch (_err) {
     // Errors are surfaced via fetchNextChunk
   } finally {
     isPreloading.value = false;
@@ -692,7 +692,7 @@ async function loadAll() {
     if (serverHasMore.value) {
       preloadRemaining();
     }
-  } catch (err) {
+  } catch (_err) {
     // initial error already handled in fetchNextChunk
   } finally {
     loading.value = false;
@@ -926,8 +926,9 @@ async function fetchSubscribedTariffs() {
     // Store the data in the subscribedTariffs state
     subscribedTariffs.value = data;
   } catch (err) {
-    const e = parseHttpError(err);
     subscribedTariffs.value = [];
+    const e = parseHttpError(err);
+    showMessage && showMessage("warning", e.message || "Failed to load subscriptions");
   }
 }
 

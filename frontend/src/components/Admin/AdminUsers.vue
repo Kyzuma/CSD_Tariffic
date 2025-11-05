@@ -448,14 +448,6 @@ watch(
 );
 
 /** UI helpers */
-const initials = (name = "") => {
-  const parts = (name || "").trim().split(/\s+/);
-  return (
-    (parts[0]?.[0] || "").toUpperCase() + (parts[1]?.[0] || "").toUpperCase() ||
-    "U"
-  );
-};
-
 const prettyRole = (r) => ({ admin: "Admin", user: "User" })[r] || r || "User";
 const prettyStatus = (s) =>
   ({ active: "Active", pending: "Pending", disabled: "Disabled" })[s] ||

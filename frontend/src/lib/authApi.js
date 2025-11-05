@@ -6,7 +6,7 @@ export async function fetchMe() {
   try {
   const { data } = await http.get(`${API_CONFIG.ENDPOINTS.AUTH}/me`); // cookies sent automatically
     return data;
-  } catch (error) {
+  } catch (_error) {
     return null;
   }
 }
@@ -20,7 +20,7 @@ export async function ensureAuth() {
       try {
   await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/refresh`, {}); // silent refresh via cookie
         return await fetchMe();
-      } catch (e) {
+      } catch (_err) {
         return null;
       }
     }

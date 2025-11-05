@@ -31,7 +31,6 @@ import { ref, provide, computed, onMounted } from "vue";
 import { useRoute, RouterView } from "vue-router";
 import Sidebar from "@/components/Sidebar.vue";
 import TopBar from "@/components/TopBar.vue";
-import ChatbotPopup from "./components/AskJamie.vue";
 import ToastTariff from "./components/ToastTariff.vue";
 import { showMessage } from "@/lib/snackbar";
 import { setNotificationCallback } from "@/lib/websocketService";

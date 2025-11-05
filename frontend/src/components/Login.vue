@@ -1132,15 +1132,16 @@ async function onLogin() {
     if (trigSuccessInput) trigSuccessInput.fire();
 
     if (response.data && response.data.user) {
-      // fetch authoritative claims and set reactive auth.me
+      // Fetch authoritative claims and set reactive auth.me
       try {
         await auth.fetchAndSetMe();
-      } catch (e) {
+      } catch (err) {
         auth.setMe(response.data.user);
+        console.warn("Failed to fetch updated identity claims, falling back to response payload", err);
       }
     }
 
-    setTimeout(() => {
+      setTimeout(() => {
       router.push("/");
     }, 1000);
   } catch (error) {
@@ -1248,12 +1249,13 @@ async function onNewPassword() {
     if (response.data && response.data.user) {
       try {
         await auth.fetchAndSetMe();
-      } catch (e) {
+      } catch (err) {
         auth.setMe(response.data.user);
+        console.warn("Failed to fetch updated identity claims during password reset", err);
       }
     }
 
-    setTimeout(() => {
+    window.setTimeout(() => {
       router.push("/");
     }, 1000);
   } catch (error) {
