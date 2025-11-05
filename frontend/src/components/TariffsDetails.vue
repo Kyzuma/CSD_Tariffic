@@ -545,7 +545,7 @@
               </tbody>
             </table>
           </div>
-          <div v-else class="p-4 text-sm text-slate-500">No conflicting tariffs found.</div>
+    <div v-else class="p-4 text-sm text-slate-500">No conflicting trade terms found.</div>
         </div>
 
         <div class="mt-5 flex justify-end gap-2">

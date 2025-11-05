@@ -5,11 +5,11 @@
       <div class="hero__grid">
         <div class="hero__copy">
           <span class="hero__badge"
-            >TARIFF · Trade Agreements Regulating Imports &amp; Fees</span
+            >Trade Term Hub · Bilateral Agreements for Imports &amp; Fees</span
           >
           <h1>Clarity for cross-border pricing decisions.</h1>
           <p>
-            TARIFF transforms dense agreements into actionable intelligence so
+            Trade Term Hub transforms dense agreements into actionable intelligence so
             policy teams can model, compare, and document import duties in
             minutes instead of days.
           </p>
@@ -18,7 +18,7 @@
               >Start a calculation</RouterLink
             >
             <RouterLink class="cta secondary" to="/Tariffs"
-              >Browse tariff library</RouterLink
+              >Browse trade term library</RouterLink
             >
           </div>
           <div class="hero__stats" role="list">
@@ -77,7 +77,7 @@
 
       <div class="insight-grid">
         <article class="insight-card">
-          <h3>Total tariffs tracked</h3>
+          <h3>Total trade terms tracked</h3>
           <p class="insight-value">
             {{ formatNumber(activeInsights.totalTariffs) }}
           </p>
@@ -127,7 +127,7 @@
             <div class="category-name">{{ trend.categoryDescription }}</div>
             <dl class="category-metrics">
               <div>
-                <dt>Tariffs monitored</dt>
+                <dt>Trade terms monitored</dt>
                 <dd>{{ formatNumber(trend.tariffCount) }}</dd>
               </div>
               <div>
@@ -142,7 +142,7 @@
       <div class="timeline-grid">
         <section class="timeline-card">
           <header>
-            <h3>Recent tariff decisions</h3>
+            <h3>Recent trade term decisions</h3>
             <p>New agreements or rate revisions captured in the last cycle.</p>
           </header>
           <ul>
@@ -170,7 +170,7 @@
           <header>
             <h3>Upcoming reviews</h3>
             <p>
-              Tariffs scheduled to expire – confirm replacements or renewals.
+              Trade terms scheduled to expire – confirm replacements or renewals.
             </p>
           </header>
           <ul>
@@ -238,7 +238,7 @@ const activeInsights = computed(() => insights.value ?? defaultInsights);
 
 const heroStats = computed(() => [
   {
-    label: "Tariffs tracked",
+    label: "Trade terms tracked",
     value: formatNumber(activeInsights.value.totalTariffs),
   },
   {
