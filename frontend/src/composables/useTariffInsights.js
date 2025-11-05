@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { API_CONFIG } from "@/config/api";
 import { http } from "@/lib/http";
 
 export function useTariffInsights() {
@@ -10,7 +11,9 @@ export function useTariffInsights() {
     loading.value = true;
     error.value = null;
     try {
-      const { data } = await http.get("/tariffs/public/insights");
+      const { data } = await http.get(
+        `${API_CONFIG.ENDPOINTS.TARIFFS}/public/insights`,
+      );
       insights.value = data;
     } catch (err) {
       console.error("Failed to load tariff insights", err);

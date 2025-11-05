@@ -142,6 +142,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { useRouter, useRoute, RouterLink } from "vue-router";
 import { http } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 import { useAuthStore } from "@/stores/auth";
 
 defineEmits(["toggle-sidebar"]);
@@ -211,7 +212,7 @@ const profileInitial = computed(() =>
 /* ---------------- Actions ---------------- */
 async function handleLogout() {
   try {
-    await http.post("/auth/logout");
+  await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/logout`);
   } catch (error) {
     console.error("Logout failed (client will clear state anyway):", error);
   } finally {

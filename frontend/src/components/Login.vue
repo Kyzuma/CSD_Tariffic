@@ -810,6 +810,7 @@ import { useRouter } from "vue-router";
 import { Rive, Layout, Fit, Alignment } from "@rive-app/canvas";
 import mascotUrl from "@/assets/login-teddy.riv?url";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
@@ -1121,7 +1122,7 @@ async function onLogin() {
   isLoading.value = true;
 
   try {
-    const response = await http.post("/auth/login", {
+    const response = await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/login`, {
       username: loginEmail.value,
       password: loginPassword.value,
     });
@@ -1170,7 +1171,7 @@ async function onSignup() {
   isLoading.value = true;
 
   try {
-    await http.post("/auth/register", {
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/register`, {
       username: signupEmail.value,
       password: signupPassword.value,
       email: signupEmail.value,
@@ -1201,7 +1202,7 @@ async function onConfirm() {
   isLoading.value = true;
 
   try {
-    await http.post("/auth/confirm", {
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/confirm`, {
       username: confirmEmail.value,
       code: confirmCode.value,
     });
@@ -1233,11 +1234,14 @@ async function onNewPassword() {
   isLoading.value = true;
 
   try {
-    const response = await http.post("/auth/challenge/new-password", {
-      username: confirmEmail.value,
-      newPassword: newPassword.value,
-      session: sessionToken.value,
-    });
+    const response = await http.post(
+      `${API_CONFIG.ENDPOINTS.AUTH}/challenge/new-password`,
+      {
+        username: confirmEmail.value,
+        newPassword: newPassword.value,
+        session: sessionToken.value,
+      },
+    );
 
     newPasswordButtonText.value = "Set Password";
     isLoading.value = false;
@@ -1275,7 +1279,7 @@ async function onForgot() {
 
   try {
     const email = (forgotEmail.value || "").trim();
-    await http.post("/auth/forgot", { username: email });
+  await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/forgot`, { username: email });
 
     forgotButtonText.value = "Send reset code";
     isLoading.value = false;
@@ -1326,7 +1330,7 @@ async function onForgotConfirm() {
   isLoading.value = true;
 
   try {
-    await http.post("/auth/forgot/confirm", {
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/forgot/confirm`, {
       username,
       code,
       newPassword: pwd,

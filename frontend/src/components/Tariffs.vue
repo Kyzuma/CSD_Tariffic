@@ -486,6 +486,7 @@
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from "vue";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 import { useAuthStore } from "@/stores/auth";
 
 const showMessage = inject("showMessage");
@@ -613,7 +614,10 @@ async function fetchNextChunk({ initial = false } = {}) {
   }
 
   try {
-    const { data } = await http.get("/tariffs/public", { params });
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.TARIFFS}/public`,
+      { params },
+    );
     const items = Array.isArray(data?.items) ? data.items : [];
 
     const appended = [];
@@ -915,9 +919,12 @@ async function fetchSubscribedTariffs() {
 
   try {
     console.log("Fetching subscribed bilateral trade terms for user:", userUuid);
-    const { data } = await http.post("/usertariffssubscriptions/usersubscriptions", {
-      userId: userUuid
-    });
+    const { data } = await http.post(
+      `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/usersubscriptions`,
+      {
+        userId: userUuid,
+      },
+    );
     console.log("Raw response from usersubscriptions:", data);
     
     // Store the data in the subscribedTariffs state
@@ -941,12 +948,16 @@ async function saveTariff(tariff) {
 
   try {
     console.log("Subscribing to bilateral trade term:", tariff.id);
-    const { data } = await http.post("/usertariffssubscriptions/subscribe", null, {
-      params: {
-        userId: userUuid,
-        tariffId: tariff.id
-      }
-    });
+    const { data } = await http.post(
+      `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/subscribe`,
+      null,
+      {
+        params: {
+          userId: userUuid,
+          tariffId: tariff.id,
+        },
+      },
+    );
     console.log("Subscribe response:", data);
     // Refresh subscriptions list after subscribing
     await fetchSubscribedTariffs();
@@ -966,12 +977,16 @@ async function saveTariff(tariff) {
 // Unsubscribe from a trade term
 async function deleteSubscribedTariff(userUuid, tariffId) {
   try {
-    await http.post("/usertariffssubscriptions/unsubscribe", null, {
-      params: {
-        userId: userUuid,
-        tariffId: tariffId
-      }
-    });
+    await http.post(
+      `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/unsubscribe`,
+      null,
+      {
+        params: {
+          userId: userUuid,
+          tariffId,
+        },
+      },
+    );
     // Refresh subscriptions list after unsubscribing
     await fetchSubscribedTariffs();
     showMessage &&

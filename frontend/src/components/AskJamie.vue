@@ -116,6 +116,8 @@
 </template>
 
 <script>
+import { API_CONFIG } from "@/config/api";
+import { httpPublic } from "@/lib/http";
 export default {
   name: "ChatbotPopup",
   data() {
@@ -154,22 +156,12 @@ export default {
       });
 
       try {
-        // Update this URL to your actual endpoint
-        const response = await fetch("http://localhost:5000/predict", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
+        const { data } = await httpPublic.post(
+          `${API_CONFIG.RAG_BASE_URL}${API_CONFIG.ENDPOINTS.RAG_PREDICT}`,
+          {
             request: userMessage,
-          }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
+          },
+        );
         this.messages.push({
           type: "assistant",
           text: data.hscode, // ✅ Only keep the hscode field

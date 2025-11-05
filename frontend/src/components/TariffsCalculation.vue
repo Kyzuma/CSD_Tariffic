@@ -1904,9 +1904,12 @@ const generateHsCode = async () => {
 
   isGenerating.value = true;
   try {
-    const { data } = await http.post("http://localhost:5000/predict", {
-      request: productName.value,
-    });
+    const { data } = await httpPublic.post(
+      `${API_CONFIG.RAG_BASE_URL}${API_CONFIG.ENDPOINTS.RAG_PREDICT}`,
+      {
+        request: productName.value,
+      },
+    );
 
 
     suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));

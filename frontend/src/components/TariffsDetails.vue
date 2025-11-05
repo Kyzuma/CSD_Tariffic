@@ -932,12 +932,15 @@ async function searchHsCodes(query) {
 
   searchLoading.value = true;
   try {
-    const { data } = await http.get("/hscodes/public/search", {
-      params: {
-        query: query.trim(),
-        limit: 10, // Get top 10 matches for dropdown
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.HSCODES}/public/search`,
+      {
+        params: {
+          query: query.trim(),
+          limit: 10, // Get top 10 matches for dropdown
+        },
       },
-    });
+    );
     hsSearchResults.value = Array.isArray(data) ? data : [];
   } catch (err) {
     console.error("Search failed:", err);
@@ -959,7 +962,7 @@ function debouncedSearch(query) {
 
 async function loadCountries() {
   try {
-    const { data } = await http.get("/country/public");
+    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.COUNTRY}/public`);
     countries.value = data || [];
   } catch {
     countries.value = [
@@ -981,7 +984,7 @@ async function loadTariff() {
   if (!id.value || isCreate.value) return;
   loading.value = true;
   try {
-    const { data } = await http.get(`/tariffs/public/${id.value}`);
+    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.TARIFFS}/public/${id.value}`);
     form.rate = data.rate ?? null;
     form.type = normalizeType(data.type) || "";
     ensureTypeOption(form.type);
@@ -1083,11 +1086,11 @@ async function save() {
     const payload = buildTariffPayload();
 
     if (isCreate.value) {
-      await http.post("/tariffs", payload);
+      await http.post(API_CONFIG.ENDPOINTS.TARIFFS, payload);
       showMessage &&
         showMessage("success", "Bilateral trade term created");
     } else {
-      await http.put(`/tariffs/${id.value}`, payload);
+      await http.put(`${API_CONFIG.ENDPOINTS.TARIFFS}/${id.value}`, payload);
       showMessage &&
         showMessage("success", "Bilateral trade term updated");
     }
@@ -1118,7 +1121,7 @@ async function save() {
 async function confirmCreateDuplicate() {
   try {
     const payload = buildTariffPayload();
-    await http.post("/tariffs?confirm=true", payload);
+    await http.post(`${API_CONFIG.ENDPOINTS.TARIFFS}?confirm=true`, payload);
     showMessage &&
       showMessage("success", "Bilateral trade term created");
     router.replace("/Tariffs");

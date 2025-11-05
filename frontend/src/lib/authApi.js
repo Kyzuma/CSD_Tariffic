@@ -1,9 +1,10 @@
+import { API_CONFIG } from "@/config/api";
 import { http } from "@/lib/http";
 
 // GET /auth/me — returns JWT claims when authenticated
 export async function fetchMe() {
   try {
-    const { data } = await http.get("/auth/me"); // cookies sent automatically
+  const { data } = await http.get(`${API_CONFIG.ENDPOINTS.AUTH}/me`); // cookies sent automatically
     return data;
   } catch (error) {
     return null;
@@ -17,7 +18,7 @@ export async function ensureAuth() {
   } catch (err) {
     if (err && err.response && err.response.status === 401) {
       try {
-        await http.post("/auth/refresh", {}); // silent refresh via cookie
+  await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/refresh`, {}); // silent refresh via cookie
         return await fetchMe();
       } catch (e) {
         return null;

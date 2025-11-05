@@ -389,6 +389,7 @@
 <script setup>
 import { reactive, ref, computed, onMounted } from "vue";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 
 /** Tabs */
 const tabs = [
@@ -435,7 +436,7 @@ const savingProfile = ref(false);
 /** Load profile from /auth/me */
 async function loadProfile() {
   try {
-    const { data } = await http.get("/auth/me");
+  const { data } = await http.get(`${API_CONFIG.ENDPOINTS.AUTH}/me`);
     form.email = data.email || "";
     form.username =
       data["cognito:username"] || data.preferred_username || data.email || "";
@@ -454,7 +455,7 @@ async function saveProfile() {
   profileErr.value = "";
   savingProfile.value = true;
   try {
-    await http.put("/auth/profile", {
+  await http.put(`${API_CONFIG.ENDPOINTS.AUTH}/profile`, {
       givenName: form.givenName || "",
       familyName: form.familyName || "",
     });
@@ -492,7 +493,7 @@ async function changePassword() {
   }
 
   try {
-    await http.put("/auth/password", {
+  await http.put(`${API_CONFIG.ENDPOINTS.AUTH}/password`, {
       currentPassword: security.currentPassword,
       newPassword: security.newPassword,
     });

@@ -243,6 +243,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { RouterLink } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 
 /** ----------------- Remote state (cursor) ----------------- **/
 const rows = ref([]); // stream of item rows from backend (hs_code_flat view)
@@ -254,13 +255,15 @@ const hasFatalError = ref(false); // flag to stop loading on server errors
 const size = ref(200); // window size per request (smaller batches for smoother scrolling)
 
 async function fetchWindow(after = null, limit = 200) {
-  const params = new URLSearchParams();
-  if (after) params.set("after", after);
-  if (limit) params.set("size", String(limit));
-
   try {
     const { data } = await http.get(
-      `/hscodesflat/public/cursor?${params.toString()}`,
+      `${API_CONFIG.ENDPOINTS.HSCODES_FLAT}/public/cursor`,
+      {
+        params: {
+          after: after ?? undefined,
+          size: limit ?? undefined,
+        },
+      },
     );
     return data;
   } catch (err) {

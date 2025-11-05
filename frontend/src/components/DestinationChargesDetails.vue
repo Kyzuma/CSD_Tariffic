@@ -394,9 +394,12 @@ function onHsQueryChange() {
 async function searchHsCodes(query) {
   searchLoading.value = true;
   try {
-    const { data } = await http.get("/hscodes/public/search", {
-      params: { query: query.trim(), limit: 10 },
-    });
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.HSCODES}/public/search`,
+      {
+        params: { query: query.trim(), limit: 10 },
+      },
+    );
     hsSearchResults.value = Array.isArray(data) ? data : [];
   } catch (err) {
     hsSearchResults.value = [];
