@@ -28,7 +28,11 @@
               stroke="currentColor"
               stroke-width="2"
             >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
             </svg>
             <span class="hidden sm:inline">Back</span>
           </button>
@@ -1167,11 +1171,14 @@ async function onLogin() {
         await auth.fetchAndSetMe();
       } catch (err) {
         auth.setMe(response.data.user);
-        console.warn("Failed to fetch updated identity claims, falling back to response payload", err);
+        console.warn(
+          "Failed to fetch updated identity claims, falling back to response payload",
+          err,
+        );
       }
     }
 
-      setTimeout(() => {
+    setTimeout(() => {
       router.push("/");
     }, 1000);
   } catch (error) {
@@ -1189,7 +1196,7 @@ async function onLogin() {
       return;
     }
 
-  loginError.value = parseHttpError(error).message;
+    loginError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1220,7 +1227,7 @@ async function onSignup() {
   } catch (error) {
     signupButtonText.value = "Create account";
     isLoading.value = false;
-  signupError.value = parseHttpError(error).message;
+    signupError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1246,7 +1253,7 @@ async function onConfirm() {
   } catch (error) {
     confirmButtonText.value = "Confirm";
     isLoading.value = false;
-  confirmError.value = parseHttpError(error).message;
+    confirmError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1281,17 +1288,20 @@ async function onNewPassword() {
         await auth.fetchAndSetMe();
       } catch (err) {
         auth.setMe(response.data.user);
-        console.warn("Failed to fetch updated identity claims during password reset", err);
+        console.warn(
+          "Failed to fetch updated identity claims during password reset",
+          err,
+        );
       }
     }
 
-    window.setTimeout(() => {
+    setTimeout(() => {
       router.push("/");
     }, 1000);
   } catch (error) {
     newPasswordButtonText.value = "Set Password";
     isLoading.value = false;
-  newPasswordError.value = parseHttpError(error).message;
+    newPasswordError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1315,7 +1325,7 @@ async function onForgot() {
   } catch (error) {
     forgotButtonText.value = "Send reset code";
     isLoading.value = false;
-  forgotError.value = parseHttpError(error).message;
+    forgotError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1370,7 +1380,7 @@ async function onForgotConfirm() {
   } catch (error) {
     forgotConfirmButtonText.value = "Reset password";
     isLoading.value = false;
-  forgotConfirmError.value = parseHttpError(error).message;
+    forgotConfirmError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }

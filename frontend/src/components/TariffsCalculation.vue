@@ -2,7 +2,9 @@
   <section class="p-4 sm:p-6">
     <!-- Header -->
     <div class="mb-6">
-      <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Term Calculator</h1>
+      <h1 class="text-2xl font-bold text-slate-900">
+        Bilateral Trade Term Calculator
+      </h1>
       <p class="text-slate-500">
         Model bilateral trade terms using HS codes and shipment routes.
       </p>
@@ -21,8 +23,8 @@
             step.id === 'summary' && !showSummaryStep
               ? 'w-0 opacity-0 transition-none'
               : step.id === 'summary'
-              ? 'flex-1 transition-all duration-500 ease-in-out'
-              : 'flex-1'
+                ? 'flex-1 transition-all duration-500 ease-in-out'
+                : 'flex-1',
           ]"
         >
           <p
@@ -31,8 +33,8 @@
               stepCompleted[step.id]
                 ? 'text-emerald-600'
                 : activeStep === step.id
-                ? 'text-brand-600'
-                : 'text-slate-400',
+                  ? 'text-brand-600'
+                  : 'text-slate-400',
             ]"
           >
             {{ step.label }}
@@ -41,7 +43,9 @@
       </div>
 
       <!-- Progress Bar -->
-      <div class="relative h-2 w-full overflow-hidden rounded-full bg-slate-200">
+      <div
+        class="relative h-2 w-full overflow-hidden rounded-full bg-slate-200"
+      >
         <!-- Background segments -->
         <div class="absolute inset-0 flex">
           <div
@@ -52,9 +56,13 @@
               step.id === 'summary' && !showSummaryStep
                 ? 'w-0 transition-none'
                 : step.id === 'summary'
-                ? 'flex-1 transition-all duration-500 ease-in-out'
-                : 'flex-1',
-              { 'border-r border-white': index < visibleSteps.length - 1 && !(step.id === 'summary' && !showSummaryStep) }
+                  ? 'flex-1 transition-all duration-500 ease-in-out'
+                  : 'flex-1',
+              {
+                'border-r border-white':
+                  index < visibleSteps.length - 1 &&
+                  !(step.id === 'summary' && !showSummaryStep),
+              },
             ]"
           >
             <!-- Individual segment fill -->
@@ -76,11 +84,13 @@
             step.id === 'summary' && !showSummaryStep
               ? 'w-0 opacity-0 transition-none'
               : step.id === 'summary'
-              ? 'flex-1 transition-all duration-500 ease-in-out'
-              : 'flex-1'
+                ? 'flex-1 transition-all duration-500 ease-in-out'
+                : 'flex-1',
           ]"
         >
-          <p class="text-xs text-slate-500 whitespace-nowrap">{{ step.description }}</p>
+          <p class="text-xs text-slate-500 whitespace-nowrap">
+            {{ step.description }}
+          </p>
         </div>
       </div>
     </nav>
@@ -517,8 +527,8 @@
                       clip-rule="evenodd"
                     />
                   </svg>
-                  No active bilateral trade terms found for this HS code combination. Please
-                  select a different HS code.
+                  No active bilateral trade terms found for this HS code
+                  combination. Please select a different HS code.
                 </p>
                 <button
                   v-if="form.from || form.to"
@@ -530,8 +540,8 @@
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Combined additional charges (%) </label
-                >
+                  >Combined additional charges (%)
+                </label>
                 <input
                   :value="combinedChargePercent + '%'"
                   disabled
@@ -542,18 +552,21 @@
                 <div
                   v-if="selectedTariffHsLabel"
                   class="mt-1 text-xs text-slate-500"
-                >
-                </div>
+                ></div>
                 <div
                   class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3"
                 >
                   <div class="space-y-3">
-                    <div class="rounded-lg border border-slate-200 bg-white p-3">
+                    <div
+                      class="rounded-lg border border-slate-200 bg-white p-3"
+                    >
                       <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-600"
                           >Bilateral charges</span
                         >
-                        <div class="flex items-center gap-2 text-xs font-medium">
+                        <div
+                          class="flex items-center gap-2 text-xs font-medium"
+                        >
                           <button
                             type="button"
                             class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
@@ -590,7 +603,9 @@
                               {{ option.label }}
                             </span>
                           </div>
-                          <span class="text-xs text-slate-400">{{ option.key }}</span>
+                          <span class="text-xs text-slate-400">{{
+                            option.key
+                          }}</span>
                         </label>
                       </div>
                       <div v-else class="mt-3 text-xs text-slate-400">
@@ -598,12 +613,16 @@
                       </div>
                     </div>
 
-                    <div class="rounded-lg border border-slate-200 bg-white p-3">
+                    <div
+                      class="rounded-lg border border-slate-200 bg-white p-3"
+                    >
                       <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-600"
                           >Destination charges</span
                         >
-                        <div class="flex items-center gap-2 text-xs font-medium">
+                        <div
+                          class="flex items-center gap-2 text-xs font-medium"
+                        >
                           <button
                             type="button"
                             class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
@@ -633,14 +652,18 @@
                             <input
                               type="checkbox"
                               class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                              :checked="selectedDestinationTypes.has(option.key)"
+                              :checked="
+                                selectedDestinationTypes.has(option.key)
+                              "
                               @change="toggleDestination(option.key)"
                             />
                             <span class="font-medium text-slate-700">
                               {{ option.label }}
                             </span>
                           </div>
-                          <span class="text-xs text-slate-400">{{ option.key }}</span>
+                          <span class="text-xs text-slate-400">{{
+                            option.key
+                          }}</span>
                         </label>
                       </div>
                       <div v-else class="mt-3 text-xs text-slate-400">
@@ -696,7 +719,9 @@
                               </p>
                             </div>
                             <div class="flex items-center gap-2">
-                              <span class="text-sm font-semibold text-slate-700">
+                              <span
+                                class="text-sm font-semibold text-slate-700"
+                              >
                                 {{ toCurrency(line.amount) }}
                               </span>
                               <svg
@@ -727,7 +752,9 @@
                             </div>
                             <div>
                               <span class="font-semibold">HS Codes:</span>
-                              <span class="ml-1">{{ formatTradeTermHsCodes(line) }}</span>
+                              <span class="ml-1">{{
+                                formatTradeTermHsCodes(line)
+                              }}</span>
                             </div>
                             <div v-if="line.startDate">
                               <span class="font-semibold">Start date:</span>
@@ -742,7 +769,9 @@
                               }}</span>
                             </div>
                             <div v-if="!line.startDate && !line.endDate">
-                              <span class="font-semibold">Effective period:</span>
+                              <span class="font-semibold"
+                                >Effective period:</span
+                              >
                               <span class="ml-1">Not specified</span>
                             </div>
                           </div>
@@ -795,9 +824,7 @@
                 <span class="text-xs font-semibold text-slate-600"
                   >Charge Breakdown</span
                 >
-                <span
-                  v-if="chargeLines.length"
-                  class="text-xs text-slate-500"
+                <span v-if="chargeLines.length" class="text-xs text-slate-500"
                   >Total {{ combinedChargePercent }}%</span
                 >
               </div>
@@ -811,7 +838,9 @@
                   class="mt-2 flex items-center justify-between"
                 >
                   <span class="text-sm text-slate-600">{{ line.label }}</span>
-                  <span class="font-semibold">{{ toCurrency(line.amount) }}</span>
+                  <span class="font-semibold">{{
+                    toCurrency(line.amount)
+                  }}</span>
                 </div>
                 <div
                   v-if="!chargeLines.length && !chargeError"
@@ -939,7 +968,9 @@ const formatDate = (value) => {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+    date,
+  );
 };
 
 const getIso = (location) => location?.isocode || null;
@@ -983,12 +1014,7 @@ const getDestinationKey = (charge) =>
   toStringKey(charge?.taxType ?? charge?.typeCode ?? charge?.id);
 
 const isVatCharge = (charge) => {
-  const label = (
-    charge?.taxType ??
-    charge?.typeCode ??
-    charge?.type ??
-    ""
-  )
+  const label = (charge?.taxType ?? charge?.typeCode ?? charge?.type ?? "")
     .toString()
     .toLowerCase();
   return label.includes("vat");
@@ -1375,7 +1401,9 @@ watch(
 // #endregion
 
 // #region Computed: Pricing & Tariff
-const productPrice = computed(() => parseMoney(displayedProductPriceInput.value));
+const productPrice = computed(() =>
+  parseMoney(displayedProductPriceInput.value),
+);
 
 const importPrice = computed(() => parseMoney(importPriceInput?.value));
 
@@ -1498,10 +1526,12 @@ const destinationChargeLines = computed(() => {
         appliesToAllHsCodes: !!charge?.appliesToAllHsCodes,
       };
     })
-  .filter((line) => line.rate !== 0);
+    .filter((line) => line.rate !== 0);
 });
 
-const selectedTariffRate = computed(() => normaliseRate(selectedTariff.value?.rate));
+const selectedTariffRate = computed(() =>
+  normaliseRate(selectedTariff.value?.rate),
+);
 
 const shouldIncludeBaseTariff = computed(
   () => !hasBilateralOptions.value && selectedTariffRate.value > 0,
@@ -1524,16 +1554,17 @@ const otherTradeTermAmount = computed(() => {
   return +total.toFixed(2);
 });
 
-const tradeTermTotalAmount = computed(() =>
-  +(tariffAmount.value + otherTradeTermAmount.value).toFixed(2),
+const tradeTermTotalAmount = computed(
+  () => +(tariffAmount.value + otherTradeTermAmount.value).toFixed(2),
 );
 
 const destinationChargeAmount = computed(() =>
   destinationChargeLines.value.reduce((sum, line) => sum + line.amount, 0),
 );
 
-const totalChargeAmount = computed(() =>
-  +(tradeTermTotalAmount.value + destinationChargeAmount.value).toFixed(2),
+const totalChargeAmount = computed(
+  () =>
+    +(tradeTermTotalAmount.value + destinationChargeAmount.value).toFixed(2),
 );
 
 const vatTotal = computed(() =>
@@ -1612,9 +1643,9 @@ const chargeLines = computed(() => {
       const rate = normaliseRate(charge?.rate);
       lines.push({
         key: `vat-${getDestinationKey(charge)}-${index}`,
-        label: `${charge?.taxType || charge?.typeCode || "VAT"} @ ${
-          +(rate * 100).toFixed(2)
-        }%`,
+        label: `${charge?.taxType || charge?.typeCode || "VAT"} @ ${+(
+          rate * 100
+        ).toFixed(2)}%`,
         amount: +(beforeTariff.value * rate).toFixed(2),
         description: "",
         category: "vat",
@@ -1926,7 +1957,6 @@ const generateHsCode = async () => {
       },
     );
 
-
     suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
   } catch (err) {
     const parsed = handleHttpError(err);
@@ -1988,10 +2018,10 @@ const downloadExcel = () => {
     ["PRICING DETAILS"],
     ["Product Price:", productPrice.value],
     ["Import Fee:", importPrice.value],
-  ["Subtotal (Before Trade Term):", beforeTariff.value],
+    ["Subtotal (Before Trade Term):", beforeTariff.value],
     ["CHARGE CALCULATION"],
-  ["Trade Term Rate:", `${combinedChargePercent.value}%`],
-  ["Trade Term Amount:", tariffAmount.value],
+    ["Trade Term Rate:", `${combinedChargePercent.value}%`],
+    ["Trade Term Amount:", tariffAmount.value],
     ["Other Trade Term Charges:", otherTradeTermAmount.value],
     ["Destination Charges:", destinationChargeAmount.value],
     ["Total Charges Amount:", totalChargeAmount.value],
@@ -2076,7 +2106,10 @@ const saveTariff = async () => {
     currentUser.sub || currentUser.uuid || currentUser.userId || currentUser.id;
   if (!uuid) {
     showMessage &&
-      showMessage("warning", "Your account is missing an identifier to save trade terms");
+      showMessage(
+        "warning",
+        "Your account is missing an identifier to save trade terms",
+      );
     return;
   }
 
@@ -2102,9 +2135,7 @@ const saveTariff = async () => {
       destinationCountryIso: destination?.isocode ?? null,
       hsCodeLabel: hsLabel || null,
       tariffRate:
-        totalRate != null
-          ? totalRate
-          : selectedTariff.value?.rate ?? null,
+        totalRate != null ? totalRate : (selectedTariff.value?.rate ?? null),
     };
 
     await http.post(`${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}`, {
@@ -2191,11 +2222,7 @@ watch(selectedDestinationTypes, (set) => {
 watch(
   bilateralOptions,
   (options) => {
-    syncSelectionWithOptions(
-      options,
-      selectedBilateralTypes,
-      bilateralTouched,
-    );
+    syncSelectionWithOptions(options, selectedBilateralTypes, bilateralTouched);
   },
   { immediate: true },
 );

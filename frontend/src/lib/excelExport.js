@@ -13,7 +13,9 @@ export function exportTariffExcel(input, options = {}) {
       : [];
 
   // Merge object payloads + explicit options for metadata fields.
-  const obj = Array.isArray(input) ? { ...options } : { ...(input || {}), ...options };
+  const obj = Array.isArray(input)
+    ? { ...options }
+    : { ...(input || {}), ...options };
 
   const description = obj.description ?? obj.desc ?? null;
   const amount = obj.tariffAmount ?? null;
@@ -24,7 +26,8 @@ export function exportTariffExcel(input, options = {}) {
 
   if (description) rows.push(["Tariff Description:", description]);
   if (typeof amount === "number") rows.push(["Tariff Amount:", amount]);
-  if (typeof finalTotal === "number") rows.push([], ["FINAL TOTAL:", finalTotal]);
+  if (typeof finalTotal === "number")
+    rows.push([], ["FINAL TOTAL:", finalTotal]);
 
   const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet(rows);

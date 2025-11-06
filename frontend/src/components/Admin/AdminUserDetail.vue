@@ -359,7 +359,10 @@ async function save() {
         },
       };
 
-  const { data } = await http.post(API_CONFIG.ENDPOINTS.ADMIN_USERS, payload);
+      const { data } = await http.post(
+        API_CONFIG.ENDPOINTS.ADMIN_USERS,
+        payload,
+      );
       const newUsername = data?.username || form.email;
 
       showMessage?.(
@@ -452,7 +455,7 @@ onMounted(() => {
   if (!isCreate.value) {
     loadUser(cognitoUsername.value);
   } else {
-  Object.assign(form, clone(initial));
+    Object.assign(form, clone(initial));
     takeSnapshot();
   }
 });

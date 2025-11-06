@@ -13,7 +13,7 @@ export function connectWebSocket(userId) {
 
     // Create SockJS connection
     const socket = new SockJS("http://localhost:8081/ws");
-    
+
     // Create STOMP client
     stompClient = new Client({
       webSocketFactory: () => socket,
@@ -22,15 +22,12 @@ export function connectWebSocket(userId) {
       },
       onConnect: (_frame) => {
         // Subscribe to user-specific notifications
-        stompClient.subscribe(
-          `/user/${userId}/notifications`,
-          (message) => {
-            // Call the stored notification callback
-            if (emitNotification && typeof emitNotification === "function") {
-              emitNotification(message.body);
-            }
+        stompClient.subscribe(`/user/${userId}/notifications`, (message) => {
+          // Call the stored notification callback
+          if (emitNotification && typeof emitNotification === "function") {
+            emitNotification(message.body);
           }
-        );
+        });
         // Check for offline messages
         stompClient.publish({
           destination: "/app/checkMessages",

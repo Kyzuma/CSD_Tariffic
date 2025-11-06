@@ -18,10 +18,14 @@
     </div>
 
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div
+        class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+      >
         <div class="flex items-center gap-2 text-xs text-slate-600">
           <span>Showing</span>
-          <span class="font-semibold text-slate-900">{{ filteredCharges.length }}</span>
+          <span class="font-semibold text-slate-900">{{
+            filteredCharges.length
+          }}</span>
           <span>destination charges</span>
         </div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -48,17 +52,30 @@
         </div>
       </div>
 
-      <div v-if="error" class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+      <div
+        v-if="error"
+        class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+      >
         {{ error }}
       </div>
 
       <div class="overflow-hidden rounded-xl border border-slate-200">
-        <div v-if="loading" class="flex items-center justify-center py-12 text-slate-500">
+        <div
+          v-if="loading"
+          class="flex items-center justify-center py-12 text-slate-500"
+        >
           Loading destination charges...
         </div>
-        <div v-else-if="!filteredCharges.length" class="flex flex-col items-center justify-center gap-2 py-12 text-slate-500">
+        <div
+          v-else-if="!filteredCharges.length"
+          class="flex flex-col items-center justify-center gap-2 py-12 text-slate-500"
+        >
           <span>No destination charges found.</span>
-          <button class="text-sm font-medium text-brand-600 hover:underline" type="button" @click="goToCreate">
+          <button
+            class="text-sm font-medium text-brand-600 hover:underline"
+            type="button"
+            @click="goToCreate"
+          >
             Add your first destination charge
           </button>
         </div>
@@ -68,8 +85,12 @@
               <th class="w-[18%] px-4 py-3 text-left font-semibold">Type</th>
               <th class="w-[12%] px-4 py-3 text-left font-semibold">Rate</th>
               <th class="w-[18%] px-4 py-3 text-left font-semibold">Country</th>
-              <th class="w-[20%] px-4 py-3 text-left font-semibold">HS Scope</th>
-              <th class="w-[16%] px-4 py-3 text-right font-semibold">Actions</th>
+              <th class="w-[20%] px-4 py-3 text-left font-semibold">
+                HS Scope
+              </th>
+              <th class="w-[16%] px-4 py-3 text-right font-semibold">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -81,7 +102,9 @@
               <td class="px-4 py-3 text-slate-700 font-medium">
                 {{ charge.taxType || "-" }}
               </td>
-              <td class="px-4 py-3 text-slate-700">{{ formatRate(charge.rate) }}</td>
+              <td class="px-4 py-3 text-slate-700">
+                {{ formatRate(charge.rate) }}
+              </td>
               <td class="px-4 py-3 text-slate-700">
                 <span v-if="charge.country">
                   {{ charge.country.name }} ({{ charge.country.isocode }})
@@ -89,7 +112,10 @@
                 <span v-else>-</span>
               </td>
               <td class="px-4 py-3 text-slate-700">
-                <span v-if="charge.appliesToAllHsCodes" class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700">
+                <span
+                  v-if="charge.appliesToAllHsCodes"
+                  class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700"
+                >
                   All HS codes
                 </span>
                 <span v-else class="block truncate text-sm text-slate-600">
@@ -151,8 +177,13 @@ function formatRate(value) {
 
 function formatHsList(list) {
   if (!Array.isArray(list) || !list.length) return "Specific HS codes";
-  return list.map((code) => code?.hsCode || code?.hscode || code).filter(Boolean).slice(0, 3).join(", ") +
-    (list.length > 3 ? ` +${list.length - 3}` : "");
+  return (
+    list
+      .map((code) => code?.hsCode || code?.hscode || code)
+      .filter(Boolean)
+      .slice(0, 3)
+      .join(", ") + (list.length > 3 ? ` +${list.length - 3}` : "")
+  );
 }
 
 function prettyDate(iso) {
@@ -220,7 +251,9 @@ async function confirmDelete(charge) {
   if (!confirmed) return;
 
   try {
-    await http.delete(`${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${charge.id}`);
+    await http.delete(
+      `${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${charge.id}`,
+    );
     showMessage && showMessage("success", "Destination charge deleted.");
     await loadCharges();
   } catch (err) {
@@ -232,5 +265,3 @@ onMounted(() => {
   loadCharges();
 });
 </script>
-
-

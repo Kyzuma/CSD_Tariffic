@@ -3,13 +3,16 @@
     <!-- Header -->
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Term Comparison</h1>
-        <p class="text-slate-500">Compare bilateral trade term calculations side by side.</p>
+        <h1 class="text-2xl font-bold text-slate-900">
+          Bilateral Trade Term Comparison
+        </h1>
+        <p class="text-slate-500">
+          Compare bilateral trade term calculations side by side.
+        </p>
       </div>
     </div>
     <!-- Comparison Section -->
     <div class="mt-2 pt-8">
-
       <div class="max-w-7xl mx-auto">
         <!-- Comparison Section -->
         <div class="flex gap-4">
@@ -39,7 +42,9 @@
               <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-semibold text-slate-900">Trade Term Rate</h3>
+              <h3 class="text-sm font-semibold text-slate-900">
+                Trade Term Rate
+              </h3>
             </div>
 
             <!-- Divider -->
@@ -49,7 +54,9 @@
               <h3 class="text-sm font-medium text-slate-600">Subtotal</h3>
             </div>
             <div class="py-3 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-medium text-slate-600">Trade Term Amount</h3>
+              <h3 class="text-sm font-medium text-slate-600">
+                Trade Term Amount
+              </h3>
             </div>
             <div
               class="py-6 px-4 bg-slate-50 rounded-2xl mt-4 h-20 flex items-center"
@@ -124,7 +131,11 @@ const loadTariffs = async () => {
     }));
   } catch (error) {
     const parsed = parseHttpError(error);
-    showMessage && showMessage("danger", parsed.message || "Failed to load saved trade terms");
+    showMessage &&
+      showMessage(
+        "danger",
+        parsed.message || "Failed to load saved trade terms",
+      );
   }
 };
 
@@ -161,7 +172,9 @@ const comparison = ref([
 const resolveHsLabel = (tariff) => {
   if (!tariff) return "";
   if (typeof tariff.hsCode === "string" && tariff.hsCode.length) {
-    return tariff.hsCode.toUpperCase() === "ALL" ? "All HS codes" : tariff.hsCode;
+    return tariff.hsCode.toUpperCase() === "ALL"
+      ? "All HS codes"
+      : tariff.hsCode;
   }
   if (typeof tariff.hsCodeLabel === "string" && tariff.hsCodeLabel.length) {
     return tariff.hsCodeLabel;

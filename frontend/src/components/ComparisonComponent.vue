@@ -200,4 +200,3 @@ const handleRemove = () => {
   emit("removeComparison", props.index);
 };
 </script>
-

@@ -23,7 +23,8 @@ export function parseHttpError(err) {
   if (err?.message === "Network Error")
     return {
       kind: "network",
-      message: "Unable to reach the server. Check your connection and try again.",
+      message:
+        "Unable to reach the server. Check your connection and try again.",
     };
   if (err?.response) {
     const status = err.response.status;
@@ -32,13 +33,15 @@ export function parseHttpError(err) {
       typeof body === "string"
         ? body
         : body?.message || body?.error || body?.detail || "";
-    const detail = typeof detailCandidate === "string" ? detailCandidate.trim() : "";
+    const detail =
+      typeof detailCandidate === "string" ? detailCandidate.trim() : "";
 
     const fallbackMessage = (() => {
       if (status >= 500)
         return "The server encountered a problem. Please try again later.";
       if (status === 404) return "The requested resource could not be found.";
-      if (status === 401) return "You are not authorised to perform this action.";
+      if (status === 401)
+        return "You are not authorised to perform this action.";
       if (status === 400)
         return "The request could not be processed. Please verify the details and try again.";
       return "The request could not be completed. Please try again.";

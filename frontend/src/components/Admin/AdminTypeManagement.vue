@@ -3,7 +3,8 @@
     <header class="space-y-1">
       <h1 class="text-2xl font-semibold text-slate-900">Type Management</h1>
       <p class="text-slate-500">
-  Maintain the trade term and destination charge type catalogs used by bilateral trade term records.
+        Maintain the trade term and destination charge type catalogs used by
+        bilateral trade term records.
       </p>
     </header>
 
@@ -11,7 +12,8 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-semibold text-slate-900">Trade Term Types</h2>
         <p class="text-sm text-slate-500">
-    These values classify bilateral trade terms (e.g. preferential rates, surcharges).
+          These values classify bilateral trade terms (e.g. preferential rates,
+          surcharges).
         </p>
 
         <form class="mt-4 flex gap-2" @submit.prevent="createTradeType">
@@ -29,11 +31,16 @@
             Add
           </button>
         </form>
-        <p v-if="errors.trade" class="mt-2 text-sm text-warning">{{ errors.trade }}</p>
+        <p v-if="errors.trade" class="mt-2 text-sm text-warning">
+          {{ errors.trade }}
+        </p>
 
         <ul class="mt-6 divide-y divide-slate-100">
           <li v-for="type in sortedTradeTypes" :key="type" class="py-3">
-            <div v-if="editingTrade !== type" class="flex items-center justify-between gap-3">
+            <div
+              v-if="editingTrade !== type"
+              class="flex items-center justify-between gap-3"
+            >
               <span class="text-slate-800">{{ type }}</span>
               <button
                 class="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
@@ -65,12 +72,16 @@
               </div>
             </div>
           </li>
-          <li v-if="!tradeTypes.length" class="py-6 text-sm text-slate-400">No types defined yet.</li>
+          <li v-if="!tradeTypes.length" class="py-6 text-sm text-slate-400">
+            No types defined yet.
+          </li>
         </ul>
       </div>
 
       <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">Destination Charge Types</h2>
+        <h2 class="text-lg font-semibold text-slate-900">
+          Destination Charge Types
+        </h2>
         <p class="text-sm text-slate-500">
           Used by destination charge records (e.g. VAT, local fees).
         </p>
@@ -90,11 +101,16 @@
             Add
           </button>
         </form>
-        <p v-if="errors.charge" class="mt-2 text-sm text-warning">{{ errors.charge }}</p>
+        <p v-if="errors.charge" class="mt-2 text-sm text-warning">
+          {{ errors.charge }}
+        </p>
 
         <ul class="mt-6 divide-y divide-slate-100">
           <li v-for="type in sortedChargeTypes" :key="type" class="py-3">
-            <div v-if="editingCharge !== type" class="flex items-center justify-between gap-3">
+            <div
+              v-if="editingCharge !== type"
+              class="flex items-center justify-between gap-3"
+            >
               <span class="text-slate-800">{{ type }}</span>
               <button
                 class="rounded-lg border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
@@ -126,23 +142,31 @@
               </div>
             </div>
           </li>
-          <li v-if="!chargeTypes.length" class="py-6 text-sm text-slate-400">No types defined yet.</li>
+          <li v-if="!chargeTypes.length" class="py-6 text-sm text-slate-400">
+            No types defined yet.
+          </li>
         </ul>
       </div>
 
       <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-slate-900">Notification Alert </h2>
+        <h2 class="text-lg font-semibold text-slate-900">Notification Alert</h2>
         <p class="text-sm text-slate-500">
-    The number of days in advance to alert users about upcoming trade term changes.
+          The number of days in advance to alert users about upcoming trade term
+          changes.
         </p>
 
-        <form class="mt-4 flex gap-2" @submit.prevent="updateNotificationInterval">
+        <form
+          class="mt-4 flex gap-2"
+          @submit.prevent="updateNotificationInterval"
+        >
           <select
             v-model="notificationInterval"
             placeholder="Select days in advance…"
             class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
           >
-            <option v-for="day in notificationDays" :key="day" :value="day">{{ day }} day(s)</option>
+            <option v-for="day in notificationDays" :key="day" :value="day">
+              {{ day }} day(s)
+            </option>
           </select>
           <button
             type="submit"
@@ -151,10 +175,11 @@
             Update
           </button>
         </form>
-        <p v-if="errors.notification" class="mt-2 text-sm text-warning">{{ errors.notification }}</p>
+        <p v-if="errors.notification" class="mt-2 text-sm text-warning">
+          {{ errors.notification }}
+        </p>
       </div>
     </div>
-    
   </section>
 </template>
 
@@ -217,7 +242,9 @@ const createTradeType = async () => {
   }
   saving.value = { ...saving.value, trade: true };
   try {
-    const { data } = await http.post(API_CONFIG.ENDPOINTS.TRADE_TERM_TYPES, { type });
+    const { data } = await http.post(API_CONFIG.ENDPOINTS.TRADE_TERM_TYPES, {
+      type,
+    });
     tradeTypes.value = [...tradeTypes.value, data];
     newTradeType.value = "";
     showMessage?.("success", "Trade term type added.");
@@ -277,12 +304,18 @@ const createChargeType = async () => {
   }
   saving.value = { ...saving.value, charge: true };
   try {
-    const { data } = await http.post(API_CONFIG.ENDPOINTS.DESTINATION_CHARGE_TYPES, { type });
+    const { data } = await http.post(
+      API_CONFIG.ENDPOINTS.DESTINATION_CHARGE_TYPES,
+      { type },
+    );
     chargeTypes.value = [...chargeTypes.value, data];
     newChargeType.value = "";
     showMessage?.("success", "Destination charge type added.");
   } catch (err) {
-    errors.value.charge = handleError(err, "Unable to add destination charge type.");
+    errors.value.charge = handleError(
+      err,
+      "Unable to add destination charge type.",
+    );
   } finally {
     saving.value = { ...saving.value, charge: false };
   }
@@ -322,7 +355,10 @@ const saveChargeEdit = async () => {
     showMessage?.("success", "Destination charge type updated.");
     cancelChargeEdit();
   } catch (err) {
-    errors.value.charge = handleError(err, "Unable to update destination charge type.");
+    errors.value.charge = handleError(
+      err,
+      "Unable to update destination charge type.",
+    );
   } finally {
     saving.value = { ...saving.value, charge: false };
   }
@@ -330,10 +366,20 @@ const saveChargeEdit = async () => {
 
 const updateNotificationInterval = async () => {
   try {
-    await http.put(API_CONFIG.ENDPOINTS.NOTIFICATION_INTERVAL, { days: notificationInterval.value });
-    showMessage?.("success", "Notification interval updated to " + notificationInterval.value + " day(s) in advance.");
+    await http.put(API_CONFIG.ENDPOINTS.NOTIFICATION_INTERVAL, {
+      days: notificationInterval.value,
+    });
+    showMessage?.(
+      "success",
+      "Notification interval updated to " +
+        notificationInterval.value +
+        " day(s) in advance.",
+    );
   } catch (err) {
-    errors.value.notification = handleError(err, "Unable to update notification interval.");
+    errors.value.notification = handleError(
+      err,
+      "Unable to update notification interval.",
+    );
     showMessage?.("error", "Unable to update notification interval.");
   }
 };

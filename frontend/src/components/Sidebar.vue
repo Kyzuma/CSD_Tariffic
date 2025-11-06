@@ -13,7 +13,9 @@
       class="flex items-center justify-between gap-2 p-4 border-b border-slate-100 shrink-0"
     >
       <div class="flex items-center gap-2 font-semibold">
-        <div class="grid place-items-center w-10 h-10 rounded-xl bg-brand-500 text-white shrink-0">
+        <div
+          class="grid place-items-center w-10 h-10 rounded-xl bg-brand-500 text-white shrink-0"
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             class="h-6 w-6"
@@ -248,8 +250,7 @@ const auth = useAuthStore();
 const { me } = storeToRefs(auth);
 
 // Function to get icon component
-const getIcon = (iconName) =>
-  SIDEBAR_ICONS[iconName] ?? SIDEBAR_ICONS.default;
+const getIcon = (iconName) => SIDEBAR_ICONS[iconName] ?? SIDEBAR_ICONS.default;
 
 const emit = defineEmits(["close-mobile"]);
 
@@ -273,7 +274,9 @@ function toMenu(route) {
   }
 
   const title = sidebar.title || route.name || route.path;
-  const destination = route.name ? { name: String(route.name) } : { path: route.path };
+  const destination = route.name
+    ? { name: String(route.name) }
+    : { path: route.path };
 
   return {
     title: String(title),
@@ -292,9 +295,7 @@ function buildMenuFromRoutes(user) {
   const hasAccess = (meta) => {
     const required = meta?.requiredRole;
     if (!required) return true;
-    const requiredRoles = Array.isArray(required)
-      ? required
-      : [required];
+    const requiredRoles = Array.isArray(required) ? required : [required];
     return requiredRoles
       .map((role) => String(role || "").toLowerCase())
       .some((role) => groups.includes(role));
@@ -464,7 +465,3 @@ defineExpose({
   opacity: 0;
 }
 </style>
-
-
-
-

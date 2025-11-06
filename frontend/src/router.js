@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from "vue-router";
-import { fetchMe as apiFetchMe, ensureAuth as apiEnsureAuth } from "@/lib/authApi";
+import {
+  fetchMe as apiFetchMe,
+  ensureAuth as apiEnsureAuth,
+} from "@/lib/authApi";
 import { useAuthStore } from "@/stores/auth";
 
 /** ----------------- Routes ----------------- **/
@@ -53,7 +56,7 @@ const routes = [
     path: "/trade-terms/:id",
     name: "Trade Term Details",
     component: () => import("@/components/TariffsDetails.vue"),
-    meta: { requiredRole: "admin",inmenu: false },
+    meta: { requiredRole: "admin", inmenu: false },
   },
   {
     path: "/trade-terms/add",
@@ -85,7 +88,7 @@ const routes = [
     path: "/DestinationCharges/:id",
     name: "Destination Charge Details",
     component: () => import("@/components/DestinationChargesDetails.vue"),
-    meta: { requiredRole: "admin", inmenu: false},
+    meta: { requiredRole: "admin", inmenu: false },
   },
   {
     path: "/DestinationCharges/add",
@@ -179,7 +182,9 @@ const ensureAuth = apiEnsureAuth;
 
 const normalizeRole = (role) => String(role || "").toLowerCase();
 const getUserRoles = (claims) =>
-  Array.isArray(claims?.["cognito:groups"]) ? claims["cognito:groups"].map(normalizeRole) : [];
+  Array.isArray(claims?.["cognito:groups"])
+    ? claims["cognito:groups"].map(normalizeRole)
+    : [];
 const isPublicRoute = (route) => route.meta?.public === true;
 const resolveClaims = async () => {
   try {
@@ -198,7 +203,9 @@ function hasRequiredRole(claims, to) {
   const requiredRoles = Array.isArray(required) ? required : [required];
   const userRoles = getUserRoles(claims);
 
-  return requiredRoles.map(normalizeRole).some((role) => userRoles.includes(role));
+  return requiredRoles
+    .map(normalizeRole)
+    .some((role) => userRoles.includes(role));
 }
 
 /** ----------------- Global guard ----------------- **/

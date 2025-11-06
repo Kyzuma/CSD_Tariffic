@@ -4,7 +4,11 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">
-          {{ isCreate ? "Create Bilateral Trade Term" : "Bilateral Trade Term Details" }}
+          {{
+            isCreate
+              ? "Create Bilateral Trade Term"
+              : "Bilateral Trade Term Details"
+          }}
         </h1>
         <p class="text-slate-500">
           {{
@@ -162,17 +166,23 @@
 
             <!-- HS Codes -->
             <div class="md:col-span-2">
-              <div class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div
+                class="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+              >
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    <p
+                      class="text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    >
                       HS Codes
                     </p>
                     <p class="text-xs text-slate-500">
                       Search and add HS codes to scope this trade term.
                     </p>
                   </div>
-                  <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+                  <label
+                    class="inline-flex items-center gap-2 text-sm text-slate-700"
+                  >
                     <input
                       type="checkbox"
                       class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
@@ -187,7 +197,9 @@
                   <input
                     v-model="hsQuery"
                     type="text"
-                    :disabled="loading || searchLoading || form.appliesToAllHsCodes"
+                    :disabled="
+                      loading || searchLoading || form.appliesToAllHsCodes
+                    "
                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400 disabled:bg-slate-100 disabled:text-slate-400"
                     :class="fieldClass('hsCodes')"
                     placeholder="Search HS code (min 2 characters)"
@@ -199,7 +211,12 @@
                     @keydown.esc="hsOpen = false"
                   />
                   <div
-                    v-if="hsOpen && hsQuery && hsQuery.trim().length >= 2 && !form.appliesToAllHsCodes"
+                    v-if="
+                      hsOpen &&
+                      hsQuery &&
+                      hsQuery.trim().length >= 2 &&
+                      !form.appliesToAllHsCodes
+                    "
                     class="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow"
                     @mousedown.prevent
                   >
@@ -224,9 +241,11 @@
                         @click="selectHs(h)"
                       >
                         <div class="flex flex-col gap-1">
-                          <span class="text-sm font-semibold text-slate-900">{{ h.hscode }}</span>
+                          <span class="text-sm font-semibold text-slate-900">{{
+                            h.hscode
+                          }}</span>
                           <span class="text-xs text-slate-600 line-clamp-2">
-                            {{ h.description || 'No description provided.' }}
+                            {{ h.description || "No description provided." }}
                           </span>
                           <span
                             v-if="hsMetaLabel(h)"
@@ -240,14 +259,8 @@
                   </div>
                 </div>
 
-                <div
-                  v-if="!form.appliesToAllHsCodes"
-                  class="space-y-3"
-                >
-                  <p
-                    v-if="errors.hsCodes"
-                    class="text-xs text-warning"
-                  >
+                <div v-if="!form.appliesToAllHsCodes" class="space-y-3">
+                  <p v-if="errors.hsCodes" class="text-xs text-warning">
                     {{ errors.hsCodes }}
                   </p>
                   <div v-if="form.hsCodes.length" class="space-y-2">
@@ -262,7 +275,9 @@
                             {{ code.hscode }}
                           </p>
                           <p class="text-xs text-slate-600">
-                            {{ code.description || 'No description available.' }}
+                            {{
+                              code.description || "No description available."
+                            }}
                           </p>
                           <p
                             v-if="hsMetaLabel(code)"
@@ -443,7 +458,11 @@
         <div class="sticky top-6 space-y-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
             <div class="font-semibold text-slate-900 mb-1">
-              {{ isCreate ? "New Bilateral Trade Term" : "Bilateral Trade Term #" + id }}
+              {{
+                isCreate
+                  ? "New Bilateral Trade Term"
+                  : "Bilateral Trade Term #" + id
+              }}
             </div>
             <div class="text-xs text-slate-500">
               {{ hsSummaryLabel }}
@@ -453,7 +472,9 @@
             </div>
             <div class="text-slate-600">
               Type:
-              <span class="font-medium">{{ normalizeType(form.type) || "-" }}</span>
+              <span class="font-medium">{{
+                normalizeType(form.type) || "-"
+              }}</span>
             </div>
             <div class="text-slate-600">
               Origin:
@@ -496,7 +517,9 @@
       v-if="showConflictModal"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
     >
-      <div class="bg-white rounded-2xl shadow-lg p-6 w-[720px] max-h-[80vh] overflow-y-auto">
+      <div
+        class="bg-white rounded-2xl shadow-lg p-6 w-[720px] max-h-[80vh] overflow-y-auto"
+      >
         <h3 class="text-lg font-semibold mb-2">Conflict Detected</h3>
         <p class="text-sm text-slate-600 mb-4">{{ conflictMessage }}</p>
 
@@ -521,31 +544,49 @@
                   :key="tariff.id ?? `conflict-${index}`"
                   class="border-t border-slate-100"
                 >
-                  <td class="px-3 py-2 text-slate-700">{{ formatHsLabel(tariff) }}</td>
-                  <td class="px-3 py-2 text-slate-700">{{ tariff.rate ?? "-" }}</td>
-                  <td class="px-3 py-2 text-slate-700">{{ tariff.type || "-" }}</td>
+                  <td class="px-3 py-2 text-slate-700">
+                    {{ formatHsLabel(tariff) }}
+                  </td>
+                  <td class="px-3 py-2 text-slate-700">
+                    {{ tariff.rate ?? "-" }}
+                  </td>
+                  <td class="px-3 py-2 text-slate-700">
+                    {{ tariff.type || "-" }}
+                  </td>
                   <td class="px-3 py-2 text-slate-700">
                     <div v-if="tariff.originCountry">
-                      {{ tariff.originCountry.name }} ({{ tariff.originCountry.isocode || "-" }})
+                      {{ tariff.originCountry.name }} ({{
+                        tariff.originCountry.isocode || "-"
+                      }})
                     </div>
                     <span v-else>-</span>
                   </td>
                   <td class="px-3 py-2 text-slate-700">
                     <div v-if="tariff.destinationCountry">
-                      {{ tariff.destinationCountry.name }} ({{ tariff.destinationCountry.isocode || "-" }})
+                      {{ tariff.destinationCountry.name }} ({{
+                        tariff.destinationCountry.isocode || "-"
+                      }})
                     </div>
                     <span v-else>-</span>
                   </td>
-                  <td class="px-3 py-2 text-slate-700">{{ prettyDate(tariff.startDate) || "-" }}</td>
-                  <td class="px-3 py-2 text-slate-700">{{ prettyDate(tariff.endDate) || "-" }}</td>
                   <td class="px-3 py-2 text-slate-700">
-                    <span :title="tariff.description">{{ tariff.description || "-" }}</span>
+                    {{ prettyDate(tariff.startDate) || "-" }}
+                  </td>
+                  <td class="px-3 py-2 text-slate-700">
+                    {{ prettyDate(tariff.endDate) || "-" }}
+                  </td>
+                  <td class="px-3 py-2 text-slate-700">
+                    <span :title="tariff.description">{{
+                      tariff.description || "-"
+                    }}</span>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-    <div v-else class="p-4 text-sm text-slate-500">No conflicting trade terms found.</div>
+          <div v-else class="p-4 text-sm text-slate-500">
+            No conflicting trade terms found.
+          </div>
         </div>
 
         <div class="mt-5 flex justify-end gap-2">
@@ -608,9 +649,10 @@ const activeTypeIndex = ref(-1);
 const filteredTypeOptions = computed(() => {
   const query = normalizeType(typeQuery.value).toLowerCase();
   if (!query) return tradeTermTypes.value;
-  return tradeTermTypes.value.filter((type) => type.toLowerCase().includes(query));
+  return tradeTermTypes.value.filter((type) =>
+    type.toLowerCase().includes(query),
+  );
 });
-
 
 const normalizeType = (value) => (value ?? "").toString().trim();
 
@@ -746,42 +788,41 @@ const clearType = () => {
   closeTypeDropdown();
 };
 
-
 /** UTC Date computed properties for date inputs */
 const startDateUTC = computed({
   get() {
-    if (!form.startDate) return '';
+    if (!form.startDate) return "";
     // Convert UTC date to local date string for input
-    const date = new Date(form.startDate + 'T00:00:00.000Z');
-    return date.toISOString().split('T')[0];
+    const date = new Date(form.startDate + "T00:00:00.000Z");
+    return date.toISOString().split("T")[0];
   },
   set(value) {
     if (!value) {
-      form.startDate = '';
+      form.startDate = "";
       return;
     }
     // Convert local date to UTC date string
-    const date = new Date(value + 'T00:00:00.000Z');
-    form.startDate = date.toISOString().split('T')[0];
-  }
+    const date = new Date(value + "T00:00:00.000Z");
+    form.startDate = date.toISOString().split("T")[0];
+  },
 });
 
 const endDateUTC = computed({
   get() {
-    if (!form.endDate) return '';
+    if (!form.endDate) return "";
     // Convert UTC date to local date string for input
-    const date = new Date(form.endDate + 'T00:00:00.000Z');
-    return date.toISOString().split('T')[0];
+    const date = new Date(form.endDate + "T00:00:00.000Z");
+    return date.toISOString().split("T")[0];
   },
   set(value) {
     if (!value) {
-      form.endDate = '';
+      form.endDate = "";
       return;
     }
     // Convert local date to UTC date string
-    const date = new Date(value + 'T00:00:00.000Z');
-    form.endDate = date.toISOString().split('T')[0];
-  }
+    const date = new Date(value + "T00:00:00.000Z");
+    form.endDate = date.toISOString().split("T")[0];
+  },
 });
 
 /** Data lists */
@@ -905,9 +946,10 @@ function validate() {
     ? ""
     : "Description is required.";
   errors.startDate = form.startDate ? "" : "Start date is required.";
-  errors.hsCodes = form.appliesToAllHsCodes || form.hsCodes.length
-    ? ""
-    : "Select at least one HS code.";
+  errors.hsCodes =
+    form.appliesToAllHsCodes || form.hsCodes.length
+      ? ""
+      : "Select at least one HS code.";
   // originCountry is optional
   errors.destinationCountry = form.destinationCountry?.isocode
     ? ""
@@ -1023,7 +1065,9 @@ async function loadTariff() {
   if (!id.value || isCreate.value) return;
   loading.value = true;
   try {
-    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.TARIFFS}/public/${id.value}`);
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.TARIFFS}/public/${id.value}`,
+    );
     form.rate = data.rate ?? null;
     form.type = normalizeType(data.type) || "";
     ensureTypeOption(form.type);
@@ -1076,18 +1120,16 @@ async function loadTariff() {
 const saving = ref(false);
 function toIsoOrNull(d, isEndDate = false) {
   if (!d) return null;
-  
+
   // Since form dates are now stored as UTC date strings (YYYY-MM-DD)
   // we just need to add the appropriate time
-  const time = isEndDate ? 'T23:59:59.999Z' : 'T00:00:00.000Z';
+  const time = isEndDate ? "T23:59:59.999Z" : "T00:00:00.000Z";
   return d + time;
 }
 
 function mapHsCodesForPayload() {
   if (form.appliesToAllHsCodes) return [];
-  return form.hsCodes
-    .map((code) => normalizeHsCode(code))
-    .filter(Boolean);
+  return form.hsCodes.map((code) => normalizeHsCode(code)).filter(Boolean);
 }
 
 function buildTariffPayload() {
@@ -1100,7 +1142,7 @@ function buildTariffPayload() {
     endDate: toIsoOrNull(form.endDate),
     appliesToAllHsCodes: form.appliesToAllHsCodes,
     hsCodes: hsPayload,
-    hsCode: form.appliesToAllHsCodes ? null : hsPayload[0] ?? null,
+    hsCode: form.appliesToAllHsCodes ? null : (hsPayload[0] ?? null),
     originCountry: form.originCountry
       ? {
           id: form.originCountry.id,
@@ -1126,14 +1168,12 @@ async function save() {
 
     if (isCreate.value) {
       await http.post(API_CONFIG.ENDPOINTS.TARIFFS, payload);
-      showMessage &&
-        showMessage("success", "Bilateral trade term created");
+      showMessage && showMessage("success", "Bilateral trade term created");
     } else {
       await http.put(`${API_CONFIG.ENDPOINTS.TARIFFS}/${id.value}`, payload);
-      showMessage &&
-        showMessage("success", "Bilateral trade term updated");
+      showMessage && showMessage("success", "Bilateral trade term updated");
     }
-  router.replace("/trade-terms");
+    router.replace("/trade-terms");
   } catch (err) {
     if (err?.response?.status === 409 && err.response.data) {
       // { code, message, oldTariffs }
@@ -1161,9 +1201,8 @@ async function confirmCreateDuplicate() {
   try {
     const payload = buildTariffPayload();
     await http.post(`${API_CONFIG.ENDPOINTS.TARIFFS}?confirm=true`, payload);
-    showMessage &&
-      showMessage("success", "Bilateral trade term created");
-  router.replace("/trade-terms");
+    showMessage && showMessage("success", "Bilateral trade term created");
+    router.replace("/trade-terms");
   } catch (err) {
     showMessage && showMessage("danger", parseHttpError(err).message);
   } finally {
@@ -1306,9 +1345,3 @@ onMounted(async () => {
   // Editing: HS input remains disabled via `!isCreate`
 });
 </script>
-
-
-
-
-
-

@@ -6,8 +6,12 @@
         class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
       >
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Terms</h1>
-          <p class="text-slate-500">Browse, filter and manage bilateral trade terms.</p>
+          <h1 class="text-2xl font-bold text-slate-900">
+            Bilateral Trade Terms
+          </h1>
+          <p class="text-slate-500">
+            Browse, filter and manage bilateral trade terms.
+          </p>
         </div>
         <RouterLink
           to="/trade-terms/add"
@@ -370,18 +374,28 @@
                         'inline-flex items-center justify-center rounded-lg border p-2 transition-colors',
                         subscribedTariffsMap[tariff.id]
                           ? 'border-blue-400 bg-blue-50 hover:bg-blue-100'
-                          : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
+                          : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50',
                       ]"
-                      :aria-label="subscribedTariffsMap[tariff.id] ? `Unsubscribe from bilateral trade term ${hs(tariff)}` : `Subscribe to bilateral trade term ${hs(tariff)}`"
+                      :aria-label="
+                        subscribedTariffsMap[tariff.id]
+                          ? `Unsubscribe from bilateral trade term ${hs(tariff)}`
+                          : `Subscribe to bilateral trade term ${hs(tariff)}`
+                      "
                       @click="toggleNotification(tariff.id)"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         :class="[
                           'h-4 w-4 transition-colors',
-                          subscribedTariffsMap[tariff.id] ? 'text-blue-600' : 'text-slate-600'
+                          subscribedTariffsMap[tariff.id]
+                            ? 'text-blue-600'
+                            : 'text-slate-600',
                         ]"
-                        :fill="subscribedTariffsMap[tariff.id] ? 'currentColor' : 'none'"
+                        :fill="
+                          subscribedTariffsMap[tariff.id]
+                            ? 'currentColor'
+                            : 'none'
+                        "
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                         stroke-width="2"
@@ -507,7 +521,7 @@ const subscribedTariffs = ref([]);
 // Map for faster lookup on trade term table load
 const subscribedTariffsMap = computed(() => {
   const map = {};
-  subscribedTariffs.value.forEach(st => {
+  subscribedTariffs.value.forEach((st) => {
     const tariffId = st.tariffId;
     map[tariffId] = st;
   });
@@ -575,19 +589,21 @@ const mapTariff = (tariff) => {
         .filter((code) => code.hscode)
     : [];
 
-  if (backendHs?.hscode && !normalizedHsCodes.some((c) => c.hscode === backendHs.hscode)) {
+  if (
+    backendHs?.hscode &&
+    !normalizedHsCodes.some((c) => c.hscode === backendHs.hscode)
+  ) {
     normalizedHsCodes.unshift(backendHs);
   }
 
   const hsCodeLabel = tariff.appliesToAllHsCodes
     ? "All HS codes"
     : normalizedHsCodes.map((code) => code.hscode).join(", ");
-  const primaryHsCodeObj =
-    tariff.appliesToAllHsCodes
-      ? null
-      : normalizedHsCodes.length
-        ? normalizedHsCodes[0]
-        : backendHs;
+  const primaryHsCodeObj = tariff.appliesToAllHsCodes
+    ? null
+    : normalizedHsCodes.length
+      ? normalizedHsCodes[0]
+      : backendHs;
 
   const fallbackId = `${hsCodeLabel || primaryHsCodeObj?.hscode || "NA"}-${tariff?.originCountry?.isocode ?? "NA"}-${tariff?.destinationCountry?.isocode ?? "NA"}-${tariff?.startDate ?? "NA"}`;
   const resolvedId = tariff.id ?? tariff.tariffId ?? fallbackId;
@@ -614,10 +630,9 @@ async function fetchNextChunk({ initial = false } = {}) {
   }
 
   try {
-    const { data } = await http.get(
-      `${API_CONFIG.ENDPOINTS.TARIFFS}/public`,
-      { params },
-    );
+    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.TARIFFS}/public`, {
+      params,
+    });
     const items = Array.isArray(data?.items) ? data.items : [];
 
     const appended = [];
@@ -716,7 +731,10 @@ const hs = (r) => {
   if (r?.hsCodeLabel) return r.hsCodeLabel;
   if (r?.appliesToAllHsCodes) return "All HS codes";
   if (Array.isArray(r?.hsCodes) && r.hsCodes.length) {
-    return r.hsCodes.map((c) => c.hscode ?? c.hsCode).filter(Boolean).join(", ");
+    return r.hsCodes
+      .map((c) => c.hscode ?? c.hsCode)
+      .filter(Boolean)
+      .join(", ");
   }
   return r?.primaryHsCode ?? r?.hsCode?.hscode ?? r?.hsCode?.hsCode ?? "";
 };
@@ -940,7 +958,8 @@ async function fetchSubscribedTariffs() {
   } catch (err) {
     subscribedTariffs.value = [];
     const { message } = buildHttpErrorMessage(err);
-    showMessage && showMessage("warning", message || "Failed to load subscriptions");
+    showMessage &&
+      showMessage("warning", message || "Failed to load subscriptions");
   }
 }
 
@@ -966,7 +985,10 @@ async function saveTariff(tariff) {
     // Refresh subscriptions list after subscribing
     await fetchSubscribedTariffs();
     showMessage &&
-      showMessage("success", "Successfully subscribed to bilateral trade term!");
+      showMessage(
+        "success",
+        "Successfully subscribed to bilateral trade term!",
+      );
     return data;
   } catch (err) {
     const { message } = buildHttpErrorMessage(err);
@@ -991,7 +1013,10 @@ async function deleteSubscribedTariff(userUuid, tariffId) {
     // Refresh subscriptions list after unsubscribing
     await fetchSubscribedTariffs();
     showMessage &&
-      showMessage("success", "Successfully unsubscribed from bilateral trade term");
+      showMessage(
+        "success",
+        "Successfully unsubscribed from bilateral trade term",
+      );
   } catch (err) {
     const { message } = buildHttpErrorMessage(err);
     showMessage && showMessage("danger", `Failed to unsubscribe: ${message}`);
@@ -1003,7 +1028,8 @@ async function deleteSubscribedTariff(userUuid, tariffId) {
 const toggleNotification = async (tariffId) => {
   const userUuid = authStore.me?.sub || authStore.me?.uuid;
   if (!userUuid) {
-    showMessage && showMessage("danger", "Please log in to manage subscriptions");
+    showMessage &&
+      showMessage("danger", "Please log in to manage subscriptions");
     return;
   }
 
@@ -1013,7 +1039,7 @@ const toggleNotification = async (tariffId) => {
     if (savedRecord) {
       await deleteSubscribedTariff(userUuid, tariffId);
     } else {
-      const tariff = rows.value.find(t => t.id === tariffId);
+      const tariff = rows.value.find((t) => t.id === tariffId);
       if (tariff) {
         await saveTariff(tariff);
       }
@@ -1032,4 +1058,3 @@ onMounted(async () => {
   await fetchSubscribedTariffs();
 });
 </script>
-

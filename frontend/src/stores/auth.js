@@ -35,7 +35,7 @@ export const useAuthStore = defineStore("auth", () => {
     me.value = v;
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(v));
-      
+
       // Connect WebSocket on successful login
       const userId = v.sub || v.userId || v.id;
       if (userId) {

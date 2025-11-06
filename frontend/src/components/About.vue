@@ -24,8 +24,8 @@
         <article class="pillar">
           <h3>Clarity</h3>
           <p>
-            Harmonized HS data, trade term history, and agreement metadata stitched
-            together to give a single source of truth across regions.
+            Harmonized HS data, trade term history, and agreement metadata
+            stitched together to give a single source of truth across regions.
           </p>
         </article>
         <article class="pillar">
@@ -118,7 +118,7 @@
           Take a guided tour or jump directly into a live trade term assessment.
         </p>
       </div>
-        <RouterLink class="cta-button" to="/trade-term-calculation"
+      <RouterLink class="cta-button" to="/trade-term-calculation"
         >Launch the calculator</RouterLink
       >
     </section>

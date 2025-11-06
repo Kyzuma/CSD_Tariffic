@@ -3,10 +3,18 @@
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-slate-900">
-          {{ isCreate ? "Create Destination Charge" : "Destination Charge Details" }}
+          {{
+            isCreate
+              ? "Create Destination Charge"
+              : "Destination Charge Details"
+          }}
         </h1>
         <p class="text-slate-500">
-          {{ isCreate ? "Add a new destination charge rule." : "View or update this destination charge." }}
+          {{
+            isCreate
+              ? "Add a new destination charge rule."
+              : "View or update this destination charge."
+          }}
         </p>
       </div>
       <button
@@ -22,10 +30,14 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div class="space-y-6 lg:col-span-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-4">
-          <h2 class="mb-4 text-sm font-semibold text-slate-700">Destination Charge Information</h2>
+          <h2 class="mb-4 text-sm font-semibold text-slate-700">
+            Destination Charge Information
+          </h2>
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Rate (%)</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Rate (%)</label
+              >
               <input
                 v-model.number="form.rate"
                 type="number"
@@ -36,11 +48,15 @@
                 :class="fieldClass('rate')"
                 placeholder="e.g. 7.00"
               />
-              <p v-if="errors.rate" class="mt-1 text-xs text-warning">{{ errors.rate }}</p>
+              <p v-if="errors.rate" class="mt-1 text-xs text-warning">
+                {{ errors.rate }}
+              </p>
             </div>
 
             <div>
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Charge Type</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Charge Type</label
+              >
               <div class="relative">
                 <select
                   v-model="form.taxType"
@@ -49,7 +65,11 @@
                   :class="fieldClass('taxType')"
                 >
                   <option value="" disabled>Select a charge type</option>
-                  <option v-for="option in typeOptions" :key="option" :value="option">
+                  <option
+                    v-for="option in typeOptions"
+                    :key="option"
+                    :value="option"
+                  >
                     {{ option }}
                   </option>
                 </select>
@@ -66,13 +86,21 @@
                   />
                 </svg>
               </div>
-              <p v-if="typeLoading" class="mt-1 text-xs text-slate-400">Loading types...</p>
-              <p v-if="typeLoadError" class="mt-1 text-xs text-warning">{{ typeLoadError }}</p>
-              <p v-if="errors.taxType" class="mt-1 text-xs text-warning">{{ errors.taxType }}</p>
+              <p v-if="typeLoading" class="mt-1 text-xs text-slate-400">
+                Loading types...
+              </p>
+              <p v-if="typeLoadError" class="mt-1 text-xs text-warning">
+                {{ typeLoadError }}
+              </p>
+              <p v-if="errors.taxType" class="mt-1 text-xs text-warning">
+                {{ errors.taxType }}
+              </p>
             </div>
 
             <div class="md:col-span-2">
-              <label class="mb-1 block text-xs font-semibold text-slate-600">Country</label>
+              <label class="mb-1 block text-xs font-semibold text-slate-600"
+                >Country</label
+              >
               <div class="relative">
                 <input
                   v-model="countryQuery"
@@ -103,7 +131,10 @@
                   class="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow"
                   @mousedown.prevent
                 >
-                  <div v-if="!filteredCountries.length" class="px-3 py-2 text-xs text-slate-500">
+                  <div
+                    v-if="!filteredCountries.length"
+                    class="px-3 py-2 text-xs text-slate-500"
+                  >
                     No matches found
                   </div>
                   <ul v-else>
@@ -115,18 +146,31 @@
                       @mouseenter="activeCountryIndex = index"
                       @click="selectCountry(country)"
                     >
-                      {{ country.name }} <span class="text-slate-400">({{ country.isocode }})</span>
+                      {{ country.name }}
+                      <span class="text-slate-400"
+                        >({{ country.isocode }})</span
+                      >
                     </li>
                   </ul>
                 </div>
               </div>
-              <p v-if="errors.country" class="mt-1 text-xs text-warning">{{ errors.country }}</p>
+              <p v-if="errors.country" class="mt-1 text-xs text-warning">
+                {{ errors.country }}
+              </p>
             </div>
 
             <div class="md:col-span-2">
-              <label class="mb-2 block text-xs font-semibold text-slate-600">HS Codes Scope</label>
-              <label class="inline-flex items-center gap-2 text-sm text-slate-600">
-                <input v-model="form.appliesToAllHsCodes" type="checkbox" :disabled="loading" />
+              <label class="mb-2 block text-xs font-semibold text-slate-600"
+                >HS Codes Scope</label
+              >
+              <label
+                class="inline-flex items-center gap-2 text-sm text-slate-600"
+              >
+                <input
+                  v-model="form.appliesToAllHsCodes"
+                  type="checkbox"
+                  :disabled="loading"
+                />
                 Applies to all HS codes
               </label>
 
@@ -152,7 +196,9 @@
                   </span>
                 </div>
                 <div class="mt-3">
-                  <label class="mb-1 block text-xs font-semibold text-slate-600">Add HS codes</label>
+                  <label class="mb-1 block text-xs font-semibold text-slate-600"
+                    >Add HS codes</label
+                  >
                   <input
                     v-model="hsQuery"
                     type="text"
@@ -171,10 +217,16 @@
                     class="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow"
                     @mousedown.prevent
                   >
-                    <div v-if="searchLoading" class="px-3 py-2 text-xs text-slate-500">
+                    <div
+                      v-if="searchLoading"
+                      class="px-3 py-2 text-xs text-slate-500"
+                    >
                       Searching...
                     </div>
-                    <div v-else-if="!hsSearchResults.length" class="px-3 py-2 text-xs text-slate-500">
+                    <div
+                      v-else-if="!hsSearchResults.length"
+                      class="px-3 py-2 text-xs text-slate-500"
+                    >
                       No matches found
                     </div>
                     <ul v-else>
@@ -200,7 +252,9 @@
                   Clear all
                 </button>
               </div>
-              <p v-if="errors.hsCodes" class="mt-1 text-xs text-warning">{{ errors.hsCodes }}</p>
+              <p v-if="errors.hsCodes" class="mt-1 text-xs text-warning">
+                {{ errors.hsCodes }}
+              </p>
             </div>
           </div>
         </div>
@@ -230,7 +284,9 @@
           <div class="font-semibold text-slate-900 mb-1">
             {{ isCreate ? "New Destination Charge" : "Charge #" + id }}
           </div>
-          <div class="text-xs text-slate-500">{{ form.taxType || "Untitled" }}</div>
+          <div class="text-xs text-slate-500">
+            {{ form.taxType || "Untitled" }}
+          </div>
           <div class="mt-3 text-slate-600">
             Type:
             <span class="font-medium">{{ form.taxType || "-" }}</span>
@@ -242,7 +298,11 @@
           <div class="text-slate-600">
             Country:
             <span class="font-medium">
-              {{ form.country ? `${form.country.name} (${form.country.isocode})` : "-" }}
+              {{
+                form.country
+                  ? `${form.country.name} (${form.country.isocode})`
+                  : "-"
+              }}
             </span>
           </div>
           <div class="text-slate-600">
@@ -258,14 +318,7 @@
 </template>
 
 <script setup>
-import {
-  computed,
-  inject,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from "vue";
+import { computed, inject, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
 import { API_CONFIG } from "@/config/api";
@@ -436,14 +489,17 @@ function normalizeHsCode(code) {
   if (!hsCode) return null;
   return {
     hsCode,
-    description: typeof code === "object" && code !== null ? code.description || "" : "",
+    description:
+      typeof code === "object" && code !== null ? code.description || "" : "",
   };
 }
 
 function selectHs(code) {
   const normalized = normalizeHsCode(code);
   if (!normalized) return;
-  if (!form.hsCodes.some((entry) => getHsCodeValue(entry) === normalized.hsCode)) {
+  if (
+    !form.hsCodes.some((entry) => getHsCodeValue(entry) === normalized.hsCode)
+  ) {
     form.hsCodes.push(normalized);
   }
   hsQuery.value = "";
@@ -453,7 +509,9 @@ function selectHs(code) {
 }
 
 function removeHs(hsCode) {
-  const index = form.hsCodes.findIndex((entry) => getHsCodeValue(entry) === hsCode);
+  const index = form.hsCodes.findIndex(
+    (entry) => getHsCodeValue(entry) === hsCode,
+  );
   if (index >= 0) {
     form.hsCodes.splice(index, 1);
   }
@@ -519,7 +577,9 @@ async function loadChargeTypes() {
   typeLoading.value = true;
   typeLoadError.value = "";
   try {
-    const { data } = await http.get(API_CONFIG.ENDPOINTS.DESTINATION_CHARGE_TYPES);
+    const { data } = await http.get(
+      API_CONFIG.ENDPOINTS.DESTINATION_CHARGE_TYPES,
+    );
     const extracted = Array.isArray(data)
       ? data
           .map((item) =>
@@ -545,8 +605,11 @@ async function loadCharge() {
   if (isCreate.value || !id.value) return;
   loading.value = true;
   try {
-    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${id.value}`);
-    const normalizedType = typeof data.taxType === "string" ? data.taxType.trim() : "";
+    const { data } = await http.get(
+      `${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${id.value}`,
+    );
+    const normalizedType =
+      typeof data.taxType === "string" ? data.taxType.trim() : "";
     form.taxType = normalizedType;
     form.rate = data.rate ?? null;
     form.appliesToAllHsCodes = data.appliesToAllHsCodes ?? true;
@@ -564,7 +627,6 @@ async function loadCharge() {
       form.country = data.country;
       countryQuery.value = `${data.country.name} (${data.country.isocode})`;
     }
-
   } catch (err) {
     showMessage && showMessage("danger", parseHttpError(err).message);
   } finally {
@@ -597,7 +659,10 @@ async function save() {
       await http.post(API_CONFIG.ENDPOINTS.DESTINATION_CHARGES, payload);
       showMessage && showMessage("success", "Destination charge created.");
     } else {
-      await http.put(`${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${id.value}`, payload);
+      await http.put(
+        `${API_CONFIG.ENDPOINTS.DESTINATION_CHARGES}/${id.value}`,
+        payload,
+      );
       showMessage && showMessage("success", "Destination charge updated.");
     }
     router.replace("/DestinationCharges");
@@ -617,7 +682,3 @@ onMounted(async () => {
   await loadCharge();
 });
 </script>
-
-
-
-

@@ -9,9 +9,9 @@
           >
           <h1>Clarity for cross-border pricing decisions.</h1>
           <p>
-            Trade Term Hub transforms dense agreements into actionable intelligence so
-            policy teams can model, compare, and document import duties in
-            minutes instead of days.
+            Trade Term Hub transforms dense agreements into actionable
+            intelligence so policy teams can model, compare, and document import
+            duties in minutes instead of days.
           </p>
           <div class="hero__actions">
             <RouterLink class="cta primary" to="/trade-term-calculation"
@@ -170,7 +170,8 @@
           <header>
             <h3>Upcoming reviews</h3>
             <p>
-              Trade terms scheduled to expire – confirm replacements or renewals.
+              Trade terms scheduled to expire – confirm replacements or
+              renewals.
             </p>
           </header>
           <ul>
