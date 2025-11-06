@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -124,6 +125,7 @@ public class TariffController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<?> createTariff(@RequestBody TariffDTO dto,
             @RequestParam(defaultValue = "false") boolean confirm) {
@@ -192,6 +194,7 @@ public class TariffController {
 
     // Update tariffs
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<TariffDTO> updateTariff(@PathVariable Integer id, @RequestBody TariffDTO dto) {
         Tariff updated = tariffService.update(id, fromDTO(dto));
         if (updated == null) {
@@ -202,6 +205,7 @@ public class TariffController {
 
     // Delete tariff
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteTariff(@PathVariable Integer id) {
         tariffService.delete(id);
         return ResponseEntity.noContent().build();

@@ -1,21 +1,30 @@
 /* src/utils/excelExport.js */
-export function exportTariffExcel(data) {
-  if (!window || !window.XLSX) throw new Error("window.XLSX is required");
+export function exportTariffExcel(input, options = {}) {
+  if (typeof window === "undefined" || !window.XLSX) {
+    throw new Error("window.XLSX is required");
+  }
   const XLSX = window.XLSX;
 
   // Normalize to rows (AOA). Never mutate caller input.
-  const rows = Array.isArray(data)
-    ? data.map((r) => (Array.isArray(r) ? [...r] : r))
-    : Array.isArray(data?.rows)
-      ? data.rows.map((r) => (Array.isArray(r) ? [...r] : r))
+  const rows = Array.isArray(input)
+    ? input.map((r) => (Array.isArray(r) ? [...r] : r))
+    : Array.isArray(input?.rows)
+      ? input.rows.map((r) => (Array.isArray(r) ? [...r] : r))
       : [];
 
-  // If an object-style payload was passed, pick up its fields too.
-  const obj = Array.isArray(data) ? {} : data || {};
-  const amount = tariffAmount ?? obj.tariffAmount;
-  const finalTotal = total ?? obj.total;
+  // Merge object payloads + explicit options for metadata fields.
+  const obj = Array.isArray(input)
+    ? { ...options }
+    : { ...(input || {}), ...options };
 
-  if (desc) rows.push(["Tariff Description:", desc]);
+  const description = obj.description ?? obj.desc ?? null;
+  const amount = obj.tariffAmount ?? null;
+  const finalTotal = obj.total ?? null;
+  const currencySymbol = obj.currencySymbol ?? "";
+  const sheetName = obj.sheetName ?? "Trade Term Report";
+  const filename = obj.filename ?? `trade-term-report-${Date.now()}.xlsx`;
+
+  if (description) rows.push(["Tariff Description:", description]);
   if (typeof amount === "number") rows.push(["Tariff Amount:", amount]);
   if (typeof finalTotal === "number")
     rows.push([], ["FINAL TOTAL:", finalTotal]);
@@ -41,7 +50,7 @@ export function exportTariffExcel(data) {
   }
 
   const range = XLSX.utils.decode_range(ws["!ref"]);
-  const currencyFmt = `${currencySymbol}#,##0.00`;
+  const currencyFmt = currencySymbol ? `${currencySymbol}#,##0.00` : "#,##0.00";
 
   for (let R = range.s.r; R <= range.e.r; ++R) {
     for (let C = range.s.c; C <= range.e.c; ++C) {

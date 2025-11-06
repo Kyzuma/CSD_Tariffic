@@ -31,7 +31,6 @@ import { ref, provide, computed, onMounted } from "vue";
 import { useRoute, RouterView } from "vue-router";
 import Sidebar from "@/components/Sidebar.vue";
 import TopBar from "@/components/TopBar.vue";
-import ChatbotPopup from "./components/AskJamie.vue";
 import ToastTariff from "./components/ToastTariff.vue";
 import { showMessage } from "@/lib/snackbar";
 import { setNotificationCallback } from "@/lib/websocketService";
@@ -45,8 +44,6 @@ provide("showMessage", showMessage);
 const isAuthLayout = computed(() => route.meta.layout === "auth");
 
 const handleTariffNotification = (notificationMessage) => {
-  console.log('[App] Global notification received:', notificationMessage);
-  // Show notification using ToastTariff
   $toast(notificationMessage, 5000);
 };
 

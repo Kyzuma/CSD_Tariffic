@@ -2,17 +2,24 @@
   <teleport to="body">
     <div id="toast-container">
       <transition-group name="toast-slide">
-        <div
-          v-for="toast in toasts"
-          :key="toast.id"
-          class="toast-tariff"
-        >
+        <div v-for="toast in toasts" :key="toast.id" class="toast-tariff">
           <div class="toast-content">
             <div class="toast-message">{{ toast.message }}</div>
           </div>
 
-          <button class="toast-close" @click="removeToast(toast.id)" aria-label="Close notification">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button
+            class="toast-close"
+            @click="removeToast(toast.id)"
+            aria-label="Close notification"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -24,58 +31,58 @@
 </template>
 
 <script>
-import { reactive } from 'vue'
+import { reactive } from "vue";
 
 // Global state for toasts
 const state = reactive({
   toasts: [],
-  nextId: 1
-})
+  nextId: 1,
+});
 
 // Global methods
 const addToast = (message, duration = 3000) => {
-  const id = state.nextId++
+  const id = state.nextId++;
   const toast = {
     id,
-    message: message || '',
-    duration: duration
-  }
+    message: message || "",
+    duration: duration,
+  };
 
-  state.toasts.push(toast)
+  state.toasts.push(toast);
 
   if (duration > 0) {
     setTimeout(() => {
-      removeToast(id)
-    }, duration)
+      removeToast(id);
+    }, duration);
   }
 
-  return id
-}
+  return id;
+};
 
 const removeToast = (id) => {
-  const index = state.toasts.findIndex(t => t.id === id)
+  const index = state.toasts.findIndex((t) => t.id === id);
   if (index > -1) {
-    state.toasts.splice(index, 1)
+    state.toasts.splice(index, 1);
   }
-}
+};
 
 const clearAll = () => {
-  state.toasts = []
-}
+  state.toasts = [];
+};
 
 // Export simple toast function
-export const $toast = (message, duration) => addToast(message, duration)
-export const clearToasts = clearAll
+export const $toast = (message, duration) => addToast(message, duration);
+export const clearToasts = clearAll;
 
 export default {
-  name: 'ToastTariff',
+  name: "ToastTariff",
   setup() {
     return {
       toasts: state.toasts,
-      removeToast
-    }
-  }
-}
+      removeToast,
+    };
+  },
+};
 </script>
 
 <style scoped>

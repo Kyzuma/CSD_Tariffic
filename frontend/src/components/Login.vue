@@ -12,7 +12,33 @@
 
       <!-- Forms -->
       <div class="bg-white rounded-b-2xl shadow-lg overflow-hidden">
-        <div class="relative p-8">
+        <!-- Header with back button -->
+        <div class="flex items-center border-b border-gray-100 px-6 py-4">
+          <button
+            type="button"
+            class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 group -ml-2"
+            aria-label="Go back"
+            @click="handleClose"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4 group-hover:-translate-x-1 transition-transform duration-200"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
+            </svg>
+            <span class="hidden sm:inline">Back</span>
+          </button>
+        </div>
+
+        <div class="p-8">
           <!-- Login -->
           <div
             v-if="currentForm === 'login'"
@@ -543,10 +569,10 @@
                 : 'opacity-0 -translate-x-8 absolute inset-0 pointer-events-none'
             "
           >
-            <h1 class="text-3xl font-bold mb-2 text-slate-800">
+            <h1 class="text-3xl font-bold mb-2 text-slate-800 ml-12">
               Forgot password
             </h1>
-            <p class="text-slate-600 mb-8">
+            <p class="text-slate-600 mb-8 ml-12">
               Enter your email and we’ll send you a reset code
             </p>
 
@@ -810,6 +836,7 @@ import { useRouter } from "vue-router";
 import { Rive, Layout, Fit, Alignment } from "@rive-app/canvas";
 import mascotUrl from "@/assets/login-teddy.riv?url";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
@@ -929,6 +956,14 @@ function calculateInputMultiplier(inputElement) {
     inputLookMultiplier = inputElement.offsetWidth / 100;
   }
 }
+
+const handleClose = () => {
+  if (typeof window !== "undefined" && window.history.length > 1) {
+    router.back();
+    return;
+  }
+  router.push("/");
+};
 
 /* ---------- Email field handlers ---------- */
 // Login email
@@ -1121,7 +1156,7 @@ async function onLogin() {
   isLoading.value = true;
 
   try {
-    const response = await http.post("/auth/login", {
+    const response = await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/login`, {
       username: loginEmail.value,
       password: loginPassword.value,
     });
@@ -1131,13 +1166,15 @@ async function onLogin() {
     if (trigSuccessInput) trigSuccessInput.fire();
 
     if (response.data && response.data.user) {
-      // fetch authoritative claims and set reactive auth.me
+      // Fetch authoritative claims and set reactive auth.me
       try {
-        const claims = await auth.fetchAndSetMe();
-  // console.log("[Login] Fetched and set claims:", claims);
-      } catch (e) {
-  // console.log("[Login] Fallback to response user:", response.data.user);
+        await auth.fetchAndSetMe();
+      } catch (err) {
         auth.setMe(response.data.user);
+        console.warn(
+          "Failed to fetch updated identity claims, falling back to response payload",
+          err,
+        );
       }
     }
 
@@ -1159,7 +1196,7 @@ async function onLogin() {
       return;
     }
 
-    loginError.value = parseHttpError(error);
+    loginError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1170,7 +1207,7 @@ async function onSignup() {
   isLoading.value = true;
 
   try {
-    await http.post("/auth/register", {
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/register`, {
       username: signupEmail.value,
       password: signupPassword.value,
       email: signupEmail.value,
@@ -1190,7 +1227,7 @@ async function onSignup() {
   } catch (error) {
     signupButtonText.value = "Create account";
     isLoading.value = false;
-    signupError.value = parseHttpError(error);
+    signupError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1201,7 +1238,7 @@ async function onConfirm() {
   isLoading.value = true;
 
   try {
-    await http.post("/auth/confirm", {
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/confirm`, {
       username: confirmEmail.value,
       code: confirmCode.value,
     });
@@ -1216,7 +1253,7 @@ async function onConfirm() {
   } catch (error) {
     confirmButtonText.value = "Confirm";
     isLoading.value = false;
-    confirmError.value = parseHttpError(error);
+    confirmError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1233,11 +1270,14 @@ async function onNewPassword() {
   isLoading.value = true;
 
   try {
-    const response = await http.post("/auth/challenge/new-password", {
-      username: confirmEmail.value,
-      newPassword: newPassword.value,
-      session: sessionToken.value,
-    });
+    const response = await http.post(
+      `${API_CONFIG.ENDPOINTS.AUTH}/challenge/new-password`,
+      {
+        username: confirmEmail.value,
+        newPassword: newPassword.value,
+        session: sessionToken.value,
+      },
+    );
 
     newPasswordButtonText.value = "Set Password";
     isLoading.value = false;
@@ -1245,14 +1285,13 @@ async function onNewPassword() {
 
     if (response.data && response.data.user) {
       try {
-    const claims = await auth.fetchAndSetMe();
-    // console.log("[Login/NewPassword] Fetched and set claims:", claims);
-      } catch (e) {
-        // console.log(
-        //   "[Login/NewPassword] Fallback to response user:",
-        //   response.data.user,
-        // );
+        await auth.fetchAndSetMe();
+      } catch (err) {
         auth.setMe(response.data.user);
+        console.warn(
+          "Failed to fetch updated identity claims during password reset",
+          err,
+        );
       }
     }
 
@@ -1262,7 +1301,7 @@ async function onNewPassword() {
   } catch (error) {
     newPasswordButtonText.value = "Set Password";
     isLoading.value = false;
-    newPasswordError.value = parseHttpError(error);
+    newPasswordError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1275,7 +1314,7 @@ async function onForgot() {
 
   try {
     const email = (forgotEmail.value || "").trim();
-    await http.post("/auth/forgot", { username: email });
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/forgot`, { username: email });
 
     forgotButtonText.value = "Send reset code";
     isLoading.value = false;
@@ -1286,7 +1325,7 @@ async function onForgot() {
   } catch (error) {
     forgotButtonText.value = "Send reset code";
     isLoading.value = false;
-    forgotError.value = parseHttpError(error);
+    forgotError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }
@@ -1326,7 +1365,7 @@ async function onForgotConfirm() {
   isLoading.value = true;
 
   try {
-    await http.post("/auth/forgot/confirm", {
+    await http.post(`${API_CONFIG.ENDPOINTS.AUTH}/forgot/confirm`, {
       username,
       code,
       newPassword: pwd,
@@ -1341,7 +1380,7 @@ async function onForgotConfirm() {
   } catch (error) {
     forgotConfirmButtonText.value = "Reset password";
     isLoading.value = false;
-    forgotConfirmError.value = parseHttpError(error);
+    forgotConfirmError.value = parseHttpError(error).message;
     if (trigFailInput) trigFailInput.fire();
   }
 }

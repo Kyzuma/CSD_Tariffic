@@ -13,9 +13,34 @@
       class="flex items-center justify-between gap-2 p-4 border-b border-slate-100 shrink-0"
     >
       <div class="flex items-center gap-2 font-semibold">
-        <div class="grid place-items-center w-10 h-10 rounded-xl bg-brand-500 text-white shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        <div
+          class="grid place-items-center w-10 h-10 rounded-xl bg-brand-500 text-white shrink-0"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="7" cy="6.5" r="1.5" />
+            <circle cx="17" cy="6.5" r="1.5" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4.5 11.5c0-3.038 3.134-5.5 7.5-5.5s7.5 2.462 7.5 5.5V16a3 3 0 01-3 3h-9a3 3 0 01-3-3v-4.5z"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 11.5v.5m6-.5v.5"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M10 13.5c0-.828.895-1.5 2-1.5s2 .672 2 1.5-.895 1.5-2 1.5-2-.672-2-1.5z"
+            />
           </svg>
         </div>
         <span
@@ -26,7 +51,7 @@
               : 'opacity-0 pointer-events-none select-none'
           "
         >
-          Tariff Tubbies
+          Trade Term Hub
         </span>
       </div>
 
@@ -214,77 +239,77 @@
 </template>
 
 <script setup>
-import {
-  ref,
-  computed,
-  onMounted,
-  onUnmounted,
-  provide,
-  inject,
-  watch,
-} from "vue";
+import { ref, computed, onMounted, onUnmounted, provide, inject } from "vue";
 import { useRoute, RouterLink } from "vue-router";
-import router, { SIDEBAR_ICONS } from "@/router";
+import router from "@/router";
+import { SIDEBAR_ICONS } from "@/config/sidebarIcons";
 import { useAuthStore } from "@/stores/auth";
+import { storeToRefs } from "pinia";
 
 const auth = useAuthStore();
+const { me } = storeToRefs(auth);
 
 // Function to get icon component
-const getIcon = (iconName) =>
-  SIDEBAR_ICONS[iconName] ?? SIDEBAR_ICONS.default;
+const getIcon = (iconName) => SIDEBAR_ICONS[iconName] ?? SIDEBAR_ICONS.default;
 
 const emit = defineEmits(["close-mobile"]);
 
 /* ========= Composable ========= */
 const SidebarSymbol = Symbol("SidebarContext");
 
-function toMenu(node) {
-  const meta = node.meta || {};
-  const s = meta.sidebar || {};
+function toMenu(route) {
+  const meta = route.meta ?? {};
+  const sidebar = meta.sidebar ?? {};
+  const order = Number(sidebar.order);
 
   if (
     meta.inmenu === false ||
-    s.hidden === true ||
-    node.redirect ||
-    node.path.includes(":") ||
-    node.path.includes("*")
+    sidebar.hidden === true ||
+    route.redirect ||
+    route.path.includes(":") ||
+    route.path.includes("*") ||
+    !Number.isFinite(order)
   ) {
     return null;
   }
 
-  const title = s.title || node.name || node.path;
-  const to = node.name ? { name: String(node.name) } : { path: node.path };
+  const title = sidebar.title || route.name || route.path;
+  const destination = route.name
+    ? { name: String(route.name) }
+    : { path: route.path };
 
   return {
     title: String(title),
-    icon: s.icon,
-    order: s.order ?? 100,
-    to,
+    icon: sidebar.icon,
+    order,
+    to: destination,
   };
 }
 
-function buildMenuFromRoutes() {
-  const all = router.getRoutes();
-  const me = auth.me;
-  const groups = Array.isArray(me?.["cognito:groups"])
-    ? me["cognito:groups"]
+function buildMenuFromRoutes(user) {
+  const routes = router.getRoutes();
+  const groups = Array.isArray(user?.["cognito:groups"])
+    ? user["cognito:groups"].map((role) => String(role || "").toLowerCase())
     : [];
 
   const hasAccess = (meta) => {
     const required = meta?.requiredRole;
-    if (!required || (Array.isArray(required) && required.length === 0))
-      return true;
-    const needed = Array.isArray(required) ? required : [required];
-    return needed.some((r) => groups.includes(r));
+    if (!required) return true;
+    const requiredRoles = Array.isArray(required) ? required : [required];
+    return requiredRoles
+      .map((role) => String(role || "").toLowerCase())
+      .some((role) => groups.includes(role));
   };
 
-  const items = all
-    .filter((r) => hasAccess(r.meta))
-    .map((r) => toMenu(r))
-    .filter(Boolean)
-    .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+  const isPublic = (route) => route.meta?.public === true;
+  const canSeeRoute = (route) => (user ? true : isPublic(route));
 
-  return items;
+  return routes
+    .filter((route) => canSeeRoute(route))
+    .filter((route) => hasAccess(route.meta))
+    .map((route) => toMenu(route))
+    .filter(Boolean)
+    .sort((a, b) => a.order - b.order);
 }
 
 function useSidebarProvider() {
@@ -315,7 +340,7 @@ function useSidebarProvider() {
     );
     if (parent) openSubmenu.value = parent.title;
 
-    // nothing else to do on mount; menuItems depends on auth.me reactively
+    // menuItems will reactively update when auth state changes
   });
 
   onUnmounted(() => {
@@ -350,9 +375,8 @@ function useSidebarProvider() {
     isMobile.value ? true : isExpandedRaw.value,
   );
   const menuItems = computed(() => {
-    // depend on reactive auth.me so it recomputes when auth changes
-    const currentMe = auth.me;
-    return buildMenuFromRoutes();
+    const user = me.value;
+    return buildMenuFromRoutes(user);
   });
 
   const context = {
@@ -372,12 +396,6 @@ function useSidebarProvider() {
 
   provide(SidebarSymbol, context);
   return context;
-}
-
-function useSidebar() {
-  const ctx = inject(SidebarSymbol, null);
-  if (!ctx) throw new Error("No Sidebar provider found");
-  return ctx;
 }
 
 /* ========= Component logic ========= */
@@ -447,7 +465,3 @@ defineExpose({
   opacity: 0;
 }
 </style>
-
-
-
-

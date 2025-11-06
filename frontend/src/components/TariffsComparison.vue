@@ -3,13 +3,16 @@
     <!-- Header -->
     <div class="mb-6 flex items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Term Comparison</h1>
-        <p class="text-slate-500">Compare tariff calculations side by side.</p>
+        <h1 class="text-2xl font-bold text-slate-900">
+          Bilateral Trade Term Comparison
+        </h1>
+        <p class="text-slate-500">
+          Compare bilateral trade term calculations side by side.
+        </p>
       </div>
     </div>
     <!-- Comparison Section -->
     <div class="mt-2 pt-8">
-
       <div class="max-w-7xl mx-auto">
         <!-- Comparison Section -->
         <div class="flex gap-4">
@@ -39,7 +42,9 @@
               <h3 class="text-sm font-semibold text-slate-900">Destination</h3>
             </div>
             <div class="py-4 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-semibold text-slate-900">Trade Term Rate</h3>
+              <h3 class="text-sm font-semibold text-slate-900">
+                Trade Term Rate
+              </h3>
             </div>
 
             <!-- Divider -->
@@ -49,7 +54,9 @@
               <h3 class="text-sm font-medium text-slate-600">Subtotal</h3>
             </div>
             <div class="py-3 px-4 h-16 flex items-center">
-              <h3 class="text-sm font-medium text-slate-600">Trade Term Amount</h3>
+              <h3 class="text-sm font-medium text-slate-600">
+                Trade Term Amount
+              </h3>
             </div>
             <div
               class="py-6 px-4 bg-slate-50 rounded-2xl mt-4 h-20 flex items-center"
@@ -89,13 +96,13 @@
 import { ref, onMounted } from "vue";
 import ComparisonComponent from "./ComparisonComponent.vue";
 import { API_CONFIG } from "@/config/api";
-import { http } from "@/lib/http";
+import { http, parseHttpError } from "@/lib/http";
 import { showMessage } from "@/lib/snackbar";
 
-// Tariffs data fetched from API
+// Saved trade term data fetched from API
 const tariffs = ref([]);
 
-// Load tariffs from your backend API
+// Load saved trade terms from your backend API
 const loadTariffs = async () => {
   try {
     // const response = await fetch('/api/tariffs')
@@ -123,8 +130,12 @@ const loadTariffs = async () => {
       rate: Number(item.rate ?? item.tariffRate ?? 0),
     }));
   } catch (error) {
-    console.error("Failed to load tariffs:", error);
-    showMessage && showMessage("error", "Failed to load tariffs");
+    const parsed = parseHttpError(error);
+    showMessage &&
+      showMessage(
+        "danger",
+        parsed.message || "Failed to load saved trade terms",
+      );
   }
 };
 
@@ -161,7 +172,9 @@ const comparison = ref([
 const resolveHsLabel = (tariff) => {
   if (!tariff) return "";
   if (typeof tariff.hsCode === "string" && tariff.hsCode.length) {
-    return tariff.hsCode.toUpperCase() === "ALL" ? "All HS codes" : tariff.hsCode;
+    return tariff.hsCode.toUpperCase() === "ALL"
+      ? "All HS codes"
+      : tariff.hsCode;
   }
   if (typeof tariff.hsCodeLabel === "string" && tariff.hsCodeLabel.length) {
     return tariff.hsCodeLabel;

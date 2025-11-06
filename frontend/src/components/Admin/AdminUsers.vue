@@ -269,6 +269,7 @@
 import { reactive, ref, computed, watch, onMounted, inject } from "vue";
 import { RouterLink } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 
 const showMessage = inject("showMessage");
 
@@ -336,7 +337,9 @@ async function fetchUsers(token = null) {
     const params = {};
     if (token) params.paginationToken = token;
 
-    const { data } = await http.get("/admin/users", { params });
+    const { data } = await http.get(API_CONFIG.ENDPOINTS.ADMIN_USERS, {
+      params,
+    });
     const rows = (data?.users || []).map(toRow);
     users.value = token ? users.value.concat(rows) : rows;
     nextToken.value = data?.nextToken || null;
@@ -445,14 +448,6 @@ watch(
 );
 
 /** UI helpers */
-const initials = (name = "") => {
-  const parts = (name || "").trim().split(/\s+/);
-  return (
-    (parts[0]?.[0] || "").toUpperCase() + (parts[1]?.[0] || "").toUpperCase() ||
-    "U"
-  );
-};
-
 const prettyRole = (r) => ({ admin: "Admin", user: "User" })[r] || r || "User";
 const prettyStatus = (s) =>
   ({ active: "Active", pending: "Pending", disabled: "Disabled" })[s] ||
