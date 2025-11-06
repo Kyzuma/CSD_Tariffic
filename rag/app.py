@@ -15,7 +15,7 @@ app = Flask(__name__)
 # Enable CORS for all routes
 CORS(
     app,
-    resources={r"/*": {"origins": ["http://localhost:5173"]}},  # restrict to your frontend origin
+    resources={r"/*": {"origins": ["http://localhost:5173", "https://tariff.kainoaho.com"]}},  # restrict to your frontend origin
     supports_credentials=True,                                  # ensure Access-Control-Allow-Credentials: true
     allow_headers=["*"],
     methods=["GET", "POST", "OPTIONS"]
