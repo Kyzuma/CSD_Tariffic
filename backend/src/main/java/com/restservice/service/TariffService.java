@@ -237,7 +237,6 @@ public class TariffService {
                     throw new IllegalStateException(
                             "Conflict detected: active tariff exists. Confirm to proceed with creation.");
                 }
-                continue;
             }
             // Historical tariffs with end dates are allowed to overlap; keep for reference
             // only.
