@@ -23,7 +23,7 @@ import com.restservice.repository.CountryRepository;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("CountryService Unit Test")
-public class CountryServiceTest {
+class CountryServiceTest {
     @Mock
     private CountryRepository repo;
 

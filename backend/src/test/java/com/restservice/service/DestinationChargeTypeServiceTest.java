@@ -20,7 +20,7 @@ import com.restservice.repository.DestinationChargeTypeRepository;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DestinationChargeTypeService Unit Test")
-public class DestinationChargeTypeServiceTest {
+class DestinationChargeTypeServiceTest {
 
     @Mock
     private DestinationChargeTypeRepository typeRepo;
