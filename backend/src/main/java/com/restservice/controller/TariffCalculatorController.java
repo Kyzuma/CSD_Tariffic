@@ -5,6 +5,8 @@ import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
 import com.restservice.service.DestinationChargeService;
 import com.restservice.service.TariffService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/calculator")
+@Tag(name = "Tariff Calculator", description = "Tariff and destination charge calculations")
 public class TariffCalculatorController {
 
     private final TariffService tariffService;
@@ -30,6 +33,7 @@ public class TariffCalculatorController {
     }
 
     @GetMapping({"/charges", "/public/charges"})
+    @Operation(summary = "Return tariff and destination charge breakdown for a route")
     public ChargeBreakdownResponse getChargeBreakdown(@RequestParam(required = false) String hsCode,
             @RequestParam(required = false) String originIso, @RequestParam String destinationIso) {
         String trimmedHsCode = StringUtils.hasText(hsCode) ? hsCode.trim() : null;

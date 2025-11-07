@@ -1,5 +1,7 @@
 package com.restservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,6 +17,7 @@ import com.restservice.service.HsCodeService;
 
 @RestController
 @RequestMapping("/hscodes")
+@Tag(name = "HS Codes", description = "Lookup HS code information")
 public class HsCodeController {
 
     public record HSCodeDTO(String hscode, String description, String heading, String category) {
@@ -38,11 +41,13 @@ public class HsCodeController {
     }
 
     @GetMapping("/public")
+    @Operation(summary = "List HS codes")
     public ResponseEntity<List<HSCodeDTO>> getAllHSCodes() {
         return ResponseEntity.ok(hsCodeService.getAll().stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
 
     @GetMapping("/public/{hscode}")
+    @Operation(summary = "Get HS code details by code")
     public ResponseEntity<HSCodeDTO> getHSCodeByHSCode(@PathVariable String hscode) {
         HsCode hsCodeEntity = hsCodeService.getById(hscode);
         if (hsCodeEntity == null) {
@@ -52,6 +57,7 @@ public class HsCodeController {
     }
 
     @GetMapping("/public/{hscat}/{hshead}")
+    @Operation(summary = "List HS codes by category and heading")
     public ResponseEntity<List<HSCodeDTO>> getHSCodesByCatHead(@PathVariable String hscat,
             @PathVariable String hshead) {
         List<HsCode> codes = hsCodeService.getByHsCatCodeAndHsHeadCode(hscat, hshead);
@@ -63,6 +69,7 @@ public class HsCodeController {
 
     // Autocomplete endpoint
     @GetMapping("/public/search")
+    @Operation(summary = "Search HS codes for autocomplete")
     public ResponseEntity<List<HSCodeDTO>> searchHSCodes(@RequestParam String query,
             @RequestParam(defaultValue = "10") int limit) {
 
@@ -73,6 +80,7 @@ public class HsCodeController {
     }
 
     @GetMapping("/public/chapter/85")
+    @Operation(summary = "List HS codes by chapter code")
     public ResponseEntity<List<HSCodeDTO>> getByChapter() {
         return ResponseEntity.ok(hsCodeService.getChapter85());
     }

@@ -1,5 +1,7 @@
 package com.restservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/admin/users")
 @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+@Tag(name = "Admin Users", description = "Administrative Cognito user management")
 public class AdminUserController {
 
     private final CognitoIdentityProviderClient cognito;
@@ -71,6 +74,7 @@ public class AdminUserController {
 
     /* ===== List users ===== */
     @GetMapping
+    @Operation(summary = "List Cognito users with optional filtering")
     public ResponseEntity<?> listUsers(@RequestParam(required = false) String filter,
             @RequestParam(required = false, defaultValue = "50") Integer limit,
             @RequestParam(required = false) String paginationToken,
@@ -101,6 +105,7 @@ public class AdminUserController {
 
     /* ===== Get user ===== */
     @GetMapping("/{username}")
+    @Operation(summary = "Retrieve a Cognito user by username")
     public ResponseEntity<?> getUser(@PathVariable String username,
             @RequestParam(required = false, defaultValue = "true") boolean includeGroups) {
         try {
@@ -144,6 +149,7 @@ public class AdminUserController {
 
     /* ===== Update attributes ===== */
     @PutMapping("/{username}/attributes")
+    @Operation(summary = "Update a user's Cognito attributes")
     public ResponseEntity<?> updateAttributes(@PathVariable String username, @RequestBody UpdateAttrsRequest req) {
         if (req == null || req.attributes() == null || req.attributes().isEmpty()) {
             return ResponseEntity.badRequest().body(new SimpleMessage("No attributes provided"));
@@ -166,6 +172,7 @@ public class AdminUserController {
 
     /* ===== Enable / Disable ===== */
     @PostMapping("/{username}/enable")
+    @Operation(summary = "Enable a Cognito user account")
     public ResponseEntity<?> enable(@PathVariable String username) {
         try {
             cognito.adminEnableUser(AdminEnableUserRequest.builder().userPoolId(userPoolId).username(username).build());
@@ -177,6 +184,7 @@ public class AdminUserController {
     }
 
     @PostMapping("/{username}/disable")
+    @Operation(summary = "Disable a Cognito user account")
     public ResponseEntity<?> disable(@PathVariable String username) {
         try {
             cognito.adminDisableUser(
@@ -190,6 +198,7 @@ public class AdminUserController {
 
     /* ===== Admin-triggered reset: send code ===== */
     @PostMapping("/{username}/reset-password")
+    @Operation(summary = "Trigger a password reset message for a user")
     public ResponseEntity<?> sendResetPasswordMessage(@PathVariable String username) {
         try {
             cognito.adminResetUserPassword(
@@ -203,6 +212,7 @@ public class AdminUserController {
 
     /* ===== Create user (Cognito emails temp password) ===== */
     @PostMapping
+    @Operation(summary = "Create a new Cognito user and optional group assignment")
     public ResponseEntity<?> createUser(@RequestBody CreateUserRequest req) {
         try {
             if (req == null || req.username() == null || req.username().isBlank()) {
