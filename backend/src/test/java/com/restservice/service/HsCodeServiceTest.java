@@ -97,7 +97,7 @@ class HsCodeServiceTest {
     }
 
     @Test
-    @DisplayName("Should call repo.findByHsCatCodeAndHsHeadCode")
+    @DisplayName("Should find by category and heading")
     void shouldFindByCatAndHead() {
         when(repo.findByHsCatCodeAndHsHeadCode("11", "11")).thenReturn(List.of(hsCodeA));
 
