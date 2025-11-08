@@ -71,9 +71,4 @@ public class HsCodeController {
 
         return ResponseEntity.ok(matched.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
     }
-
-    @GetMapping("/public/chapter/85")
-    public ResponseEntity<List<HSCodeDTO>> getByChapter() {
-        return ResponseEntity.ok(hsCodeService.getChapter85());
-    }
 }
