@@ -465,6 +465,7 @@
                         v-for="loc in sourceLocations"
                         :key="loc.id"
                         :value="loc"
+                        :style="getOriginOptionStyle(loc.isocode)"
                       >
                         {{ loc.display }}
                       </option>
@@ -505,6 +506,7 @@
                         v-for="loc in destinationLocations"
                         :key="loc.id"
                         :value="loc"
+                        :style="getDestinationOptionStyle(loc.isocode)"
                       >
                         {{ loc.display }}
                       </option>
@@ -819,6 +821,10 @@
               <span class="text-sm text-slate-600">Import Fee</span>
               <span class="font-semibold">{{ toCurrency(importPrice) }}</span>
             </div>
+            <div class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between">
+              <span class="text-sm text-slate-600">Subtotal</span>
+              <span class="font-semibold">{{ toCurrency(beforeTariff) }}</span>
+            </div>
             <div class="mt-3 border-t border-slate-200 pt-3">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-600"
@@ -837,10 +843,19 @@
                   :key="line.key"
                   class="mt-2 flex items-center justify-between"
                 >
-                  <span class="text-sm text-slate-600">{{ line.label }}</span>
-                  <span class="font-semibold">{{
-                    toCurrency(line.amount)
-                  }}</span>
+                  <span
+                    :class="[
+                      'text-sm text-slate-600',
+                      line.category === 'discount-detail' ? 'pl-6 text-xs text-slate-500' : '',
+                    ]"
+                  >
+                    {{ line.label }}
+                  </span>
+                  <span
+                    v-if="line.category !== 'discount-detail'"
+                    class="font-semibold"
+                    >{{ toCurrency(line.amount) }}</span
+                  >
                 </div>
                 <div
                   v-if="!chargeLines.length && !chargeError"
@@ -853,11 +868,24 @@
                 </div>
               </template>
             </div>
+            <div
+              v-if="hasDiscountCap"
+              class="mt-1 text-[11px] font-medium text-amber-600"
+            >
+              Discount capped at import fee plus eligible charges. Excess was
+              ignored.
+            </div>
             <div class="mt-2 flex items-center justify-between">
               <span class="text-sm text-slate-600">Total Charges</span>
               <span class="font-semibold">{{
                 toCurrency(totalChargeAmount)
               }}</span>
+            </div>
+            <div
+              class="mt-2 flex items-center justify-between border-t border-slate-200 pt-2"
+            >
+              <span class="text-sm text-slate-600">VAT</span>
+              <span class="font-semibold">{{ toCurrency(vatTotal) }}</span>
             </div>
             <div
               class="mt-3 flex items-center justify-between border-t border-slate-200 pt-3"
@@ -988,8 +1016,20 @@ const normaliseRate = (raw) => {
   return abs < 1 ? numeric : numeric / 100;
 };
 
-const filterLocationsByIso = (all, isoSet) =>
-  all.filter((loc) => isoSet.has(loc.isocode));
+const prioritizeLocationsByIso = (locations, prioritySet) => {
+  if (!Array.isArray(locations) || locations.length === 0) return [];
+  if (!prioritySet || prioritySet.size === 0) return [...locations];
+  const prioritized = [];
+  const rest = [];
+  locations.forEach((loc) => {
+    if (prioritySet.has(loc.isocode)) {
+      prioritized.push(loc);
+    } else {
+      rest.push(loc);
+    }
+  });
+  return [...prioritized, ...rest];
+};
 
 const STORAGE_KEYS = {
   bilateral: "sel_bilat",
@@ -1122,7 +1162,70 @@ const importPriceInput = ref(toCurrency(0)); // masked string
 const allLocations = ref([]);
 const sourceLocations = ref([]);
 const destinationLocations = ref([]);
+const baseSourceHighlights = ref(new Set());
+const baseDestinationHighlights = ref(new Set());
+const activeSourceHighlights = ref(null);
+const activeDestinationHighlights = ref(null);
 const vatRate = ref(0); //numberic
+
+const OPTION_HIGHLIGHT_STYLE = Object.freeze({
+  backgroundColor: "#ecfdf5",
+  color: "#065f46",
+  fontWeight: 600,
+});
+
+const applySourceLocationOrder = () => {
+  if (!Array.isArray(allLocations.value) || allLocations.value.length === 0) {
+    sourceLocations.value = [];
+    return;
+  }
+  const priority = activeSourceHighlights.value ?? baseSourceHighlights.value;
+  sourceLocations.value = prioritizeLocationsByIso(
+    allLocations.value,
+    priority,
+  );
+};
+
+const applyDestinationLocationOrder = () => {
+  if (
+    !Array.isArray(allLocations.value) ||
+    allLocations.value.length === 0
+  ) {
+    destinationLocations.value = [];
+    return;
+  }
+  const priority =
+    activeDestinationHighlights.value ?? baseDestinationHighlights.value;
+  destinationLocations.value = prioritizeLocationsByIso(
+    allLocations.value,
+    priority,
+  );
+};
+
+const hasOriginCharges = (iso) => {
+  const priority = activeSourceHighlights.value ?? baseSourceHighlights.value;
+  return Boolean(priority && typeof priority.has === "function" && priority.has(iso));
+};
+
+const hasDestinationCharges = (iso) => {
+  const priority =
+    activeDestinationHighlights.value ?? baseDestinationHighlights.value;
+  return Boolean(priority && typeof priority.has === "function" && priority.has(iso));
+};
+
+const getOriginOptionStyle = (iso) =>
+  hasOriginCharges(iso) ? OPTION_HIGHLIGHT_STYLE : null;
+const getDestinationOptionStyle = (iso) =>
+  hasDestinationCharges(iso) ? OPTION_HIGHLIGHT_STYLE : null;
+
+watch(
+  allLocations,
+  () => {
+    applySourceLocationOrder();
+    applyDestinationLocationOrder();
+  },
+  { deep: false },
+);
 
 // HS data
 const chapters = ref([]);
@@ -1562,32 +1665,89 @@ const destinationChargeAmount = computed(() =>
   destinationChargeLines.value.reduce((sum, line) => sum + line.amount, 0),
 );
 
-const totalChargeAmount = computed(
-  () =>
-    +(tradeTermTotalAmount.value + destinationChargeAmount.value).toFixed(2),
+const baseTariffCharge = computed(() => {
+  if (!shouldIncludeBaseTariff.value) return 0;
+  return +(beforeTariff.value * selectedTariffRate.value).toFixed(2);
+});
+
+const positiveTradeTermAmount = computed(() => {
+  const lineTotal = tradeTermLines.value.reduce(
+    (sum, line) => (line.amount > 0 ? sum + line.amount : sum),
+    0,
+  );
+  return +(lineTotal + baseTariffCharge.value).toFixed(2);
+});
+
+const negativeTradeTermAmount = computed(() =>
+  tradeTermLines.value.reduce(
+    (sum, line) => (line.amount < 0 ? sum + line.amount : sum),
+    0,
+  ),
 );
 
-const vatTotal = computed(() =>
-  selectedVatCharges.value.length
-    ? vatChargeAmount.value
-    : !availableVatCharges.value.length
-      ? +(
-          (beforeTariff.value +
-            tradeTermTotalAmount.value +
-            destinationChargeAmount.value) *
-          (vatRate.value / 100)
-        ).toFixed(2)
-      : 0,
+const positiveDestinationChargePortion = computed(() =>
+  destinationChargeLines.value.reduce(
+    (sum, line) => (line.amount > 0 ? sum + line.amount : sum),
+    0,
+  ),
 );
+
+const negativeDestinationChargePortion = computed(() =>
+  destinationChargeLines.value.reduce(
+    (sum, line) => (line.amount < 0 ? sum + line.amount : sum),
+    0,
+  ),
+);
+
+const requestedDiscountAmount = computed(() => {
+  const totalNegative =
+    Math.abs(negativeTradeTermAmount.value) +
+    Math.abs(negativeDestinationChargePortion.value);
+  return +totalNegative.toFixed(2);
+});
+
+const positiveNonVatCharges = computed(() =>
+  +(positiveTradeTermAmount.value + positiveDestinationChargePortion.value).toFixed(2),
+);
+
+const discountCapacity = computed(() =>
+  +(importPrice.value + positiveNonVatCharges.value).toFixed(2),
+);
+
+const appliedDiscountAmount = computed(() => {
+  if (!requestedDiscountAmount.value) return 0;
+  const applied = Math.min(
+    requestedDiscountAmount.value,
+    discountCapacity.value,
+  );
+  return +applied.toFixed(2);
+});
+
+const hasDiscountCap = computed(
+  () => requestedDiscountAmount.value > appliedDiscountAmount.value,
+);
+
+const totalChargeAmount = computed(() => {
+  const net =
+    positiveNonVatCharges.value - appliedDiscountAmount.value;
+  return +net.toFixed(2);
+});
+
+const vatTotal = computed(() => {
+  if (selectedVatCharges.value.length) {
+    return vatChargeAmount.value;
+  }
+  if (availableVatCharges.value.length) {
+    return 0;
+  }
+  const vatBase =
+    beforeTariff.value + positiveNonVatCharges.value;
+  return +(vatBase * (vatRate.value / 100)).toFixed(2);
+});
 
 const total = computed(
   () =>
-    +(
-      beforeTariff.value +
-      tradeTermTotalAmount.value +
-      destinationChargeAmount.value +
-      vatTotal.value
-    ).toFixed(2),
+    +(beforeTariff.value + totalChargeAmount.value + vatTotal.value).toFixed(2),
 );
 
 const combinedTradeRate = computed(() => {
@@ -1604,7 +1764,9 @@ const combinedChargePercent = computed(() => {
     0,
   );
   const vatRateComponent = vatRateFromCharges.value;
-  return +((tradeRate + destinationRate + vatRateComponent) * 100).toFixed(2);
+  const combinedRate = tradeRate + destinationRate + vatRateComponent;
+  const safeRate = combinedRate < 0 ? 0 : combinedRate;
+  return +(safeRate * 100).toFixed(2);
 });
 
 const chargeLines = computed(() => {
@@ -1614,22 +1776,23 @@ const chargeLines = computed(() => {
     lines.push({
       key: "trade-selected",
       label: `Tariff @ ${percent}%`,
-      amount: +(beforeTariff.value * selectedTariffRate.value).toFixed(2),
+      amount: baseTariffCharge.value,
       description: selectedTariff.value?.description ?? "",
       category: "trade-term",
     });
-  } else {
-    tradeTermLines.value.forEach((line, index) => {
-      lines.push({
-        key: line.key ?? `trade-${index}`,
-        label: `${line.type || "Trade term"} @ ${line.ratePercent}%`,
-        amount: line.amount,
-        description: line.description,
-        category: "trade-term",
-      });
-    });
   }
+  tradeTermLines.value.forEach((line, index) => {
+    if (line.amount <= 0) return;
+    lines.push({
+      key: line.key ?? `trade-${index}`,
+      label: `${line.type || "Trade term"} @ ${line.ratePercent}%`,
+      amount: line.amount,
+      description: line.description,
+      category: "trade-term",
+    });
+  });
   destinationChargeLines.value.forEach((line, index) => {
+    if (line.amount <= 0) return;
     lines.push({
       key: line.key ?? `dest-${index}`,
       label: `${line.taxType || "Destination charge"} @ ${line.ratePercent}%`,
@@ -1652,6 +1815,37 @@ const chargeLines = computed(() => {
       });
     });
   }
+  if (appliedDiscountAmount.value > 0) {
+    lines.push({
+      key: "discount-summary",
+      label: "Discount / Voided Charges",
+      amount: -appliedDiscountAmount.value,
+      description: hasDiscountCap.value
+        ? "Limited to import fee plus eligible charges."
+        : "",
+      category: "discount",
+    });
+    tradeTermLines.value.forEach((line, index) => {
+      if (line.amount >= 0) return;
+      lines.push({
+        key: `${line.key ?? `trade-${index}`}-discount`,
+        label: `${line.type || "Trade term"} @ ${line.ratePercent}%`,
+        amount: line.amount,
+        description: line.description,
+        category: "discount-detail",
+      });
+    });
+    destinationChargeLines.value.forEach((line, index) => {
+      if (line.amount >= 0) return;
+      lines.push({
+        key: `${line.key ?? `dest-${index}`}-discount`,
+        label: `${line.taxType || "Destination charge"} @ ${line.ratePercent}%`,
+        amount: line.amount,
+        description: "",
+        category: "discount-detail",
+      });
+    });
+  }
   return lines;
 });
 
@@ -1667,23 +1861,36 @@ const setAvailableLocationsFromTariffs = (tariffs) => {
       validDest.add(t.destinationCountry.isocode);
   });
 
-  sourceLocations.value =
-    validSource.size > 0
-      ? filterLocationsByIso(allLocations.value, validSource)
-      : [];
-
-  destinationLocations.value =
-    validDest.size > 0
-      ? filterLocationsByIso(allLocations.value, validDest)
-      : [];
+  baseSourceHighlights.value = validSource;
+  baseDestinationHighlights.value = validDest;
+  if (!getIso(form.to)) {
+    activeSourceHighlights.value = null;
+  }
+  if (!getIso(form.from)) {
+    activeDestinationHighlights.value = null;
+  }
+  applySourceLocationOrder();
+  applyDestinationLocationOrder();
+  const currentSource = getIso(form.from);
+  const currentDestination = getIso(form.to);
+  if (currentSource) {
+    filterDestinationsBySource(currentSource);
+  }
+  if (currentDestination) {
+    filterSourcesByDestination(currentDestination);
+  }
 };
 
 const resetRouteOptions = () => {
   if (availableTariffs.value.length > 0) {
     setAvailableLocationsFromTariffs(availableTariffs.value);
   } else {
-    sourceLocations.value = [];
-    destinationLocations.value = [];
+    baseSourceHighlights.value = new Set();
+    baseDestinationHighlights.value = new Set();
+    activeSourceHighlights.value = null;
+    activeDestinationHighlights.value = null;
+    applySourceLocationOrder();
+    applyDestinationLocationOrder();
   }
 };
 
@@ -1713,7 +1920,11 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
 };
 
 const filterDestinationsBySource = (sourceIso) => {
-  if (!sourceIso || availableTariffs.value.length === 0) return;
+  if (!sourceIso || availableTariffs.value.length === 0) {
+    activeDestinationHighlights.value = null;
+    applyDestinationLocationOrder();
+    return;
+  }
   const valid = new Set();
   availableTariffs.value.forEach((t) => {
     if (
@@ -1723,18 +1934,24 @@ const filterDestinationsBySource = (sourceIso) => {
       valid.add(t.destinationCountry.isocode);
     }
   });
-  destinationLocations.value = filterLocationsByIso(allLocations.value, valid);
+  activeDestinationHighlights.value = valid;
+  applyDestinationLocationOrder();
 };
 
 const filterSourcesByDestination = (destIso) => {
-  if (!destIso || availableTariffs.value.length === 0) return;
+  if (!destIso || availableTariffs.value.length === 0) {
+    activeSourceHighlights.value = null;
+    applySourceLocationOrder();
+    return;
+  }
   const valid = new Set();
   availableTariffs.value.forEach((t) => {
     if (t.destinationCountry?.isocode === destIso && t.originCountry?.isocode) {
       valid.add(t.originCountry.isocode);
     }
   });
-  sourceLocations.value = filterLocationsByIso(allLocations.value, valid);
+  activeSourceHighlights.value = valid;
+  applySourceLocationOrder();
 };
 
 const updateTariffRate = (sourceIso, destIso) => {
@@ -2346,8 +2563,8 @@ onMounted(async () => {
     }));
 
     allLocations.value = locationList;
-    sourceLocations.value = [];
-    destinationLocations.value = [];
+    applySourceLocationOrder();
+    applyDestinationLocationOrder();
 
     chapters.value = (chaptersResp ?? []).map(
       (x) => `${x.catCode} ${x.description}`,
