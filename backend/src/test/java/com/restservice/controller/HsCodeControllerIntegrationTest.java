@@ -77,9 +77,10 @@ public class HsCodeControllerIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should return chapter 85 codes")
+    @DisplayName("Should return chapter 85 codes using search")
     void testGetByChapter85() {
-        given().contentType(ContentType.JSON).when().get("/hscodes/public/chapter/85").then().statusCode(200)
-                .body("$", hasSize(greaterThan(0))).body("[0].hscode", startsWith("85"));
+        given().contentType(ContentType.JSON).queryParam("query", "85").queryParam("limit", 10).when()
+                .get("/hscodes/public/search").then().statusCode(200).body("$", hasSize(greaterThan(0)))
+                .body("[0].hscode", startsWith("85"));
     }
 }
