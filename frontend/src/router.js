@@ -143,6 +143,16 @@ const routes = [
       sidebar: { title: "Type Management", icon: "cog", order: 102 },
     },
   },
+  {
+    path: "/admin/swagger",
+    name: "Swagger Docs",
+    component: () => import("@/components/Admin/SwaggerDocs.vue"),
+    meta: {
+      requiredRole: "admin",
+      pageTitle: "Swagger UI",
+      sidebar: { title: "Swagger", icon: "information-circle", order: 103 },
+    },
+  },
 
   // Public HS routes
   {
