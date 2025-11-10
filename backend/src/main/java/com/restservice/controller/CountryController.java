@@ -64,7 +64,7 @@ public class CountryController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/isocode/{isocode}")
+    @GetMapping({"/isocode/{isocode}", "/public/isocode/{isocode}"})
     public ResponseEntity<Country> getCountryByIsocode(@PathVariable String isocode) {
         Country country = countryService.getByIsocode(isocode);
         if (country == null) {

@@ -137,6 +137,13 @@ public class TariffService {
         return repo.findByStartDateToday(LocalDateTime.now());
     }
 
+    public List<Tariff> findByStartDate(LocalDateTime startDate, LocalDateTime endDate) {
+        if (startDate == null || endDate == null) {
+            return List.of();
+        }
+        return repo.findByStartDateBetween(startDate, endDate);
+    }
+
     public List<Tariff> findByHsCodeAndDestinationCountry(HsCode hsCode, Country destination) {
         if (hsCode == null || destination == null || destination.getId() == null) {
             return List.of();
@@ -230,7 +237,6 @@ public class TariffService {
                     throw new IllegalStateException(
                             "Conflict detected: active tariff exists. Confirm to proceed with creation.");
                 }
-                continue;
             }
             // Historical tariffs with end dates are allowed to overlap; keep for reference
             // only.

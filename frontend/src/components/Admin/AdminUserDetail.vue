@@ -209,6 +209,7 @@
 import { inject, reactive, ref, computed, watch, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 import { useAppUtils } from "@/composables/useAppUtils";
 
 const showMessage = inject("showMessage"); // showMessage(type, text)
@@ -219,6 +220,11 @@ const router = useRouter();
 const { safeBack } = useAppUtils();
 const cognitoUsername = computed(() => route.params.uuid ?? null);
 const isCreate = computed(() => !cognitoUsername.value);
+
+const clone = (value) =>
+  typeof structuredClone === "function"
+    ? structuredClone(value)
+    : JSON.parse(JSON.stringify(value));
 
 /** Side data */
 const groups = ref([]); // from AdminListGroupsForUser
@@ -231,7 +237,7 @@ const initial = {
   role: "user", // admin | user
   status: "pending", // active | pending | disabled (UI)
 };
-const form = reactive(structuredClone(initial));
+const form = reactive(clone(initial));
 
 /** UI state */
 const loading = ref(false);
@@ -298,7 +304,10 @@ async function loadUser(username) {
   loading.value = true;
   try {
     const { data } = await http.get(
-      `/admin/users/${encodeURIComponent(username)}?includeGroups=true`,
+      `${API_CONFIG.ENDPOINTS.ADMIN_USERS}/${encodeURIComponent(username)}`,
+      {
+        params: { includeGroups: true },
+      },
     );
     // data: { username, enabled, status, attributes: {..}, groups: [...], role }
     const attrs = data.attributes || {};
@@ -350,7 +359,10 @@ async function save() {
         },
       };
 
-      const { data } = await http.post("/admin/users", payload);
+      const { data } = await http.post(
+        API_CONFIG.ENDPOINTS.ADMIN_USERS,
+        payload,
+      );
       const newUsername = data?.username || form.email;
 
       showMessage?.(
@@ -372,7 +384,7 @@ async function save() {
         },
       };
       await http.put(
-        `/admin/users/${encodeURIComponent(cognitoUsername.value)}/attributes`,
+        `${API_CONFIG.ENDPOINTS.ADMIN_USERS}/${encodeURIComponent(cognitoUsername.value)}/attributes`,
         update,
       );
       showMessage?.("success", "Profile updated.");
@@ -393,13 +405,13 @@ async function toggleDisabled() {
   try {
     if (form.status === "disabled") {
       await http.post(
-        `/admin/users/${encodeURIComponent(cognitoUsername.value)}/enable`,
+        `${API_CONFIG.ENDPOINTS.ADMIN_USERS}/${encodeURIComponent(cognitoUsername.value)}/enable`,
       );
       form.status = "active";
       showMessage?.("success", "User activated.");
     } else {
       await http.post(
-        `/admin/users/${encodeURIComponent(cognitoUsername.value)}/disable`,
+        `${API_CONFIG.ENDPOINTS.ADMIN_USERS}/${encodeURIComponent(cognitoUsername.value)}/disable`,
       );
       form.status = "disabled";
       showMessage?.("success", "User disabled.");
@@ -419,7 +431,7 @@ async function resetPassword() {
   saving.value = true;
   try {
     await http.post(
-      `/admin/users/${encodeURIComponent(cognitoUsername.value)}/reset-password`,
+      `${API_CONFIG.ENDPOINTS.ADMIN_USERS}/${encodeURIComponent(cognitoUsername.value)}/reset-password`,
     );
     showMessage?.(
       "success",
@@ -443,7 +455,7 @@ onMounted(() => {
   if (!isCreate.value) {
     loadUser(cognitoUsername.value);
   } else {
-    Object.assign(form, structuredClone(initial));
+    Object.assign(form, clone(initial));
     takeSnapshot();
   }
 });

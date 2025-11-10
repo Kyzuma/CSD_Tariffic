@@ -8,8 +8,8 @@ import java.util.List;
 @Data
 public class TariffNotificationMessage {
     
-    @JsonProperty("hsCode")
-    private String hsCode;
+    @JsonProperty("hsCodes")
+    private List<String> hsCodes;
     
     @JsonProperty("startDate")
     private String startDate;
@@ -25,6 +25,9 @@ public class TariffNotificationMessage {
     
     @JsonProperty("description")
     private String description;
+    
+    @JsonProperty("tariffId")
+    private Integer tariffId;
     
     @JsonProperty("subscribers")
     private List<String> subscribers;

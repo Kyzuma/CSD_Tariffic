@@ -17,7 +17,7 @@ export const useAuthStore = defineStore("auth", () => {
     try {
       me.value = JSON.parse(raw);
       return me.value;
-    } catch (e) {
+    } catch {
       sessionStorage.removeItem(STORAGE_KEY);
       me.value = null;
       return null;
@@ -25,7 +25,6 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   function setMe(v) {
-    // console.log("[AuthStore] setMe called with:", v);
     if (v == null) {
       sessionStorage.removeItem(STORAGE_KEY);
       me.value = null;
@@ -36,19 +35,18 @@ export const useAuthStore = defineStore("auth", () => {
     me.value = v;
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(v));
-      
+
       // Connect WebSocket on successful login
       const userId = v.sub || v.userId || v.id;
       if (userId) {
         try {
-
           connectWebSocket(userId);
-        } catch (error) {
-          console.warn("[AuthStore] WebSocket connection failed, continuing without notifications:", error.message);
+        } catch {
+          // Ignore WebSocket handshake failures; retry happens on the next login event.
         }
       }
-    } catch (e) {
-      console.error("Failed to write me to sessionStorage", e);
+    } catch {
+      // Ignore serialization issues; storage simply stays empty.
     }
   }
 
@@ -61,7 +59,7 @@ export const useAuthStore = defineStore("auth", () => {
       }
       setMe(null);
       return null;
-    } catch (err) {
+    } catch {
       setMe(null);
       return null;
     }

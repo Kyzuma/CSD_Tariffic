@@ -5,20 +5,20 @@
       <div class="hero__grid">
         <div class="hero__copy">
           <span class="hero__badge"
-            >TARIFF · Trade Agreements Regulating Imports &amp; Fees</span
+            >Trade Term Hub · Bilateral Agreements for Imports &amp; Fees</span
           >
           <h1>Clarity for cross-border pricing decisions.</h1>
           <p>
-            TARIFF transforms dense agreements into actionable intelligence so
-            policy teams can model, compare, and document import duties in
-            minutes instead of days.
+            Trade Term Hub transforms dense agreements into actionable
+            intelligence so policy teams can model, compare, and document import
+            duties in minutes instead of days.
           </p>
           <div class="hero__actions">
-            <RouterLink class="cta primary" to="/TariffsCalculation"
+            <RouterLink class="cta primary" to="/trade-term-calculation"
               >Start a calculation</RouterLink
             >
-            <RouterLink class="cta secondary" to="/Tariffs"
-              >Browse tariff library</RouterLink
+            <RouterLink class="cta secondary" to="/trade-terms"
+              >Browse trade term library</RouterLink
             >
           </div>
           <div class="hero__stats" role="list">
@@ -77,7 +77,7 @@
 
       <div class="insight-grid">
         <article class="insight-card">
-          <h3>Total tariffs tracked</h3>
+          <h3>Total trade terms tracked</h3>
           <p class="insight-value">
             {{ formatNumber(activeInsights.totalTariffs) }}
           </p>
@@ -127,7 +127,7 @@
             <div class="category-name">{{ trend.categoryDescription }}</div>
             <dl class="category-metrics">
               <div>
-                <dt>Tariffs monitored</dt>
+                <dt>Trade terms monitored</dt>
                 <dd>{{ formatNumber(trend.tariffCount) }}</dd>
               </div>
               <div>
@@ -142,7 +142,7 @@
       <div class="timeline-grid">
         <section class="timeline-card">
           <header>
-            <h3>Recent tariff decisions</h3>
+            <h3>Recent trade term decisions</h3>
             <p>New agreements or rate revisions captured in the last cycle.</p>
           </header>
           <ul>
@@ -170,7 +170,8 @@
           <header>
             <h3>Upcoming reviews</h3>
             <p>
-              Tariffs scheduled to expire – confirm replacements or renewals.
+              Trade terms scheduled to expire – confirm replacements or
+              renewals.
             </p>
           </header>
           <ul>
@@ -193,25 +194,6 @@
             </li>
           </ul>
         </section>
-      </div>
-    </section>
-
-    <!-- Support CTA -->
-    <section class="support">
-      <div class="support__content">
-        <h2>Need to align stakeholders?</h2>
-        <p>
-          Generate briefing packs with a single click or reach out to the TARIFF
-          governance team for bespoke support.
-        </p>
-      </div>
-      <div class="support__actions">
-        <RouterLink class="cta primary" to="/TariffsComparison"
-          >Compare agreements</RouterLink
-        >
-        <RouterLink class="cta outline" to="/contact"
-          >Talk to an advisor</RouterLink
-        >
       </div>
     </section>
   </div>
@@ -257,7 +239,7 @@ const activeInsights = computed(() => insights.value ?? defaultInsights);
 
 const heroStats = computed(() => [
   {
-    label: "Tariffs tracked",
+    label: "Trade terms tracked",
     value: formatNumber(activeInsights.value.totalTariffs),
   },
   {
@@ -345,11 +327,7 @@ onMounted(() => {
 }
 
 .hero {
-  background: linear-gradient(
-    135deg,
-    rgba(15, 23, 42, 0.92),
-    rgba(30, 64, 175, 0.88)
-  );
+  background: #0b1424 url("@/assets/hero-background.png") center/cover no-repeat;
   border-radius: 28px;
   padding: clamp(2.5rem, 5vw, 3.5rem);
   color: #f8fafc;
@@ -357,17 +335,15 @@ onMounted(() => {
   overflow: hidden;
 }
 
-.hero::after {
+.hero::before {
   content: "";
   position: absolute;
-  inset: 12% -20% auto;
-  height: 140%;
-  background: radial-gradient(
-    circle at top,
-    rgba(59, 130, 246, 0.4),
-    transparent 60%
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(11, 20, 36, 0.85),
+    rgba(30, 64, 175, 0.55)
   );
-  opacity: 0.9;
   pointer-events: none;
 }
 
@@ -467,13 +443,13 @@ onMounted(() => {
 
 .hero__stat {
   padding: 1rem;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.35);
   border-radius: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
+  border: 1px solid rgba(148, 163, 184, 0.25);
 }
 
 .stat__value {
-  font-size: 1.65rem;
+  font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -518,14 +494,16 @@ onMounted(() => {
 }
 
 .step__index {
-  height: 2.25rem;
-  width: 2.25rem;
+  flex: 0 0 auto;
+  height: clamp(1.75rem, 6vw, 2.25rem);
+  width: clamp(1.75rem, 6vw, 2.25rem);
   border-radius: 999px;
   background: rgba(59, 130, 246, 0.25);
   display: grid;
   place-items: center;
   font-weight: 600;
   color: #e0f2fe;
+  font-size: clamp(0.85rem, 3.3vw, 1rem);
 }
 
 .step__title {
@@ -543,6 +521,73 @@ onMounted(() => {
 .panel__footer {
   font-size: 0.85rem;
   color: rgba(226, 232, 240, 0.7);
+}
+
+@media (max-width: 1024px) {
+  .hero {
+    padding: clamp(2rem, 5vw, 3rem);
+  }
+
+  .hero__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__panel {
+    order: 2;
+    backdrop-filter: none;
+  }
+
+  .hero__copy {
+    order: 1;
+  }
+}
+
+@media (max-width: 880px) {
+  .hero__stats {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .timeline-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero__actions .cta {
+    width: 100%;
+  }
+
+  .hero__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .insight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .panel__steps li {
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .step__title {
+    font-size: 0.95rem;
+  }
+
+  .step__copy {
+    font-size: 0.9rem;
+  }
 }
 
 .insights {
@@ -678,6 +723,7 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+  margin-top: auto;
 }
 
 .category-metrics dt {

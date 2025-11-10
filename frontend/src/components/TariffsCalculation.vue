@@ -2,9 +2,11 @@
   <section class="p-4 sm:p-6">
     <!-- Header -->
     <div class="mb-6">
-      <h1 class="text-2xl font-bold text-slate-900">Tariff Calculator</h1>
+      <h1 class="text-2xl font-bold text-slate-900">
+        Bilateral Trade Term Calculator
+      </h1>
       <p class="text-slate-500">
-        Compute payable tariff using HS code and route.
+        Model bilateral trade terms using HS codes and shipment routes.
       </p>
     </div>
 
@@ -21,8 +23,8 @@
             step.id === 'summary' && !showSummaryStep
               ? 'w-0 opacity-0 transition-none'
               : step.id === 'summary'
-              ? 'flex-1 transition-all duration-500 ease-in-out'
-              : 'flex-1'
+                ? 'flex-1 transition-all duration-500 ease-in-out'
+                : 'flex-1',
           ]"
         >
           <p
@@ -31,8 +33,8 @@
               stepCompleted[step.id]
                 ? 'text-emerald-600'
                 : activeStep === step.id
-                ? 'text-brand-600'
-                : 'text-slate-400',
+                  ? 'text-brand-600'
+                  : 'text-slate-400',
             ]"
           >
             {{ step.label }}
@@ -41,7 +43,9 @@
       </div>
 
       <!-- Progress Bar -->
-      <div class="relative h-2 w-full overflow-hidden rounded-full bg-slate-200">
+      <div
+        class="relative h-2 w-full overflow-hidden rounded-full bg-slate-200"
+      >
         <!-- Background segments -->
         <div class="absolute inset-0 flex">
           <div
@@ -52,9 +56,13 @@
               step.id === 'summary' && !showSummaryStep
                 ? 'w-0 transition-none'
                 : step.id === 'summary'
-                ? 'flex-1 transition-all duration-500 ease-in-out'
-                : 'flex-1',
-              { 'border-r border-white': index < visibleSteps.length - 1 && !(step.id === 'summary' && !showSummaryStep) }
+                  ? 'flex-1 transition-all duration-500 ease-in-out'
+                  : 'flex-1',
+              {
+                'border-r border-white':
+                  index < visibleSteps.length - 1 &&
+                  !(step.id === 'summary' && !showSummaryStep),
+              },
             ]"
           >
             <!-- Individual segment fill -->
@@ -76,11 +84,13 @@
             step.id === 'summary' && !showSummaryStep
               ? 'w-0 opacity-0 transition-none'
               : step.id === 'summary'
-              ? 'flex-1 transition-all duration-500 ease-in-out'
-              : 'flex-1'
+                ? 'flex-1 transition-all duration-500 ease-in-out'
+                : 'flex-1',
           ]"
         >
-          <p class="text-xs text-slate-500 whitespace-nowrap">{{ step.description }}</p>
+          <p class="text-xs text-slate-500 whitespace-nowrap">
+            {{ step.description }}
+          </p>
         </div>
       </div>
     </nav>
@@ -446,7 +456,7 @@
                         selected
                         v-if="!sourceLocations || sourceLocations.length === 0"
                       >
-                        ⚠️ No tariffs found for selected HS code
+                        ⚠️ No bilateral trade terms found for selected HS code
                       </option>
                       <option value="" disabled selected v-else>
                         Select origin country
@@ -486,7 +496,7 @@
                           destinationLocations.length === 0
                         "
                       >
-                        ⚠️ No tariffs found for selected HS code
+                        ⚠️ No bilateral trade terms found for selected HS code
                       </option>
                       <option value="" disabled selected v-else>
                         Select destination country
@@ -517,8 +527,8 @@
                       clip-rule="evenodd"
                     />
                   </svg>
-                  No active tariffs found for this HS code combination. Please
-                  select a different HS code.
+                  No active bilateral trade terms found for this HS code
+                  combination. Please select a different HS code.
                 </p>
                 <button
                   v-if="form.from || form.to"
@@ -530,8 +540,8 @@
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
-                  >Combined additional charges (%) </label
-                >
+                  >Combined additional charges (%)
+                </label>
                 <input
                   :value="combinedChargePercent + '%'"
                   disabled
@@ -542,18 +552,21 @@
                 <div
                   v-if="selectedTariffHsLabel"
                   class="mt-1 text-xs text-slate-500"
-                >
-                </div>
+                ></div>
                 <div
                   class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3"
                 >
                   <div class="space-y-3">
-                    <div class="rounded-lg border border-slate-200 bg-white p-3">
+                    <div
+                      class="rounded-lg border border-slate-200 bg-white p-3"
+                    >
                       <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-600"
                           >Bilateral charges</span
                         >
-                        <div class="flex items-center gap-2 text-xs font-medium">
+                        <div
+                          class="flex items-center gap-2 text-xs font-medium"
+                        >
                           <button
                             type="button"
                             class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
@@ -590,7 +603,9 @@
                               {{ option.label }}
                             </span>
                           </div>
-                          <span class="text-xs text-slate-400">{{ option.key }}</span>
+                          <span class="text-xs text-slate-400">{{
+                            option.key
+                          }}</span>
                         </label>
                       </div>
                       <div v-else class="mt-3 text-xs text-slate-400">
@@ -598,12 +613,16 @@
                       </div>
                     </div>
 
-                    <div class="rounded-lg border border-slate-200 bg-white p-3">
+                    <div
+                      class="rounded-lg border border-slate-200 bg-white p-3"
+                    >
                       <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-600"
                           >Destination charges</span
                         >
-                        <div class="flex items-center gap-2 text-xs font-medium">
+                        <div
+                          class="flex items-center gap-2 text-xs font-medium"
+                        >
                           <button
                             type="button"
                             class="text-emerald-600 transition hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
@@ -633,14 +652,18 @@
                             <input
                               type="checkbox"
                               class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                              :checked="selectedDestinationTypes.has(option.key)"
+                              :checked="
+                                selectedDestinationTypes.has(option.key)
+                              "
                               @change="toggleDestination(option.key)"
                             />
                             <span class="font-medium text-slate-700">
                               {{ option.label }}
                             </span>
                           </div>
-                          <span class="text-xs text-slate-400">{{ option.key }}</span>
+                          <span class="text-xs text-slate-400">{{
+                            option.key
+                          }}</span>
                         </label>
                       </div>
                       <div v-else class="mt-3 text-xs text-slate-400">
@@ -696,7 +719,9 @@
                               </p>
                             </div>
                             <div class="flex items-center gap-2">
-                              <span class="text-sm font-semibold text-slate-700">
+                              <span
+                                class="text-sm font-semibold text-slate-700"
+                              >
                                 {{ toCurrency(line.amount) }}
                               </span>
                               <svg
@@ -727,7 +752,9 @@
                             </div>
                             <div>
                               <span class="font-semibold">HS Codes:</span>
-                              <span class="ml-1">{{ formatTradeTermHsCodes(line) }}</span>
+                              <span class="ml-1">{{
+                                formatTradeTermHsCodes(line)
+                              }}</span>
                             </div>
                             <div v-if="line.startDate">
                               <span class="font-semibold">Start date:</span>
@@ -742,7 +769,9 @@
                               }}</span>
                             </div>
                             <div v-if="!line.startDate && !line.endDate">
-                              <span class="font-semibold">Effective period:</span>
+                              <span class="font-semibold"
+                                >Effective period:</span
+                              >
                               <span class="ml-1">Not specified</span>
                             </div>
                           </div>
@@ -795,9 +824,7 @@
                 <span class="text-xs font-semibold text-slate-600"
                   >Charge Breakdown</span
                 >
-                <span
-                  v-if="chargeLines.length"
-                  class="text-xs text-slate-500"
+                <span v-if="chargeLines.length" class="text-xs text-slate-500"
                   >Total {{ combinedChargePercent }}%</span
                 >
               </div>
@@ -811,7 +838,9 @@
                   class="mt-2 flex items-center justify-between"
                 >
                   <span class="text-sm text-slate-600">{{ line.label }}</span>
-                  <span class="font-semibold">{{ toCurrency(line.amount) }}</span>
+                  <span class="font-semibold">{{
+                    toCurrency(line.amount)
+                  }}</span>
                 </div>
                 <div
                   v-if="!chargeLines.length && !chargeError"
@@ -838,33 +867,38 @@
                 toCurrency(total)
               }}</span>
             </div>
-            <input
-              v-model="saveName"
-              type="text"
-              placeholder="Enter calculation name…"
-              class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-              @focus="setActiveStep('summary')"
-            />
-            <button
-              class="group mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              @focus="setActiveStep('summary')"
-              @click="saveTariff"
-            >
-              <svg
-                class="w-4 h-4 transition-transform group-hover:scale-110"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+            <template v-if="isLoggedIn">
+              <input
+                v-model="saveName"
+                type="text"
+                placeholder="Enter calculation name…"
+                class="mt-4 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                @focus="setActiveStep('summary')"
+              />
+              <button
+                class="group mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                @focus="setActiveStep('summary')"
+                @click="saveTariff"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
-                />
-              </svg>
-              <span>Save Tariff</span>
-            </button>
+                <svg
+                  class="w-4 h-4 transition-transform group-hover:scale-110"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+                  />
+                </svg>
+                <span>Save Trade Term</span>
+              </button>
+            </template>
+            <p v-else class="mt-4 text-xs text-slate-500">
+              Log in to save this trade term to your profile.
+            </p>
             <button
               class="group mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
               @click="downloadExcel"
@@ -907,16 +941,14 @@ import {
   nextTick,
   watch,
 } from "vue";
+import { storeToRefs } from "pinia";
 import { API_CONFIG } from "@/config/api.js";
-import { http, parseHttpError, httpPublic } from "@/lib/http";
+import { http, httpPublic, buildHttpErrorMessage } from "@/lib/http";
 import { renderGlobeLib } from "@/lib/globeRenderer";
 import { exportTariffExcel } from "@/lib/excelExport";
 import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
 import { showMessage } from "@/lib/snackbar";
-// #endregion
-
-// #region Emits
-const emit = defineEmits(["save"]);
+import { useAuthStore } from "@/stores/auth";
 // #endregion
 
 // #region Constants & Utils
@@ -936,7 +968,9 @@ const formatDate = (value) => {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+    date,
+  );
 };
 
 const getIso = (location) => location?.isocode || null;
@@ -962,6 +996,12 @@ const STORAGE_KEYS = {
   destination: "sel_dest",
 };
 
+// #region Auth state
+const authStore = useAuthStore();
+const { me } = storeToRefs(authStore);
+const isLoggedIn = computed(() => Boolean(me.value));
+// #endregion
+
 const toStringKey = (raw) => {
   if (raw === null || raw === undefined) return "";
   return String(raw);
@@ -974,15 +1014,21 @@ const getDestinationKey = (charge) =>
   toStringKey(charge?.taxType ?? charge?.typeCode ?? charge?.id);
 
 const isVatCharge = (charge) => {
-  const label = (
-    charge?.taxType ??
-    charge?.typeCode ??
-    charge?.type ??
-    ""
-  )
+  const label = (charge?.taxType ?? charge?.typeCode ?? charge?.type ?? "")
     .toString()
     .toLowerCase();
   return label.includes("vat");
+};
+
+const handleHttpError = (err, type = "danger") => {
+  const { parsed, message } = buildHttpErrorMessage(err);
+  if (!err?.__notified) {
+    showMessage && showMessage(type, message);
+  }
+  if (err && typeof err === "object") {
+    err.__notified = true;
+  }
+  return parsed;
 };
 
 // Persist chosen charge types between sessions.
@@ -995,8 +1041,7 @@ const loadSelection = (storageKey, touchedRef) => {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
     return new Set(parsed.map((value) => toStringKey(value)));
-  } catch (err) {
-    console.error("Failed to load stored selection:", err);
+  } catch {
     return new Set();
   }
 };
@@ -1008,8 +1053,8 @@ const persistSelection = (storageKey, valueSet) => {
       storageKey,
       JSON.stringify(Array.from(valueSet)),
     );
-  } catch (err) {
-    console.error("Failed to persist selection:", err);
+  } catch {
+    // Ignore storage write errors (for example, quota exceeded).
   }
 };
 // #endregion
@@ -1047,12 +1092,12 @@ const stepCompleted = computed(() => ({
   pricing: !!(productPrice.value && importPrice.value),
   classification: !!(form.chapter && form.heading && form.subheading),
   route: !!(form.from && form.to),
-  summary: !!(saveName.value),
+  summary: isLoggedIn.value && !!saveName.value,
 }));
 
 // Show summary step only when user starts typing in saveName
 const showSummaryStep = computed(() => {
-  return saveName.value && saveName.value.length > 0;
+  return isLoggedIn.value && saveName.value && saveName.value.length > 0;
 });
 
 // Visible steps - always include all steps for smooth transition
@@ -1132,6 +1177,12 @@ let globeCleanup = null;
 
 // Save functionality
 const saveName = ref("");
+
+watch(isLoggedIn, (loggedIn) => {
+  if (!loggedIn) {
+    saveName.value = "";
+  }
+});
 
 // AI Product Search
 const productName = ref("");
@@ -1350,7 +1401,9 @@ watch(
 // #endregion
 
 // #region Computed: Pricing & Tariff
-const productPrice = computed(() => parseMoney(displayedProductPriceInput.value));
+const productPrice = computed(() =>
+  parseMoney(displayedProductPriceInput.value),
+);
 
 const importPrice = computed(() => parseMoney(importPriceInput?.value));
 
@@ -1473,10 +1526,12 @@ const destinationChargeLines = computed(() => {
         appliesToAllHsCodes: !!charge?.appliesToAllHsCodes,
       };
     })
-  .filter((line) => line.rate !== 0);
+    .filter((line) => line.rate !== 0);
 });
 
-const selectedTariffRate = computed(() => normaliseRate(selectedTariff.value?.rate));
+const selectedTariffRate = computed(() =>
+  normaliseRate(selectedTariff.value?.rate),
+);
 
 const shouldIncludeBaseTariff = computed(
   () => !hasBilateralOptions.value && selectedTariffRate.value > 0,
@@ -1499,16 +1554,17 @@ const otherTradeTermAmount = computed(() => {
   return +total.toFixed(2);
 });
 
-const tradeTermTotalAmount = computed(() =>
-  +(tariffAmount.value + otherTradeTermAmount.value).toFixed(2),
+const tradeTermTotalAmount = computed(
+  () => +(tariffAmount.value + otherTradeTermAmount.value).toFixed(2),
 );
 
 const destinationChargeAmount = computed(() =>
   destinationChargeLines.value.reduce((sum, line) => sum + line.amount, 0),
 );
 
-const totalChargeAmount = computed(() =>
-  +(tradeTermTotalAmount.value + destinationChargeAmount.value).toFixed(2),
+const totalChargeAmount = computed(
+  () =>
+    +(tradeTermTotalAmount.value + destinationChargeAmount.value).toFixed(2),
 );
 
 const vatTotal = computed(() =>
@@ -1523,16 +1579,6 @@ const vatTotal = computed(() =>
         ).toFixed(2)
       : 0,
 );
-
-const vatRateDisplay = computed(() => {
-  if (selectedVatCharges.value.length) {
-    return +(vatRateFromCharges.value * 100).toFixed(2);
-  }
-  if (availableVatCharges.value.length) {
-    return 0;
-  }
-  return +(Number(vatRate.value) || 0);
-});
 
 const total = computed(
   () =>
@@ -1597,9 +1643,9 @@ const chargeLines = computed(() => {
       const rate = normaliseRate(charge?.rate);
       lines.push({
         key: `vat-${getDestinationKey(charge)}-${index}`,
-        label: `${charge?.taxType || charge?.typeCode || "VAT"} @ ${
-          +(rate * 100).toFixed(2)
-        }%`,
+        label: `${charge?.taxType || charge?.typeCode || "VAT"} @ ${+(
+          rate * 100
+        ).toFixed(2)}%`,
         amount: +(beforeTariff.value * rate).toFixed(2),
         description: "",
         category: "vat",
@@ -1659,7 +1705,7 @@ const onHsCodeChange = async (chapter, heading, subheading) => {
     availableTariffs.value = tariffs ?? [];
     setAvailableLocationsFromTariffs(availableTariffs.value);
   } catch (err) {
-    console.error("Failed to get tariffs:", parseHttpError(err));
+    const parsed = handleHttpError(err);
     availableTariffs.value = [];
     sourceLocations.value = [];
     destinationLocations.value = [];
@@ -1712,12 +1758,12 @@ const fetchVatRateByDestination = async (destIso) => {
 
   try {
     const response = await http.get(
-      `${API_CONFIG.ENDPOINTS.COUNTRY}/isocode/${destIso}`,
+      `${API_CONFIG.ENDPOINTS.COUNTRY}/public/isocode/${destIso}`,
     );
     const data = response.data;
     vatRate.value = data?.vatRate ?? data?.vat_rate ?? data?.vat ?? 0;
   } catch (err) {
-    console.error("Failed to get VAT rate:", parseHttpError(err));
+    const parsed = handleHttpError(err, "warning");
     vatRate.value = 0;
   }
 };
@@ -1749,7 +1795,7 @@ const fetchChargeBreakdown = async ({ hsCode, originIso, destinationIso }) => {
   chargeError.value = "";
   try {
     const { data } = await http.get(
-      `${API_CONFIG.ENDPOINTS.CALCULATOR}/charges`,
+      `${API_CONFIG.ENDPOINTS.CALCULATOR}/public/charges`,
       { params },
     );
     if (requestId !== lastChargeRequestId) return;
@@ -1765,8 +1811,8 @@ const fetchChargeBreakdown = async ({ hsCode, originIso, destinationIso }) => {
       tradeTerms: [],
       destinationCharges: [],
     };
-    chargeError.value = parseHttpError(err).message;
-    console.error("Failed to get additional charges:", parseHttpError(err));
+    const parsed = handleHttpError(err);
+    chargeError.value = parsed.message;
   } finally {
     if (requestId === lastChargeRequestId) {
       chargeLoading.value = false;
@@ -1798,7 +1844,7 @@ const selectChapter = async (v) => {
       (x) => `${x.hsHeadCode} ${x.description}`,
     );
   } catch (err) {
-    console.error("Failed to get headings:", parseHttpError(err));
+    const parsed = handleHttpError(err);
     headings.value = [];
   }
 };
@@ -1823,7 +1869,7 @@ const selectHeading = async (v) => {
       (x) => `${x.hscode.substring(4)} ${x.description}`,
     );
   } catch (err) {
-    console.error("Failed to get subheadings:", parseHttpError(err));
+    const parsed = handleHttpError(err);
     subheadings.value = [];
   }
 };
@@ -1904,16 +1950,19 @@ const generateHsCode = async () => {
 
   isGenerating.value = true;
   try {
-    const { data } = await http.post("http://localhost:5000/predict", {
-      request: productName.value,
-    });
-
+    const { data } = await httpPublic.post(
+      `${API_CONFIG.RAG_BASE_URL}${API_CONFIG.ENDPOINTS.RAG_PREDICT}`,
+      {
+        request: productName.value,
+      },
+    );
 
     suggestedHsCodes.value = JSON.parse(data.hscode.replace(/'/g, '"'));
   } catch (err) {
-    console.error("Failed to generate HS code:", parseHttpError(err));
-    showMessage &&
-      showMessage("error", "Failed to generate HS code suggestions");
+    const parsed = handleHttpError(err);
+    if (!parsed?.message && showMessage) {
+      showMessage("danger", "Failed to generate HS code suggestions");
+    }
   } finally {
     isGenerating.value = false;
   }
@@ -1957,7 +2006,7 @@ const getHsDescription = (code) => {
 
 const downloadExcel = () => {
   const data = [
-    ["TARIFF CALCULATION REPORT"],
+    ["BILATERAL TRADE TERM REPORT"],
     ["Generated:", new Date().toLocaleString()],
     ["HS CODE INFORMATION"],
     ["Chapter:", form.chapter],
@@ -1969,10 +2018,10 @@ const downloadExcel = () => {
     ["PRICING DETAILS"],
     ["Product Price:", productPrice.value],
     ["Import Fee:", importPrice.value],
-    ["Subtotal (Before Tariff):", beforeTariff.value],
+    ["Subtotal (Before Trade Term):", beforeTariff.value],
     ["CHARGE CALCULATION"],
-    ["Tariff Rate:", `${combinedChargePercent.value}%`],
-    ["Tariff Amount:", tariffAmount.value],
+    ["Trade Term Rate:", `${combinedChargePercent.value}%`],
+    ["Trade Term Amount:", tariffAmount.value],
     ["Other Trade Term Charges:", otherTradeTermAmount.value],
     ["Destination Charges:", destinationChargeAmount.value],
     ["Total Charges Amount:", totalChargeAmount.value],
@@ -2031,7 +2080,7 @@ const clearForm = () => {
 const saveTariff = async () => {
   // Input validation
   if (!saveName.value) {
-    showMessage && showMessage("warning", "Tariff name is required");
+    showMessage && showMessage("warning", "Trade term name is required");
     return;
   }
   if (!productPrice.value) {
@@ -2043,13 +2092,26 @@ const saveTariff = async () => {
     return;
   }
   if (!selectedTariff.value) {
-    showMessage && showMessage("warning", "Tariff is required");
+    showMessage && showMessage("warning", "Trade term selection is required");
     return;
   }
 
-  let me = JSON.parse(sessionStorage.getItem("me"));
-  // Get UUID of User
-  let uuid = me.sub;
+  const currentUser = me.value;
+  if (!currentUser) {
+    showMessage && showMessage("warning", "Please log in to save trade terms");
+    return;
+  }
+
+  const uuid =
+    currentUser.sub || currentUser.uuid || currentUser.userId || currentUser.id;
+  if (!uuid) {
+    showMessage &&
+      showMessage(
+        "warning",
+        "Your account is missing an identifier to save trade terms",
+      );
+    return;
+  }
 
   // Details to save into DB
 
@@ -2073,9 +2135,7 @@ const saveTariff = async () => {
       destinationCountryIso: destination?.isocode ?? null,
       hsCodeLabel: hsLabel || null,
       tariffRate:
-        totalRate != null
-          ? totalRate
-          : selectedTariff.value?.rate ?? null,
+        totalRate != null ? totalRate : (selectedTariff.value?.rate ?? null),
     };
 
     await http.post(`${API_CONFIG.ENDPOINTS.USER_SAVED_TARIFFS}`, {
@@ -2084,12 +2144,12 @@ const saveTariff = async () => {
 
     // Clear all form variables after successful save
     clearForm();
-    showMessage && showMessage("success", "Tariff saved");
+    showMessage && showMessage("success", "Trade term saved");
   } catch (err) {
-    const parsed = parseHttpError(err);
-    console.error("Failed to save tariff:", parsed);
-    showMessage &&
-      showMessage("error", parsed?.message || "Failed to save tariff");
+    const parsed = handleHttpError(err);
+    if (!parsed?.message && showMessage) {
+      showMessage("danger", "Failed to save trade term");
+    }
   }
 };
 // #endregion
@@ -2162,11 +2222,7 @@ watch(selectedDestinationTypes, (set) => {
 watch(
   bilateralOptions,
   (options) => {
-    syncSelectionWithOptions(
-      options,
-      selectedBilateralTypes,
-      bilateralTouched,
-    );
+    syncSelectionWithOptions(options, selectedBilateralTypes, bilateralTouched);
   },
   { immediate: true },
 );
@@ -2305,7 +2361,10 @@ onMounted(async () => {
       return acc;
     }, {});
   } catch (err) {
-    console.error("Init fetch failed:", parseHttpError(err));
+    const parsed = handleHttpError(err);
+    if (!parsed?.message && showMessage) {
+      showMessage("danger", "Failed to load calculator data");
+    }
   }
 
   try {
@@ -2315,7 +2374,10 @@ onMounted(async () => {
     worldData.value = data;
     renderGlobe();
   } catch (err) {
-    console.error("Failed to get world data:", parseHttpError(err));
+    const parsed = handleHttpError(err, "warning");
+    if (!parsed?.message && showMessage) {
+      showMessage("warning", "Failed to load globe data");
+    }
   }
 });
 

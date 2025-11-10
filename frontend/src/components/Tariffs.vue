@@ -6,11 +6,15 @@
         class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
       >
         <div>
-          <h1 class="text-2xl font-bold text-slate-900">Bilateral Trade Terms</h1>
-          <p class="text-slate-500">Browse, filter and manage bilateral trade terms.</p>
+          <h1 class="text-2xl font-bold text-slate-900">
+            Bilateral Trade Terms
+          </h1>
+          <p class="text-slate-500">
+            Browse, filter and manage bilateral trade terms.
+          </p>
         </div>
         <RouterLink
-          to="/Tariffs/add"
+          to="/trade-terms/add"
           class="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 md:w-auto"
           role="button"
         >
@@ -295,71 +299,71 @@
             </tbody>
             <tbody v-else>
               <tr
-                v-for="t in paged.items"
-                :key="rowKey(t)"
+                v-for="tariff in paged.items"
+                :key="rowKey(tariff)"
                 :class="[
                   'border-t border-slate-100 transition-colors hover:bg-brand-50/50',
-                  isExpired(t) ? 'opacity-60' : '',
+                  isExpired(tariff) ? 'opacity-60' : '',
                 ]"
               >
                 <td class="px-4 py-3">
                   <RouterLink
-                    :to="`/Tariffs/${t.id}`"
+                    :to="`/trade-terms/${tariff.id}`"
                     class="text-brand-800 hover:underline"
                   >
-                    {{ hs(t) || "—" }}
+                    {{ hs(tariff) || "—" }}
                   </RouterLink>
                   <div
-                    v-if="t.appliesToAllHsCodes"
+                    v-if="tariff.appliesToAllHsCodes"
                     class="mt-0.5 text-xs text-slate-400"
                   >
                     Applies to all HS codes
                   </div>
                   <div
-                    v-else-if="t.primaryHsCodeObj?.description"
+                    v-else-if="tariff.primaryHsCodeObj?.description"
                     class="mt-0.5 text-xs text-slate-400"
                   >
-                    {{ t.primaryHsCodeObj.description }}
+                    {{ tariff.primaryHsCodeObj.description }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ originIso(t) || "—" }}
+                  {{ originIso(tariff) || "—" }}
                   <div
-                    v-if="t.originCountry?.name"
+                    v-if="tariff.originCountry?.name"
                     class="text-xs text-slate-500"
                   >
-                    {{ t.originCountry.name }}
+                    {{ tariff.originCountry.name }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ destIso(t) || "—" }}
+                  {{ destIso(tariff) || "—" }}
                   <div
-                    v-if="t.destinationCountry?.name"
+                    v-if="tariff.destinationCountry?.name"
                     class="text-xs text-slate-500"
                   >
-                    {{ t.destinationCountry.name }}
+                    {{ tariff.destinationCountry.name }}
                   </div>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatRate(t.rate) }}
+                  {{ formatRate(tariff.rate) }}
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatType(t.type) }}
+                  {{ formatType(tariff.type) }}
                 </td>
                 <td class="px-4 py-3">
-                  <span :class="statusChip(getTariffStatus(t))">
-                    {{ prettyStatus(getTariffStatus(t)) }}
+                  <span :class="statusChip(getTariffStatus(tariff))">
+                    {{ prettyStatus(getTariffStatus(tariff)) }}
                   </span>
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatDate(t.startDate) }}
+                  {{ formatDate(tariff.startDate) }}
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  {{ formatDate(t.endDate) || "-" }}
+                  {{ formatDate(tariff.endDate) || "-" }}
                 </td>
                 <td class="px-4 py-3 text-slate-700">
-                  <span :title="t.description">{{
-                    truncate(t.description, 64)
+                  <span :title="tariff.description">{{
+                    truncate(tariff.description, 64)
                   }}</span>
                 </td>
                 <td class="px-4 py-3 text-right">
@@ -368,20 +372,30 @@
                       type="button"
                       :class="[
                         'inline-flex items-center justify-center rounded-lg border p-2 transition-colors',
-                        subscribedTariffsMap[t.id]
+                        subscribedTariffsMap[tariff.id]
                           ? 'border-blue-400 bg-blue-50 hover:bg-blue-100'
-                          : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50'
+                          : 'border-slate-300 hover:border-brand-400 hover:bg-slate-50',
                       ]"
-                      :aria-label="subscribedTariffsMap[t.id] ? `Unsubscribe from bilateral trade term ${hs(t)}` : `Subscribe to bilateral trade term ${hs(t)}`"
-                      @click="toggleNotification(t.id)"
+                      :aria-label="
+                        subscribedTariffsMap[tariff.id]
+                          ? `Unsubscribe from bilateral trade term ${hs(tariff)}`
+                          : `Subscribe to bilateral trade term ${hs(tariff)}`
+                      "
+                      @click="toggleNotification(tariff.id)"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         :class="[
                           'h-4 w-4 transition-colors',
-                          subscribedTariffsMap[t.id] ? 'text-blue-600' : 'text-slate-600'
+                          subscribedTariffsMap[tariff.id]
+                            ? 'text-blue-600'
+                            : 'text-slate-600',
                         ]"
-                        :fill="subscribedTariffsMap[t.id] ? 'currentColor' : 'none'"
+                        :fill="
+                          subscribedTariffsMap[tariff.id]
+                            ? 'currentColor'
+                            : 'none'
+                        "
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                         stroke-width="2"
@@ -394,10 +408,10 @@
                       </svg>
                     </button>
                     <RouterLink
-                      :to="`/Tariffs/${t.id}`"
+                      :to="`/trade-terms/${tariff.id}`"
                       class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
                       role="button"
-                      :aria-label="`Edit bilateral trade term ${hs(t)}`"
+                      :aria-label="`Edit bilateral trade term ${hs(tariff)}`"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -485,7 +499,8 @@
 
 <script setup>
 import { inject, onMounted, reactive, ref, computed, watch } from "vue";
-import { http, parseHttpError } from "@/lib/http";
+import { http, buildHttpErrorMessage } from "@/lib/http";
+import { API_CONFIG } from "@/config/api";
 import { useAuthStore } from "@/stores/auth";
 
 const showMessage = inject("showMessage");
@@ -506,7 +521,7 @@ const subscribedTariffs = ref([]);
 // Map for faster lookup on trade term table load
 const subscribedTariffsMap = computed(() => {
   const map = {};
-  subscribedTariffs.value.forEach(st => {
+  subscribedTariffs.value.forEach((st) => {
     const tariffId = st.tariffId;
     map[tariffId] = st;
   });
@@ -574,19 +589,21 @@ const mapTariff = (tariff) => {
         .filter((code) => code.hscode)
     : [];
 
-  if (backendHs?.hscode && !normalizedHsCodes.some((c) => c.hscode === backendHs.hscode)) {
+  if (
+    backendHs?.hscode &&
+    !normalizedHsCodes.some((c) => c.hscode === backendHs.hscode)
+  ) {
     normalizedHsCodes.unshift(backendHs);
   }
 
   const hsCodeLabel = tariff.appliesToAllHsCodes
     ? "All HS codes"
     : normalizedHsCodes.map((code) => code.hscode).join(", ");
-  const primaryHsCodeObj =
-    tariff.appliesToAllHsCodes
-      ? null
-      : normalizedHsCodes.length
-        ? normalizedHsCodes[0]
-        : backendHs;
+  const primaryHsCodeObj = tariff.appliesToAllHsCodes
+    ? null
+    : normalizedHsCodes.length
+      ? normalizedHsCodes[0]
+      : backendHs;
 
   const fallbackId = `${hsCodeLabel || primaryHsCodeObj?.hscode || "NA"}-${tariff?.originCountry?.isocode ?? "NA"}-${tariff?.destinationCountry?.isocode ?? "NA"}-${tariff?.startDate ?? "NA"}`;
   const resolvedId = tariff.id ?? tariff.tariffId ?? fallbackId;
@@ -613,7 +630,9 @@ async function fetchNextChunk({ initial = false } = {}) {
   }
 
   try {
-    const { data } = await http.get("/tariffs/public", { params });
+    const { data } = await http.get(`${API_CONFIG.ENDPOINTS.TARIFFS}/public`, {
+      params,
+    });
     const items = Array.isArray(data?.items) ? data.items : [];
 
     const appended = [];
@@ -646,13 +665,17 @@ async function fetchNextChunk({ initial = false } = {}) {
 
     return appended.length;
   } catch (err) {
-    const e = parseHttpError(err);
+    const { parsed, message } = buildHttpErrorMessage(err);
     if (initial) {
-      loadError.value = e.message;
+      loadError.value = parsed.message;
     }
     serverHasMore.value = false;
     serverCursor.value = null;
-    showMessage && showMessage("danger", e.message);
+    showMessage && showMessage("danger", message);
+    if (err && typeof err === "object") {
+      // prevent duplicate surface in upstream catch blocks
+      err.__notified = true;
+    }
     throw err;
   } finally {
     if (!initial) {
@@ -669,7 +692,11 @@ async function preloadRemaining() {
       await fetchNextChunk();
     }
   } catch (err) {
-    // Errors are surfaced via fetchNextChunk
+    if (!err?.__notified) {
+      const { message } = buildHttpErrorMessage(err);
+      showMessage && showMessage("danger", message);
+      if (err && typeof err === "object") err.__notified = true;
+    }
   } finally {
     isPreloading.value = false;
   }
@@ -689,7 +716,11 @@ async function loadAll() {
       preloadRemaining();
     }
   } catch (err) {
-    // initial error already handled in fetchNextChunk
+    if (!err?.__notified) {
+      const { message } = buildHttpErrorMessage(err);
+      showMessage && showMessage("danger", message);
+      if (err && typeof err === "object") err.__notified = true;
+    }
   } finally {
     loading.value = false;
   }
@@ -700,7 +731,10 @@ const hs = (r) => {
   if (r?.hsCodeLabel) return r.hsCodeLabel;
   if (r?.appliesToAllHsCodes) return "All HS codes";
   if (Array.isArray(r?.hsCodes) && r.hsCodes.length) {
-    return r.hsCodes.map((c) => c.hscode ?? c.hsCode).filter(Boolean).join(", ");
+    return r.hsCodes
+      .map((c) => c.hscode ?? c.hsCode)
+      .filter(Boolean)
+      .join(", ");
   }
   return r?.primaryHsCode ?? r?.hsCode?.hscode ?? r?.hsCode?.hsCode ?? "";
 };
@@ -909,25 +943,23 @@ const toggleSort = (key) => {
 async function fetchSubscribedTariffs() {
   const userUuid = authStore.me?.sub || authStore.me?.uuid;
   if (!userUuid) {
-    console.warn("No user UUID found, skipping subscribed trade terms fetch");
     return;
   }
 
   try {
-    console.log("Fetching subscribed bilateral trade terms for user:", userUuid);
-    const { data } = await http.post("/usertariffssubscriptions/usersubscriptions", {
-      userId: userUuid
-    });
-    console.log("Raw response from usersubscriptions:", data);
-    
+    const { data } = await http.post(
+      `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/usersubscriptions`,
+      {
+        userId: userUuid,
+      },
+    );
     // Store the data in the subscribedTariffs state
     subscribedTariffs.value = data;
-    console.log("Updated subscribed trade terms:", subscribedTariffs.value);
-
   } catch (err) {
-    const e = parseHttpError(err);
-    console.error("Failed to load subscribed trade terms:", e.message);
     subscribedTariffs.value = [];
+    const { message } = buildHttpErrorMessage(err);
+    showMessage &&
+      showMessage("warning", message || "Failed to load subscriptions");
   }
 }
 
@@ -940,25 +972,27 @@ async function saveTariff(tariff) {
   }
 
   try {
-    console.log("Subscribing to bilateral trade term:", tariff.id);
-    const { data } = await http.post("/usertariffssubscriptions/subscribe", null, {
-      params: {
-        userId: userUuid,
-        tariffId: tariff.id
-      }
-    });
-    console.log("Subscribe response:", data);
+    const { data } = await http.post(
+      `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/subscribe`,
+      null,
+      {
+        params: {
+          userId: userUuid,
+          tariffId: tariff.id,
+        },
+      },
+    );
     // Refresh subscriptions list after subscribing
     await fetchSubscribedTariffs();
-    console.log("Updated subscribed trade terms after subscribe:", subscribedTariffs.value);
-    console.log("Updated subscribedTariffsMap after subscribe:", subscribedTariffsMap.value);
     showMessage &&
-      showMessage("success", "Successfully subscribed to bilateral trade term!");
+      showMessage(
+        "success",
+        "Successfully subscribed to bilateral trade term!",
+      );
     return data;
   } catch (err) {
-    const e = parseHttpError(err);
-    console.error("Failed to subscribe to bilateral trade term:", err);
-    showMessage && showMessage("danger", `Failed to subscribe: ${e.message}`);
+    const { message } = buildHttpErrorMessage(err);
+    showMessage && showMessage("danger", `Failed to subscribe: ${message}`);
     throw err;
   }
 }
@@ -966,19 +1000,26 @@ async function saveTariff(tariff) {
 // Unsubscribe from a trade term
 async function deleteSubscribedTariff(userUuid, tariffId) {
   try {
-    await http.post("/usertariffssubscriptions/unsubscribe", null, {
-      params: {
-        userId: userUuid,
-        tariffId: tariffId
-      }
-    });
+    await http.post(
+      `${API_CONFIG.ENDPOINTS.USER_TARIFFS_SUBSCRIPTIONS}/unsubscribe`,
+      null,
+      {
+        params: {
+          userId: userUuid,
+          tariffId,
+        },
+      },
+    );
     // Refresh subscriptions list after unsubscribing
     await fetchSubscribedTariffs();
     showMessage &&
-      showMessage("success", "Successfully unsubscribed from bilateral trade term");
+      showMessage(
+        "success",
+        "Successfully unsubscribed from bilateral trade term",
+      );
   } catch (err) {
-    const e = parseHttpError(err);
-    showMessage && showMessage("danger", `Failed to unsubscribe: ${e.message}`);
+    const { message } = buildHttpErrorMessage(err);
+    showMessage && showMessage("danger", `Failed to unsubscribe: ${message}`);
     throw err;
   }
 }
@@ -987,20 +1028,27 @@ async function deleteSubscribedTariff(userUuid, tariffId) {
 const toggleNotification = async (tariffId) => {
   const userUuid = authStore.me?.sub || authStore.me?.uuid;
   if (!userUuid) {
-    showMessage && showMessage("danger", "Please log in to manage subscriptions");
+    showMessage &&
+      showMessage("danger", "Please log in to manage subscriptions");
     return;
   }
 
   const savedRecord = subscribedTariffsMap.value[tariffId];
 
-  if (savedRecord) {
-    // Already subscribed - unsubscribe
-    await deleteSubscribedTariff(userUuid, tariffId);
-  } else {
-    // Not subscribed - subscribe
-    const tariff = rows.value.find(t => t.id === tariffId);
-    if (tariff) {
-      await saveTariff(tariff);
+  try {
+    if (savedRecord) {
+      await deleteSubscribedTariff(userUuid, tariffId);
+    } else {
+      const tariff = rows.value.find((t) => t.id === tariffId);
+      if (tariff) {
+        await saveTariff(tariff);
+      }
+    }
+  } catch (err) {
+    if (!err?.__notified) {
+      const { message } = buildHttpErrorMessage(err);
+      showMessage && showMessage("danger", message);
+      if (err && typeof err === "object") err.__notified = true;
     }
   }
 };
@@ -1010,4 +1058,3 @@ onMounted(async () => {
   await fetchSubscribedTariffs();
 });
 </script>
-

@@ -41,7 +41,6 @@ export function renderGlobeLib({
 
   // bail if mapping isn't ready
   if (!isoMap || !Object.keys(isoMap).length) {
-    // console.log('[globeRenderer] ISO mapping not ready yet');
     return { destroy() {} };
   }
 
@@ -208,7 +207,7 @@ export function renderGlobeLib({
       if (rotationTimer) rotationTimer.stop();
       svg.on(".drag", null); // remove drag listeners
       svg.selectAll("*").remove();
-    } catch (e) {
+    } catch (_err) {
       // no-op
     }
   }
