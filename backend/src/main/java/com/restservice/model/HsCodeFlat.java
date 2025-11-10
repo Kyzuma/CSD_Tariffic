@@ -39,7 +39,7 @@ public class HsCodeFlat implements Serializable {
     @Column(name = "display_code", length = 20)
     private String displayCode;
 
-    protected HsCodeFlat() {
+    public HsCodeFlat() {
     }
 
     @Override
@@ -51,6 +51,7 @@ public class HsCodeFlat implements Serializable {
         HsCodeFlat that = (HsCodeFlat) o;
         return Objects.equals(fullCode, that.fullCode);
     }
+
     @Override
     public int hashCode() {
         return Objects.hash(fullCode);
