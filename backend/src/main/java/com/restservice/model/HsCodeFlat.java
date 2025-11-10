@@ -39,7 +39,7 @@ public class HsCodeFlat implements Serializable {
     @Column(name = "display_code", length = 20)
     private String displayCode;
 
-    public HsCodeFlat() {
+    protected HsCodeFlat() {
     }
 
     @Override
