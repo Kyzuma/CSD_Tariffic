@@ -164,17 +164,6 @@ class TariffServiceTest {
         verify(repo, never()).findByHsCodeIncludingUniversal(any());
     }
 
-    // @Test
-    // @DisplayName("should return tariff that are active")
-    // void shouldFindActiveTariffs() {
-    // when(repo.findActiveTariffs(any())).thenReturn(List.of());
-
-    // List<Tariff> result = service.findActiveTariffs();
-
-    // assertEquals(1, result.size());
-    // verify(repo).findActiveTariffs(any(LocalDateTime.class));
-    // }
-
     @Test
     @DisplayName("Should Find By Start Date Today(NOW)")
     void shouldFindByStartDateToday() {
