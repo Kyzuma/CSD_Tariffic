@@ -7,6 +7,7 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,10 +17,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.restservice.dto.TariffCategoryTrend;
+import com.restservice.dto.TariffInsightsResponse;
 import com.restservice.model.Country;
 import com.restservice.model.HsCode;
 import com.restservice.model.Tariff;
 import com.restservice.repository.TariffRepository;
+import com.restservice.service.TariffService.CursorPage;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TariffService Unit Test")
@@ -467,4 +471,157 @@ class TariffServiceTest {
         verify(repo).findAllOrderByRateDesc();
     }
 
+    @Test
+    @DisplayName("Should clamp limit correctly and return page with hasMore=false")
+    void shouldClampLimitAndReturnPageWithoutMore() {
+        int limit = -5;
+        when(repo.findPageAfter(isNull(), any())).thenReturn(List.of(tariffA));
+
+        CursorPage<Tariff> result = service.getPublicPage(null, limit);
+
+        assertNotNull(result);
+        assertEquals(1, result.items().size());
+        assertEquals(tariffA, result.items().get(0));
+        assertFalse(result.hasMore());
+        assertNull(result.nextCursor());
+        verify(repo).findPageAfter(isNull(), any());
+    }
+
+    @Test
+    @DisplayName("Should cap limit at 200 when value exceeds upper bound")
+    void shouldCapLimitAt200() {
+        int limit = 500; // capped to 200
+        when(repo.findPageAfter(isNull(), any())).thenReturn(List.of(tariffA, tariffB));
+
+        CursorPage<Tariff> result = service.getPublicPage(null, limit);
+
+        assertNotNull(result);
+        assertEquals(2, result.items().size());
+        assertTrue(result.items().contains(tariffA));
+        assertTrue(result.items().contains(tariffB));
+        assertFalse(result.hasMore());
+        verify(repo).findPageAfter(isNull(), any());
+    }
+
+    @Test
+    @DisplayName("Should correctly set hasMore=true and compute nextCursor")
+    void shouldReturnHasMoreTrueAndNextCursor() {
+        Tariff extraTariff = new Tariff();
+        extraTariff.setTariffId(3);
+        when(repo.findPageAfter(isNull(), any())).thenReturn(List.of(tariffA, tariffB, extraTariff));
+
+        CursorPage<Tariff> result = service.getPublicPage(null, 2);
+
+        assertNotNull(result);
+        assertTrue(result.hasMore());
+        assertEquals(2, result.items().size());
+        assertEquals(tariffB.getTariffId(), result.nextCursor());
+        verify(repo).findPageAfter(isNull(), any());
+    }
+
+    @Test
+    @DisplayName("Should return false when either tariff is null")
+    void shouldReturnFalseWhenEitherTariffIsNull() {
+        assertFalse(service.overlapsOnHsCodes(null, tariffA));
+        assertFalse(service.overlapsOnHsCodes(tariffA, null));
+    }
+
+    @Test
+    @DisplayName("Should return true when either tariff applies to all HS codes")
+    void shouldReturnTrueWhenEitherAppliesToAllHsCodes() {
+        tariffA.setAppliesToAllHsCodes(true);
+        tariffB.setAppliesToAllHsCodes(false);
+        assertTrue(service.overlapsOnHsCodes(tariffA, tariffB));
+
+        tariffA.setAppliesToAllHsCodes(false);
+        tariffB.setAppliesToAllHsCodes(true);
+        assertTrue(service.overlapsOnHsCodes(tariffA, tariffB));
+    }
+
+    @Test
+    @DisplayName("Should return false when both tariffs have disjoint HS codes")
+    void shouldReturnFalseForDisjointHsCodes() {
+        tariffA.setAppliesToAllHsCodes(false);
+        tariffB.setAppliesToAllHsCodes(false);
+
+        HsCode hs1 = new HsCode();
+        hs1.setHsCode("1001");
+        tariffA.setHsCodes(Set.of(hs1));
+
+        HsCode hs2 = new HsCode();
+        hs2.setHsCode("2002");
+        tariffB.setHsCodes(Set.of(hs2));
+
+        assertFalse(service.overlapsOnHsCodes(tariffA, tariffB));
+    }
+
+    @Test
+    @DisplayName("Should return true when tariffs share at least one HS code")
+    void shouldReturnTrueForSharedHsCodes() {
+        HsCode hs1 = new HsCode();
+        hs1.setHsCode("1001");
+
+        tariffA.setHsCodes(Set.of(hs1));
+
+        HsCode hs2 = new HsCode();
+        hs2.setHsCode("1001");
+
+        tariffB.setHsCodes(Set.of(hs2));
+
+        assertTrue(service.overlapsOnHsCodes(tariffA, tariffB));
+    }
+
+    @Test
+    @DisplayName("getInsights: should map recent and upcoming events correctly")
+    void shouldMapRecentAndUpcomingEventsCorrectly() {
+        when(repo.findCategoryTrends()).thenReturn(List.of());
+        when(repo.findTop5ByOrderByStartDateDesc()).thenReturn(List.of(tariffA));
+        when(repo.findTop5ByEndDateAfterOrderByEndDateAsc(any())).thenReturn(List.of(tariffB));
+
+        TariffInsightsResponse result = service.getInsights();
+
+        assertEquals(1, result.recentAdjustments().size());
+        assertEquals(1, result.upcomingReviews().size());
+    }
+
+    @Test
+    @DisplayName("getInsights: should truncate category trends to 4 when more exist")
+    void shouldTruncateCategoryTrendsToTopFour() {
+        List<TariffCategoryTrend> trends = List.of(new TariffCategoryTrend("A", null, 1L, 0),
+                new TariffCategoryTrend("B", null, 2L, 0), new TariffCategoryTrend("C", null, 3L, 0),
+                new TariffCategoryTrend("D", null, 4L, 0), new TariffCategoryTrend("E", null, 5L, 0));
+
+        when(repo.countTariffs()).thenReturn(10L);
+        when(repo.findCategoryTrends()).thenReturn(trends);
+        when(repo.findTop5ByOrderByStartDateDesc()).thenReturn(List.of());
+        when(repo.findTop5ByEndDateAfterOrderByEndDateAsc(any())).thenReturn(List.of());
+
+        TariffInsightsResponse result = service.getInsights();
+
+        assertEquals(4, result.categoryTrends().size());
+        assertEquals("A", result.categoryTrends().get(0).categoryCode());
+    }
+
+    @Test
+    @DisplayName("getInsights: should return correct counts and dates")
+    void shouldReturnAllCountsAndDatesCorrectly() {
+        LocalDateTime lastUpdated = LocalDateTime.now().minusDays(1);
+
+        when(repo.countTariffs()).thenReturn(100L);
+        when(repo.countActiveTariffs(any())).thenReturn(80L);
+        when(repo.countOriginMarkets()).thenReturn(5L);
+        when(repo.countDestinationMarkets()).thenReturn(6L);
+        when(repo.findLatestStartDate()).thenReturn(lastUpdated);
+        when(repo.findCategoryTrends()).thenReturn(List.of());
+        when(repo.findTop5ByOrderByStartDateDesc()).thenReturn(List.of());
+        when(repo.findTop5ByEndDateAfterOrderByEndDateAsc(any())).thenReturn(List.of());
+
+        TariffInsightsResponse result = service.getInsights();
+
+        assertEquals(100L, result.totalTariffs());
+        assertEquals(80L, result.activeTariffs());
+        assertEquals(5L, result.originMarkets());
+        assertEquals(6L, result.destinationMarkets());
+        assertEquals(lastUpdated, result.lastUpdated());
+    }
 }
