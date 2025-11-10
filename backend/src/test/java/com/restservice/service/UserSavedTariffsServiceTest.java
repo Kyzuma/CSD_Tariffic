@@ -19,7 +19,7 @@ import com.restservice.repository.UserSavedTariffsRepository;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("User Saved Tariffs Service Unit Tests")
-public class UserSavedTariffsServiceTest {
+class UserSavedTariffsServiceTest {
 
     @Mock
     private UserSavedTariffsRepository repo;

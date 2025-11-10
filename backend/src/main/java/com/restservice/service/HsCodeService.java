@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import com.restservice.controller.HsCodeController.HSCodeDTO;
 import com.restservice.model.HsCode;
 import com.restservice.repository.HsCodeRepository;
 
@@ -36,9 +35,6 @@ public class HsCodeService {
 
     public List<HsCode> searchTopMatches(String query, int limit) {
         return repo.findByHsCodeContainingIgnoreCase(query, PageRequest.of(0, limit));
-    }
-    public List<HSCodeDTO> getChapter85() {
-        return repo.findByHsCatCode("85").stream().map(HSCodeDTO::toDTO).toList();
     }
 
 }
