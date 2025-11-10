@@ -821,7 +821,9 @@
               <span class="text-sm text-slate-600">Import Fee</span>
               <span class="font-semibold">{{ toCurrency(importPrice) }}</span>
             </div>
-            <div class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between">
+            <div
+              class="mt-3 border-t border-slate-200 pt-3 flex items-center justify-between"
+            >
               <span class="text-sm text-slate-600">Subtotal</span>
               <span class="font-semibold">{{ toCurrency(beforeTariff) }}</span>
             </div>
@@ -846,7 +848,9 @@
                   <span
                     :class="[
                       'text-sm text-slate-600',
-                      line.category === 'discount-detail' ? 'pl-6 text-xs text-slate-500' : '',
+                      line.category === 'discount-detail'
+                        ? 'pl-6 text-xs text-slate-500'
+                        : '',
                     ]"
                   >
                     {{ line.label }}
@@ -1187,10 +1191,7 @@ const applySourceLocationOrder = () => {
 };
 
 const applyDestinationLocationOrder = () => {
-  if (
-    !Array.isArray(allLocations.value) ||
-    allLocations.value.length === 0
-  ) {
+  if (!Array.isArray(allLocations.value) || allLocations.value.length === 0) {
     destinationLocations.value = [];
     return;
   }
@@ -1204,13 +1205,17 @@ const applyDestinationLocationOrder = () => {
 
 const hasOriginCharges = (iso) => {
   const priority = activeSourceHighlights.value ?? baseSourceHighlights.value;
-  return Boolean(priority && typeof priority.has === "function" && priority.has(iso));
+  return Boolean(
+    priority && typeof priority.has === "function" && priority.has(iso),
+  );
 };
 
 const hasDestinationCharges = (iso) => {
   const priority =
     activeDestinationHighlights.value ?? baseDestinationHighlights.value;
-  return Boolean(priority && typeof priority.has === "function" && priority.has(iso));
+  return Boolean(
+    priority && typeof priority.has === "function" && priority.has(iso),
+  );
 };
 
 const getOriginOptionStyle = (iso) =>
@@ -1706,12 +1711,15 @@ const requestedDiscountAmount = computed(() => {
   return +totalNegative.toFixed(2);
 });
 
-const positiveNonVatCharges = computed(() =>
-  +(positiveTradeTermAmount.value + positiveDestinationChargePortion.value).toFixed(2),
+const positiveNonVatCharges = computed(
+  () =>
+    +(
+      positiveTradeTermAmount.value + positiveDestinationChargePortion.value
+    ).toFixed(2),
 );
 
-const discountCapacity = computed(() =>
-  +(importPrice.value + positiveNonVatCharges.value).toFixed(2),
+const discountCapacity = computed(
+  () => +(importPrice.value + positiveNonVatCharges.value).toFixed(2),
 );
 
 const appliedDiscountAmount = computed(() => {
@@ -1728,8 +1736,7 @@ const hasDiscountCap = computed(
 );
 
 const totalChargeAmount = computed(() => {
-  const net =
-    positiveNonVatCharges.value - appliedDiscountAmount.value;
+  const net = positiveNonVatCharges.value - appliedDiscountAmount.value;
   return +net.toFixed(2);
 });
 
@@ -1740,8 +1747,7 @@ const vatTotal = computed(() => {
   if (availableVatCharges.value.length) {
     return 0;
   }
-  const vatBase =
-    beforeTariff.value + positiveNonVatCharges.value;
+  const vatBase = beforeTariff.value + positiveNonVatCharges.value;
   return +(vatBase * (vatRate.value / 100)).toFixed(2);
 });
 
