@@ -1,0 +1,158 @@
+asyncapi: 2.6.0
+info:
+  title: Notification Service AsyncAPI
+  version: 1.0.0
+  description: |
+    Event-driven contract for the Notification Service. The service consumes tariff
+    updates emitted by the backend through AWS SQS and forwards rendered alerts to
+    end users via STOMP-over-WebSocket or stores them in Redis for later delivery.
+defaultContentType: application/json
+servers:
+  sqsPrimary:
+    url: https://sqs.${awsRegion}.amazonaws.com/${awsAccountId}/${queueName}
+    protocol: sqs
+    protocolVersion: '2012-11-05'
+    description: Primary AWS SQS queue that carries tariff notification events.
+    variables:
+      awsRegion:
+        description: AWS region that hosts the queue (matches `aws.sqs.region`).
+        default: ap-southeast-1
+      awsAccountId:
+        description: AWS account identifier that owns the queue.
+        default: '487697628835'
+      queueName:
+        description: SQS queue name (derived from `aws.sqs.queue.url`).
+        default: CSDNotificationQueue
+  websocketGateway:
+    url: wss://${notificationHost}/ws
+    protocol: wss
+    description: STOMP-over-WebSocket endpoint exposed by the Notification Service.
+    variables:
+      notificationHost:
+        description: Public host serving the WebSocket endpoint (e.g. `notify.example.com`).
+        default: localhost:8081
+channels:
+  tariff-notifications:
+    description: Tariff change events emitted by the backend and consumed by the Notification Service.
+    servers:
+      - sqsPrimary
+    bindings:
+      sqs:
+        queue: ${queueName}
+        region: ${awsRegion}
+    subscribe:
+      operationId: consumeTariffNotification
+      summary: Consume tariff notification messages from SQS.
+      message:
+        $ref: '#/components/messages/TariffNotificationMessage'
+  /user/{userId}/notifications:
+    description: User-specific WebSocket destination; clients subscribe with their own identifier in the path.
+    servers:
+      - websocketGateway
+    parameters:
+      userId:
+        description: Unique identifier of the subscriber (same value provided in the STOMP connect headers).
+        schema:
+          type: string
+    subscribe:
+      operationId: streamRenderedNotification
+      summary: Receive rendered tariff alerts routed to the user.
+      message:
+        $ref: '#/components/messages/RenderedNotificationMessage'
+      bindings:
+        ws:
+          method: SUBSCRIBE
+  /app/checkMessages:
+    description: Application destination that lets clients request delivery of stored offline notifications.
+    servers:
+      - websocketGateway
+    subscribe:
+      operationId: requestOfflineMessages
+      summary: Request that the service flush any queued offline notifications for the user.
+      message:
+        $ref: '#/components/messages/CheckMessagesRequest'
+      bindings:
+        ws:
+          method: SEND
+components:
+  messages:
+    TariffNotificationMessage:
+      name: TariffNotificationMessage
+      title: Tariff Notification Event
+      summary: Notification emitted by the backend to inform subscribers about upcoming tariff changes.
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/TariffNotification'
+    RenderedNotificationMessage:
+      name: RenderedNotificationMessage
+      title: Rendered Notification Text
+      summary: Human-readable notification text delivered to a specific user over WebSocket.
+      contentType: text/plain
+      payload:
+        $ref: '#/components/schemas/RenderedNotification'
+    CheckMessagesRequest:
+      name: CheckMessagesRequest
+      title: Offline Notification Request
+      summary: Client request instructing the service to deliver any pending offline notifications.
+      contentType: text/plain
+      payload:
+        $ref: '#/components/schemas/CheckMessagesPayload'
+  schemas:
+    TariffNotification:
+      type: object
+      description: Machine-readable notification produced by the backend and placed on SQS.
+      properties:
+        tariffId:
+          type: integer
+          description: Unique identifier of the tariff that triggered the notification.
+          example: 1234
+        description:
+          type: string
+          description: Free-text summary of the tariff change.
+          example: General rate increase for electronics imports.
+        origin:
+          type: string
+          description: Country of origin associated with the tariff.
+          example: Singapore
+        destination:
+          type: string
+          description: Destination country impacted by the tariff change.
+          example: Malaysia
+        rate:
+          type: string
+          description: New tariff rate (stored as string to preserve formatting details).
+          example: "12.5%"
+        startDate:
+          type: string
+          format: date
+          description: Effective date for the tariff change in ISO-8601 format.
+          example: 2025-01-01
+        hsCodes:
+          type: array
+          description: Harmonized System codes impacted by the tariff change.
+          items:
+            type: string
+          example:
+            - "847130"
+            - "854231"
+        subscribers:
+          type: array
+          description: List of user identifiers that should receive the notification.
+          items:
+            type: string
+          example:
+            - user-123
+            - user-456
+      required:
+        - tariffId
+        - description
+        - subscribers
+    RenderedNotification:
+      type: string
+      description: Human-readable message composed by the Notification Service.
+      example: >-
+        New Tariff Alert: Electronics rate change from Singapore to Malaysia - Rate: 12.5% (Effective: 2025-01-01) - HS Codes: 847130, 854231
+    CheckMessagesPayload:
+      type: string
+      description: User identifier supplied as plain text (payload used by current STOMP handler).
+      example: user-123

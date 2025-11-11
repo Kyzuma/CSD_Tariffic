@@ -1,5 +1,7 @@
 package com.restservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,6 +36,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 @RestController
 @RequestMapping("/auth")
+@Tag(name = "Authentication", description = "Authentication and profile management endpoints")
 public class AuthController {
 
     private final CognitoIdentityProviderClient cognito;
@@ -138,6 +141,7 @@ public class AuthController {
     // ===== Endpoints =====
 
     @PostMapping("/login")
+    @Operation(summary = "Authenticate a user with Cognito user/password")
     public ResponseEntity<?> login(@RequestBody LoginRequest reqBody, HttpServletRequest req, HttpServletResponse res) {
         try {
             Map<String, String> authParams = new HashMap<>();
@@ -184,6 +188,7 @@ public class AuthController {
     }
 
     @PostMapping("/challenge/mfa")
+    @Operation(summary = "Complete the MFA challenge for pending logins")
     public ResponseEntity<?> mfa(@RequestBody ChallengeRequest reqBody, HttpServletRequest req,
             HttpServletResponse res) {
         try {
@@ -222,6 +227,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
+    @Operation(summary = "Refresh an access token using a refresh token")
     public ResponseEntity<?> refresh(@CookieValue(name = COOKIE_REFRESH, required = false) String refreshFromCookie,
             @CookieValue(name = COOKIE_USERNAME, required = false) String usernameFromCookie,
             @RequestBody(required = false) RefreshRequest body, HttpServletRequest req, HttpServletResponse res) {
@@ -275,6 +281,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @Operation(summary = "Log the user out and clear Cognito cookies")
     public ResponseEntity<Void> logout(HttpServletRequest req, HttpServletResponse res,
             @CookieValue(name = COOKIE_ACCESS, required = false) String accessToken) {
         try {
@@ -304,6 +311,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
+    @Operation(summary = "Return decoded details for the current user")
     public ResponseEntity<?> me(HttpServletRequest request) {
         // Manually extract ID token from cookie
         String idToken = extractIdTokenFromCookie(request);
@@ -342,6 +350,7 @@ public class AuthController {
 
     // Handle the NEW_PASSWORD_REQUIRED challenge
     @PostMapping("/challenge/new-password")
+    @Operation(summary = "Complete the new password required challenge")
     public ResponseEntity<?> newPassword(@RequestBody NewPasswordRequest req, HttpServletRequest httpReq,
             HttpServletResponse res) {
         try {
@@ -385,6 +394,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @Operation(summary = "Register a new Cognito user")
     public ResponseEntity<?> register(@RequestBody RegisterRequest req) {
         try {
             // Build user attributes
@@ -440,6 +450,7 @@ public class AuthController {
     }
 
     @PostMapping("/confirm")
+    @Operation(summary = "Confirm a user's registration with a verification code")
     public ResponseEntity<?> confirm(@RequestBody ConfirmRequest req) {
         try {
             ConfirmSignUpRequest.Builder b = ConfirmSignUpRequest.builder().clientId(clientId).username(req.username())
@@ -463,6 +474,7 @@ public class AuthController {
 
     // === NEW: Forgot password (send code) ===
     @PostMapping("/forgot")
+    @Operation(summary = "Initiate the forgot password flow")
     public ResponseEntity<?> forgot(@RequestBody ForgotRequest body) {
         if (body == null || body.username() == null || body.username().isBlank()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("username is required"));
@@ -492,6 +504,7 @@ public class AuthController {
 
     // === NEW: Forgot password confirm (submit code + new password) ===
     @PostMapping("/forgot/confirm")
+    @Operation(summary = "Confirm a password reset with the verification code")
     public ResponseEntity<?> confirmForgot(@RequestBody ConfirmForgotRequest body) {
         if (body == null || body.username() == null || body.username().isBlank() || body.code() == null
                 || body.code().isBlank() || body.newPassword() == null || body.newPassword().isBlank()) {
@@ -524,6 +537,7 @@ public class AuthController {
     }
 
     @PutMapping("/profile")
+    @Operation(summary = "Update the current user's profile attributes")
     public ResponseEntity<?> updateProfile(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
             @RequestBody ProfileUpdateRequest req) {
         if (accessToken == null || accessToken.isBlank()) {
@@ -567,6 +581,7 @@ public class AuthController {
     }
 
     @PutMapping("/password")
+    @Operation(summary = "Change the current user's password")
     public ResponseEntity<?> changePassword(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
             @RequestBody ChangePasswordBody body) {
 
