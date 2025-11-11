@@ -52,7 +52,7 @@ public class DestinationChargeController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> create(@RequestBody DestinationChargeRequest request) {
+    public ResponseEntity<Object> create(@RequestBody DestinationChargeRequest request) {
         try {
             DestinationCharge charge = buildCharge(request);
             hydrateHsCodes(charge);
@@ -83,7 +83,7 @@ public class DestinationChargeController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody DestinationChargeRequest request) {
+    public ResponseEntity<Object> update(@PathVariable Long id, @RequestBody DestinationChargeRequest request) {
         try {
             DestinationCharge charge = buildCharge(request);
             hydrateHsCodes(charge);

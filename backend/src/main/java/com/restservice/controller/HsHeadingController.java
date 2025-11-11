@@ -1,7 +1,6 @@
 package com.restservice.controller;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,8 +29,7 @@ public class HsHeadingController {
 
     @GetMapping("/public")
     public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadings() {
-        return ResponseEntity
-                .ok(hsHeadingService.getAll().stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
+        return ResponseEntity.ok(hsHeadingService.getAll().stream().map(HsHeadingDTO::toDTO).toList());
     }
 
     @GetMapping("/public/{hscat}")
@@ -40,7 +38,7 @@ public class HsHeadingController {
         if (hsHeadings == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(hsHeadings.stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
+        return ResponseEntity.ok(hsHeadings.stream().map(HsHeadingDTO::toDTO).toList());
     }
 
     @GetMapping("/public/{hscat}/{hshead}")

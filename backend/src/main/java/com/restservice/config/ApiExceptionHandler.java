@@ -1,16 +1,20 @@
 package com.restservice.config;
 
-import org.springframework.http.*;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
-import org.springframework.validation.BindException;
-import jakarta.validation.ConstraintViolationException;
-
 import java.time.Instant;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import jakarta.validation.ConstraintViolationException;
 
 @ControllerAdvice
 public class ApiExceptionHandler {
@@ -48,12 +52,10 @@ public class ApiExceptionHandler {
     }
 
     private Map<String, Object> error(String message, Map<String, String> errors) {
-        return new LinkedHashMap<>() {
-            {
-                put("timestamp", Instant.now().toString());
-                put("message", message);
-                put("errors", errors);
-            }
-        };
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("timestamp", Instant.now().toString());
+        map.put("message", message);
+        map.put("errors", errors);
+        return map;
     }
 }
