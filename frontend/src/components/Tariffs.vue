@@ -591,6 +591,13 @@ const isAdmin = computed(() => {
   }
   // group membership
   if (Array.isArray(me.groups) && me.groups.some((g) => String(g).toLowerCase().includes("admin"))) return true;
+  // AWS Cognito often stores groups in the `cognito:groups` claim/key
+  const cognitoGroups = me["cognito:groups"];
+  if (Array.isArray(cognitoGroups) && cognitoGroups.some((g) => String(g).toLowerCase().includes("admin"))) return true;
+  if (typeof cognitoGroups === "string") {
+    const parts = cognitoGroups.split(/[ ,;|]/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (parts.includes("admin") || parts.includes("administrator")) return true;
+  }
   return false;
 });
 
