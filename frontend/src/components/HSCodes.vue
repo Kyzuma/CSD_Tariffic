@@ -157,13 +157,17 @@
                                 <td class="px-4 py-2"></td>
                               </tr>
 
-                              <!-- Loading skeleton under a heading when more data coming -->
+                              <!-- Loading skeleton under a heading when more data coming.
+                                   Show only when the heading currently has no subitems to
+                                   avoid duplicated skeletons under every heading during
+                                   a global lazy-load. Also match the nested column
+                                   widths to prevent padding/shift layout jumps. -->
                               <tr
-                                v-for="n in loading ? 2 : 0"
-                                :key="`sk-${hd.code}-${n}`"
+                                v-if="loading && (!hd.subheadings || hd.subheadings.length === 0)"
                                 class="border-t border-slate-100"
+                                :key="`sk-${hd.code}`"
                               >
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2 w-36">
                                   <div
                                     class="h-4 w-24 animate-pulse rounded bg-slate-200"
                                   ></div>
@@ -173,7 +177,7 @@
                                     class="h-4 w-64 animate-pulse rounded bg-slate-200"
                                   ></div>
                                 </td>
-                                <td class="px-4 py-2">
+                                <td class="px-4 py-2 w-20">
                                   <div
                                     class="h-4 ml-auto w-20 animate-pulse rounded bg-slate-200"
                                   ></div>
@@ -501,15 +505,21 @@ const hdKey = (chCode, hdCode) => `${chCode}|${hdCode}`;
 watch(
   () => chaptersTree.value.autoOpen,
   (autoOpen) => {
+    // Only auto-open when a search is active. Avoid resetting openSet on
+    // background updates (e.g. lazy load) which would close user-opened rows.
     if (search.value && autoOpen.length) {
       openSet.value = new Set(autoOpen);
-    }
-    if (!search.value) {
-      openSet.value = new Set();
     }
   },
   { immediate: true },
 );
+
+// When the search is cleared by the user, reset the open set so the UI
+// returns to the collapsed default. This is an explicit reaction to user
+// intent and won't run during lazy-load updates.
+watch(search, (q) => {
+  if (!q) openSet.value = new Set();
+});
 
 /** ----------------- Misc ----------------- **/
 
