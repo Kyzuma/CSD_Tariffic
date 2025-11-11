@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -107,8 +106,7 @@ public class AdminUserController {
 
     /* ===== List users ===== */
     @GetMapping
-    @Operation(summary = "List Cognito users with optional filtering")
-    public ResponseEntity<Object> listUsers(@RequestParam(required = false) String filter,
+    public ResponseEntity<?> listUsers(@RequestParam(required = false) String filter,
             @RequestParam(required = false, defaultValue = "50") Integer limit,
             @RequestParam(required = false) String paginationToken,
             @RequestParam(required = false, defaultValue = "true") boolean includeGroups) {
@@ -137,8 +135,7 @@ public class AdminUserController {
 
     /* ===== Get user ===== */
     @GetMapping("/{username}")
-    @Operation(summary = "Retrieve a Cognito user by username")
-    public ResponseEntity<Object> getUser(@PathVariable String username,
+    public ResponseEntity<?> getUser(@PathVariable String username,
             @RequestParam(required = false, defaultValue = "true") boolean includeGroups) {
         try {
             AdminGetUserResponse resp = cognito
@@ -181,9 +178,7 @@ public class AdminUserController {
 
     /* ===== Update attributes ===== */
     @PutMapping("/{username}/attributes")
-    @Operation(summary = "Update a user's Cognito attributes")
-    public ResponseEntity<SimpleMessage> updateAttributes(@PathVariable String username,
-            @RequestBody UpdateAttrsRequest req) {
+    public ResponseEntity<?> updateAttributes(@PathVariable String username, @RequestBody UpdateAttrsRequest req) {
         if (req == null || req.attributes() == null || req.attributes().isEmpty()) {
             return ResponseEntity.badRequest().body(new SimpleMessage("No attributes provided"));
         }
@@ -204,8 +199,7 @@ public class AdminUserController {
 
     /* ===== Enable / Disable ===== */
     @PostMapping("/{username}/enable")
-    @Operation(summary = "Enable a Cognito user account")
-    public ResponseEntity<SimpleMessage> enable(@PathVariable String username) {
+    public ResponseEntity<?> enable(@PathVariable String username) {
         try {
             cognito.adminEnableUser(AdminEnableUserRequest.builder().userPoolId(userPoolId).username(username).build());
             return ResponseEntity.ok(new SimpleMessage("User enabled"));
@@ -216,8 +210,7 @@ public class AdminUserController {
     }
 
     @PostMapping("/{username}/disable")
-    @Operation(summary = "Disable a Cognito user account")
-    public ResponseEntity<SimpleMessage> disable(@PathVariable String username) {
+    public ResponseEntity<?> disable(@PathVariable String username) {
         try {
             cognito.adminDisableUser(
                     AdminDisableUserRequest.builder().userPoolId(userPoolId).username(username).build());
@@ -230,8 +223,7 @@ public class AdminUserController {
 
     /* ===== Admin-triggered reset: send code ===== */
     @PostMapping("/{username}/reset-password")
-    @Operation(summary = "Trigger a password reset message for a user")
-    public ResponseEntity<SimpleMessage> sendResetPasswordMessage(@PathVariable String username) {
+    public ResponseEntity<?> sendResetPasswordMessage(@PathVariable String username) {
         try {
             cognito.adminResetUserPassword(
                     AdminResetUserPasswordRequest.builder().userPoolId(userPoolId).username(username).build());
@@ -244,8 +236,7 @@ public class AdminUserController {
 
     /* ===== Create user (Cognito emails temp password) ===== */
     @PostMapping
-    @Operation(summary = "Create a new Cognito user and optional group assignment")
-    public ResponseEntity<Object> createUser(@RequestBody CreateUserRequest req) {
+    public ResponseEntity<?> createUser(@RequestBody CreateUserRequest req) {
         try {
             if (req == null || req.username() == null || req.username().isBlank()) {
                 return ResponseEntity.badRequest().body(new SimpleMessage("username is required"));
