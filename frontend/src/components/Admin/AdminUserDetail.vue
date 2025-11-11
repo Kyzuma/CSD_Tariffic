@@ -114,9 +114,11 @@
               <select
                 v-model="form.role"
                 :disabled="loading || !isCreate"
-                :class="isCreate
-                  ? 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400'
-                  : 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50 cursor-not-allowed text-slate-700'"
+                :class="
+                  isCreate
+                    ? 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-brand-400'
+                    : 'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50 cursor-not-allowed text-slate-700'
+                "
               >
                 <option value="admin">Admin</option>
                 <option value="user">User</option>

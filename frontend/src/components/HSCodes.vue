@@ -163,7 +163,11 @@
                                    a global lazy-load. Also match the nested column
                                    widths to prevent padding/shift layout jumps. -->
                               <tr
-                                v-if="loading && (!hd.subheadings || hd.subheadings.length === 0)"
+                                v-if="
+                                  loading &&
+                                  (!hd.subheadings ||
+                                    hd.subheadings.length === 0)
+                                "
                                 class="border-t border-slate-100"
                                 :key="`sk-${hd.code}`"
                               >
