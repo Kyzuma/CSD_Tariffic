@@ -1,11 +1,13 @@
 package com.restservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.restservice.model.UserTariffsSubscriptions;
 import com.restservice.service.UserTariffsSubscriptionsService;
@@ -15,6 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/usertariffssubscriptions")
+@Tag(name = "User Tariff Subscriptions", description = "Manage user subscriptions to tariffs")
 public class UserTariffsSubscriptionsController {
     private final UserTariffsSubscriptionsService userTariffsSubscriptionsService;
 
@@ -22,6 +25,7 @@ public class UserTariffsSubscriptionsController {
         this.userTariffsSubscriptionsService = userTariffsSubscriptionsService;
     }
     @PostMapping("/subscribe")
+    @Operation(summary = "Subscribe a user to a tariff")
     public ResponseEntity<String> subscribe(@RequestParam String userId, @RequestParam Integer tariffId) {
         try {
             userTariffsSubscriptionsService.subscribe(userId, tariffId);
@@ -31,6 +35,7 @@ public class UserTariffsSubscriptionsController {
         }
     }
     @PostMapping("/unsubscribe")
+    @Operation(summary = "Unsubscribe a user from a tariff")
     public ResponseEntity<String> unsubscribe(@RequestParam String userId, @RequestParam Integer tariffId) {
         try {
             userTariffsSubscriptionsService.unsubscribe(userId, tariffId);
@@ -40,6 +45,7 @@ public class UserTariffsSubscriptionsController {
         }
     }
     @PostMapping("/usersubscriptions")
+    @Operation(summary = "List a user's tariff subscriptions")
     public ResponseEntity<List<UserTariffsSubscriptions>> getUserSubscriptions(
             @RequestBody Map<String, String> request) {
         String userId = request.get("userId");

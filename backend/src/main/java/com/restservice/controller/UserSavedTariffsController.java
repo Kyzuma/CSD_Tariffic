@@ -3,6 +3,8 @@ package com.restservice.controller;
 import com.restservice.model.UserSavedTariffs;
 import com.restservice.service.UserSavedTariffsService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
@@ -25,6 +27,7 @@ import org.springframework.util.StringUtils;
 @RestController
 @RequestMapping(path = "/usersavedtariffs")
 @Validated
+@Tag(name = "User Saved Tariffs", description = "Manage saved tariffs for users")
 public class UserSavedTariffsController {
 
     private final UserSavedTariffsService service;
@@ -54,6 +57,7 @@ public class UserSavedTariffsController {
     }
 
     @PostMapping
+    @Operation(summary = "Create a saved custom tariff for a user")
     public ResponseEntity<UserSavedTariffs> create(@Valid @RequestBody UserSavedTariffs body) {
         System.out.println("Received UserSavedTariffs: " + body);
         UserSavedTariffs created = service.create(body);
@@ -62,6 +66,7 @@ public class UserSavedTariffsController {
 
     // GET by primary key
     @GetMapping("/{id}")
+    @Operation(summary = "Get a saved cutsom tariff by id")
     public ResponseEntity<UserSavedTariffsDTO> getById(@Valid @PathVariable Integer id) {
         Optional<UserSavedTariffs> found = Optional.ofNullable(service.getById(id));
         return found.map(ust -> ResponseEntity.ok(UserSavedTariffsDTO.from(ust)))
@@ -70,12 +75,14 @@ public class UserSavedTariffsController {
 
     // GET by user uuid (query param) — avoids path ambiguity
     @GetMapping
+    @Operation(summary = "List saved custom tariffs for a user")
     public ResponseEntity<List<UserSavedTariffsDTO>> listByUser(@Valid @RequestParam String uuid) {
         List<UserSavedTariffsDTO> found = service.getByUUID(uuid).stream().map(UserSavedTariffsDTO::from).toList();
         return ResponseEntity.ok(found);
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a saved custom tariff")
     public ResponseEntity<Void> delete(@Valid @PathVariable Integer id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
