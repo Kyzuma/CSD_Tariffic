@@ -75,7 +75,7 @@ public class DestinationChargeService {
                 destinationIso.trim());
     }
 
-    private void normaliseHsCodes(DestinationCharge charge) {
+    public void normaliseHsCodes(DestinationCharge charge) {
         if (charge == null) {
             return;
         }
