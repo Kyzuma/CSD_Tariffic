@@ -362,4 +362,99 @@ class DestinationChargeServiceTest {
         verify(repo).findByTaxTypeAndCountry("typeA", 1L);
     }
 
+    @Test
+    @DisplayName("normaliseHsCodes: initializes empty set when hsCodes is null and appliesToAllHsCodes is true (no throw)")
+    void shouldInitializeEmptyHsCodesWhenNullAndAppliesToAllTrue() {
+        // Arrange
+        charge1.setHsCodes(null);
+        charge1.setAppliesToAllHsCodes(true);
+
+        assertDoesNotThrow(() -> service.normaliseHsCodes(charge1));
+        assertNotNull(charge1.getHsCodes());
+        assertTrue(charge1.getHsCodes().isEmpty());
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("normaliseHsCodes: should return early when charge is null")
+    void shouldReturnEarlyWhenChargeIsNull() {
+        assertDoesNotThrow(() -> service.normaliseHsCodes(null));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("normaliseHsCodes: clears hsCodes when appliesToAllHsCodes is true")
+    void shouldClearHsCodesWhenAppliesToAllTrue() {
+        charge2.setAppliesToAllHsCodes(true);
+        assertFalse(charge2.getHsCodes().isEmpty());
+
+        service.normaliseHsCodes(charge2);
+
+        assertTrue(charge2.getHsCodes().isEmpty());
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("normaliseHsCodes: throws when hsCodes empty and appliesToAllHsCodes false")
+    void shouldThrowWhenHsCodesEmptyAndNotAppliesToAll() {
+        charge1.setHsCodes(new HashSet<>());
+        charge1.setAppliesToAllHsCodes(false);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> service.normaliseHsCodes(charge1));
+
+        assertTrue(ex.getMessage().contains("At least one HS code is required"));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("initialiseRelations: should handle null charge gracefully")
+    void shouldHandleNullChargeInInitialiseRelations() throws Exception {
+        var method = DestinationChargeService.class.getDeclaredMethod("initialiseRelations", DestinationCharge.class);
+        method.setAccessible(true);
+        assertDoesNotThrow(() -> method.invoke(service, (Object) null));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("initialiseRelations: should traverse nested fields without errors")
+    void shouldTraverseNestedFieldsSafely() throws Exception {
+        var method = DestinationChargeService.class.getDeclaredMethod("initialiseRelations", DestinationCharge.class);
+        method.setAccessible(true);
+        assertDoesNotThrow(() -> method.invoke(service, charge1));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("buildConflictMessage: should handle null taxType gracefully")
+    void shouldHandleNullTaxTypeInBuildConflictMessage() throws Exception {
+        DestinationCharge charge = new DestinationCharge();
+        charge.setTaxType(null);
+        charge.setCountry(countryA);
+
+        var method = DestinationChargeService.class.getDeclaredMethod("buildConflictMessage", DestinationCharge.class,
+                String.class);
+        method.setAccessible(true);
+
+        String result = (String) method.invoke(service, charge, "Missing tax type");
+
+        assertTrue(result.contains("for countryA (CA1): Missing tax type"));
+        assertFalse(result.contains("null"));
+    }
+
+    @Test
+    @DisplayName("buildConflictMessage: should handle null country gracefully")
+    void shouldHandleNullCountryInBuildConflictMessage() throws Exception {
+        DestinationCharge charge = new DestinationCharge();
+        charge.setTaxType("typeA");
+        charge.setCountry(null);
+
+        var method = DestinationChargeService.class.getDeclaredMethod("buildConflictMessage", DestinationCharge.class,
+                String.class);
+        method.setAccessible(true);
+
+        String result = (String) method.invoke(service, charge, "No country provided");
+
+        assertTrue(result.contains("typeA for all countries: No country provided"));
+    }
+
 }
