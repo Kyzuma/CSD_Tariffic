@@ -2,6 +2,8 @@ package com.restservice.controller;
 
 import com.restservice.service.BilateralTradeTermTypeService;
 import com.restservice.service.DestinationChargeTypeService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/admin")
+@Tag(name = "Admin Types", description = "Manage trade term and destination charge type reference data")
 public class AdminTypeController {
 
     private final BilateralTradeTermTypeService tradeTermTypeService;
@@ -31,11 +34,13 @@ public class AdminTypeController {
     }
 
     @GetMapping("/trade-term-types")
+    @Operation(summary = "List existing trade term types")
     public List<String> getTradeTermTypes() {
         return tradeTermTypeService.findAll();
     }
 
     @PostMapping("/trade-term-types")
+    @Operation(summary = "Create a new trade term type")
     public ResponseEntity<String> createTradeTermType(@RequestBody TypeRequest request) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -46,6 +51,7 @@ public class AdminTypeController {
     }
 
     @PutMapping("/trade-term-types/{type}")
+    @Operation(summary = "Rename an existing trade term type")
     public ResponseEntity<Void> renameTradeTermType(@PathVariable("type") String current,
             @RequestBody TypeRequest request) {
         try {
@@ -57,11 +63,13 @@ public class AdminTypeController {
     }
 
     @GetMapping("/destination-charge-types")
+    @Operation(summary = "List destination charge types")
     public List<String> getDestinationChargeTypes() {
         return destinationChargeTypeService.findAll();
     }
 
     @PostMapping("/destination-charge-types")
+    @Operation(summary = "Create a destination charge type")
     public ResponseEntity<String> createDestinationChargeType(@RequestBody TypeRequest request) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -72,6 +80,7 @@ public class AdminTypeController {
     }
 
     @PutMapping("/destination-charge-types/{type}")
+    @Operation(summary = "Rename a destination charge type")
     public ResponseEntity<Void> renameDestinationChargeType(@PathVariable("type") String current,
             @RequestBody TypeRequest request) {
         try {
