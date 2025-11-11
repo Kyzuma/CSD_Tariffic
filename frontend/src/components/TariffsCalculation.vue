@@ -931,25 +931,6 @@
             <p v-else class="mt-4 text-xs text-slate-500">
               Log in to save this trade term to your profile.
             </p>
-            <button
-              class="group mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:scale-105 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
-              @click="downloadExcel"
-            >
-              <svg
-                class="w-4 h-4 transition-transform group-hover:scale-110"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              <span>Download Excel</span>
-            </button>
           </div>
         </div>
       </aside>
@@ -977,7 +958,6 @@ import { storeToRefs } from "pinia";
 import { API_CONFIG } from "@/config/api.js";
 import { http, httpPublic, buildHttpErrorMessage } from "@/lib/http";
 import { renderGlobeLib } from "@/lib/globeRenderer";
-import { exportTariffExcel } from "@/lib/excelExport";
 import { isoToIdMappingData } from "@/lib/isoToIdMapping.js";
 import { showMessage } from "@/lib/snackbar";
 import { useAuthStore } from "@/stores/auth";
@@ -2226,33 +2206,6 @@ const getHsDescription = (code) => {
   return hsCodeDescriptions.value[code] || "Description not available";
 };
 // #endregion
-
-const downloadExcel = () => {
-  const data = [
-    ["BILATERAL TRADE TERM REPORT"],
-    ["Generated:", new Date().toLocaleString()],
-    ["HS CODE INFORMATION"],
-    ["Chapter:", form.chapter],
-    ["Heading:", form.heading],
-    ["Subheading:", form.subheading],
-    ["TRADE ROUTE"],
-    ["Origin:", form.from],
-    ["Destination:", form.to],
-    ["PRICING DETAILS"],
-    ["Product Price:", productPrice.value],
-    ["Import Fee:", importPrice.value],
-    ["Subtotal (Before Trade Term):", beforeTariff.value],
-    ["CHARGE CALCULATION"],
-    ["Trade Term Rate:", `${combinedChargePercent.value}%`],
-    ["Trade Term Amount:", tariffAmount.value],
-    ["Other Trade Term Charges:", otherTradeTermAmount.value],
-    ["Destination Charges:", destinationChargeAmount.value],
-    ["Total Charges Amount:", totalChargeAmount.value],
-    ["VAT Amount:", vatTotal.value],
-    ["Grand Total:", total.value],
-  ];
-  exportTariffExcel(data);
-};
 
 const clearForm = () => {
   // Clear form data

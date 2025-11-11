@@ -318,13 +318,14 @@
             <!-- Origin Country (searchable, optional) -->
             <div class="relative">
               <label class="mb-1 block text-xs font-semibold text-slate-600"
-                >Origin Country (optional)</label
+                >Origin Country</label
               >
               <input
                 v-model="originQuery"
                 type="text"
                 :disabled="loading"
                 class="w-full rounded-xl border px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-brand-400"
+                :class="fieldClass('originCountry')"
                 placeholder="Search origin country..."
                 @focus="openOriginDropdown"
                 @keydown.down.prevent="moveOrigin(1)"
@@ -369,6 +370,9 @@
                   </li>
                 </ul>
               </div>
+              <p v-if="errors.originCountry" class="mt-1 text-xs text-warning">
+                {{ errors.originCountry }}
+              </p>
             </div>
             <!-- Destination Country (searchable, required) -->
             <div class="relative">
@@ -933,6 +937,7 @@ const errors = reactive({
   description: "",
   startDate: "",
   hsCodes: "",
+  originCountry: "",
   destinationCountry: "",
 });
 const fieldClass = (k) => (errors[k] ? "border-warning" : "border-slate-300");
@@ -950,10 +955,24 @@ function validate() {
     form.appliesToAllHsCodes || form.hsCodes.length
       ? ""
       : "Select at least one HS code.";
-  // originCountry is optional
+  // originCountry is required
+  errors.originCountry = form.originCountry?.isocode
+    ? ""
+    : "Origin country is required.";
   errors.destinationCountry = form.destinationCountry?.isocode
     ? ""
     : "Destination country is required.";
+  // origin and destination must not be the same
+  if (
+    form.originCountry?.isocode &&
+    form.destinationCountry?.isocode &&
+    form.originCountry.isocode.toLowerCase() ===
+      form.destinationCountry.isocode.toLowerCase()
+  ) {
+    const msg = "Origin and destination cannot be the same country.";
+    errors.originCountry = msg;
+    errors.destinationCountry = msg;
+  }
   return !Object.values(errors).some(Boolean);
 }
 
