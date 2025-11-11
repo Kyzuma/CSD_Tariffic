@@ -624,4 +624,110 @@ class TariffServiceTest {
         assertEquals(6L, result.destinationMarkets());
         assertEquals(lastUpdated, result.lastUpdated());
     }
+
+    @Test
+    @DisplayName("createWithHistory() should delegate to doCreateWithRules and return result")
+    void shouldDelegateToDoCreateWithRulesWhenCallingCreateWithHistory() {
+        boolean confirm = true;
+
+        TariffService spyService = spy(service);
+        Tariff expectedTariff = new Tariff();
+        doReturn(expectedTariff).when(spyService).doCreateWithRules(tariffA, confirm);
+
+        Tariff result = spyService.createWithHistory(tariffA, confirm);
+
+        assertSame(expectedTariff, result);
+        verify(spyService).doCreateWithRules(tariffA, confirm);
+    }
+
+    @Test
+    @DisplayName("Should return list of active tariffs")
+    void shouldReturnListOfActiveTariffs() {
+        when(repo.findActiveTariffs(any(LocalDateTime.class))).thenReturn(List.of(tariffA, tariffB));
+
+        List<Tariff> result = service.findActiveTariffs();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertTrue(result.contains(tariffA));
+        assertTrue(result.contains(tariffB));
+        verify(repo).findActiveTariffs(any(LocalDateTime.class));
+    }
+
+    @Test
+    @DisplayName("Should throw when trying to change existing trade term type")
+    void shouldThrowWhenChangingTradeTermType() {
+        tariffA.setType("TYPE_A");
+
+        Tariff updated = new Tariff();
+        updated.setType("TYPE_B");
+
+        when(repo.findDetailedByTariffId(1)).thenReturn(java.util.Optional.of(tariffA));
+        when(tradeTermTypeService.requireExisting("TYPE_B")).thenReturn("TYPE_B");
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> service.update(1, updated));
+
+        assertEquals("Trade term type cannot be changed once created.", ex.getMessage());
+        verify(repo).findDetailedByTariffId(1);
+    }
+
+    @Test
+    @DisplayName("Should throw when both existing and incoming trade term type are missing")
+    void shouldThrowExceptionWhenTypeMissing() {
+        tariffA.setType(null);
+
+        Tariff updated = new Tariff();
+        updated.setType(null);
+
+        when(repo.findDetailedByTariffId(1)).thenReturn(java.util.Optional.of(tariffA));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> service.update(1, updated));
+
+        assertEquals("Trade term type is required.", ex.getMessage());
+        verify(repo).findDetailedByTariffId(1);
+    }
+
+    @Test
+    @DisplayName("doCreateWithRules: throw when appliesToAllHsCodes=false and hsCodes is null or empty")
+    void shouldThrowExceptionWhenAppliesToAllHsCodesFalseAndNoHsCodes() {
+        tariffA.setAppliesToAllHsCodes(false);
+        tariffA.setHsCodes(null);
+        tariffA.setType("T");
+
+        IllegalStateException exNull = assertThrows(IllegalStateException.class, () -> service.create(tariffA));
+
+        assertEquals("At least one HS code is required when appliesToAllHsCodes is false.", exNull.getMessage());
+        verify(repo, never()).save(any());
+
+        tariffB.setAppliesToAllHsCodes(false);
+        tariffB.setHsCodes(java.util.Collections.emptySet());
+        tariffB.setType("T");
+
+        IllegalStateException exEmpty = assertThrows(IllegalStateException.class, () -> service.create(tariffB));
+
+        assertEquals("At least one HS code is required when appliesToAllHsCodes is false.", exEmpty.getMessage());
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void whenDestinationCountryHasId_shouldCallFindByDestinationCountryId_andThrowOnActiveConflict() {
+        Tariff newTariff = new Tariff();
+        newTariff.setDestinationCountry(dest);
+        newTariff.setAppliesToAllHsCodes(true);
+        newTariff.setType("T");
+        newTariff.setStartDate(LocalDateTime.now());
+
+        tariffA.setEndDate(null);
+
+        when(repo.findByDestinationCountryId(2L)).thenReturn(List.of(tariffA));
+        when(tradeTermTypeService.requireExisting("T")).thenReturn("T");
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> service.createWithHistory(newTariff, false));
+
+        assertEquals("Conflict detected: active tariff exists. Confirm to proceed with creation.", ex.getMessage());
+        verify(repo).findByDestinationCountryId(2L);
+        verify(repo, never()).save(any());
+    }
+
 }

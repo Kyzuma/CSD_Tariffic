@@ -199,7 +199,7 @@ public class TariffService {
         return doCreateWithRules(newTariff, confirm);
     }
 
-    private Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
+    public Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
         if (newTariff == null || newTariff.getDestinationCountry() == null) {
             throw new IllegalArgumentException("Destination country is required for a trade term.");
         }
