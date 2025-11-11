@@ -51,6 +51,7 @@ public class HsCodeFlat implements Serializable {
         HsCodeFlat that = (HsCodeFlat) o;
         return Objects.equals(fullCode, that.fullCode);
     }
+
     @Override
     public int hashCode() {
         return Objects.hash(fullCode);

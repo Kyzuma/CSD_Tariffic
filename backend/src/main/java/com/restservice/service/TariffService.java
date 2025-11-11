@@ -199,7 +199,7 @@ public class TariffService {
         return doCreateWithRules(newTariff, confirm);
     }
 
-    private Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
+    public Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
         if (newTariff == null || newTariff.getDestinationCountry() == null) {
             throw new IllegalArgumentException("Destination country is required for a trade term.");
         }
@@ -237,7 +237,6 @@ public class TariffService {
                     throw new IllegalStateException(
                             "Conflict detected: active tariff exists. Confirm to proceed with creation.");
                 }
-                continue;
             }
             // Historical tariffs with end dates are allowed to overlap; keep for reference
             // only.
@@ -282,7 +281,7 @@ public class TariffService {
     public record CursorPage<T>(List<T> items, Integer nextCursor, boolean hasMore) {
     }
 
-    private boolean overlapsOnHsCodes(Tariff left, Tariff right) {
+    public boolean overlapsOnHsCodes(Tariff left, Tariff right) {
         if (left == null || right == null) {
             return false;
         }

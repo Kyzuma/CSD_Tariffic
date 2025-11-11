@@ -1,6 +1,7 @@
 package com.restservice.service;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
@@ -19,7 +20,7 @@ import com.restservice.repository.UserSavedTariffsRepository;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("User Saved Tariffs Service Unit Tests")
-public class UserSavedTariffsServiceTest {
+class UserSavedTariffsServiceTest {
 
     @Mock
     private UserSavedTariffsRepository repo;
@@ -73,6 +74,74 @@ public class UserSavedTariffsServiceTest {
         assertEquals(1, result.size());
         assertEquals("Test1", result.get(0).getTariffName());
         verify(repo, times(1)).findByUuid("user-uuid-1");
+    }
+
+    @Test
+    @DisplayName("Should delete user saved tariff by ID")
+    void shouldDeleteUserSavedTariffById() {
+        doNothing().when(repo).deleteById(1);
+
+        service.delete(1);
+
+        verify(repo).deleteById(1);
+    }
+
+    @Test
+    @DisplayName("Should return UserSavedTariffs when ID exists")
+    void shouldReturnUserSavedTariffsWhenIdExists() {
+        when(repo.findById(1)).thenReturn(java.util.Optional.of(userSavedTariffs1));
+
+        UserSavedTariffs result = service.getById(1);
+
+        assertNotNull(result);
+        assertEquals("Test1", result.getTariffName());
+        verify(repo).findById(1);
+    }
+
+    @Test
+    @DisplayName("Should return null when ID not found")
+    void shouldReturnNullWhenIdNotFound() {
+        when(repo.findById(100)).thenReturn(java.util.Optional.empty());
+
+        UserSavedTariffs result = service.getById(100);
+
+        assertNull(result);
+        verify(repo).findById(100);
+    }
+
+    @Test
+    @DisplayName("Should create new UserSavedTariffs when it does not exist")
+    void shouldCreateNewTerm() {
+        when(repo.save(userSavedTariffs2)).thenReturn(userSavedTariffs2);
+
+        UserSavedTariffs returnUserSavedTariffs = service.create(userSavedTariffs2);
+
+        assertNotNull(returnUserSavedTariffs);
+        assertEquals(2, returnUserSavedTariffs.getId());
+        assertEquals("Test2", returnUserSavedTariffs.getTariffName());
+        verify(repo).save(userSavedTariffs2);
+    }
+
+    @Test
+    @DisplayName("Should throw when payload is null")
+    void shouldThrowWhenPayloadNull() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> service.create(null));
+        assertEquals("Payload is required.", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("Should default hsCodeLabel to 'All HS codes' when blank")
+    void shouldDefaultHsCodeLabelWhenBlank() {
+        UserSavedTariffs newTariff = new UserSavedTariffs();
+        newTariff.setId(3);
+        newTariff.setTariffName("NoLabel");
+        newTariff.setHsCodeLabel("  "); // blank
+        when(repo.save(any(UserSavedTariffs.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        UserSavedTariffs result = service.create(newTariff);
+
+        assertEquals("All HS codes", result.getHsCodeLabel());
+        verify(repo).save(any(UserSavedTariffs.class));
     }
 
 }
