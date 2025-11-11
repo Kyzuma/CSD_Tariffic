@@ -281,7 +281,7 @@ public class TariffService {
     public record CursorPage<T>(List<T> items, Integer nextCursor, boolean hasMore) {
     }
 
-    private boolean overlapsOnHsCodes(Tariff left, Tariff right) {
+    public boolean overlapsOnHsCodes(Tariff left, Tariff right) {
         if (left == null || right == null) {
             return false;
         }

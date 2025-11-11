@@ -4,11 +4,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.restservice.model.UserTariffsSubscriptions;
 import com.restservice.repository.UserTariffsSubscriptionsRepository;
-
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserTariffsSubscriptionsService {
