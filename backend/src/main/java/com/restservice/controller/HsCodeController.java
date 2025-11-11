@@ -3,7 +3,6 @@ package com.restservice.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,7 +42,7 @@ public class HsCodeController {
     @GetMapping("/public")
     @Operation(summary = "List HS codes")
     public ResponseEntity<List<HSCodeDTO>> getAllHSCodes() {
-        return ResponseEntity.ok(hsCodeService.getAll().stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
+        return ResponseEntity.ok(hsCodeService.getAll().stream().map(HSCodeDTO::toDTO).toList());
     }
 
     @GetMapping("/public/{hscode}")
@@ -64,7 +63,7 @@ public class HsCodeController {
         if (codes == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(codes.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
+        return ResponseEntity.ok(codes.stream().map(HSCodeDTO::toDTO).toList());
     }
 
     // Autocomplete endpoint
@@ -76,6 +75,6 @@ public class HsCodeController {
         // Delegate to service to fetch top matches
         List<HsCode> matched = hsCodeService.searchTopMatches(query, limit);
 
-        return ResponseEntity.ok(matched.stream().map(HSCodeDTO::toDTO).collect(Collectors.toList()));
+        return ResponseEntity.ok(matched.stream().map(HSCodeDTO::toDTO).toList());
     }
 }

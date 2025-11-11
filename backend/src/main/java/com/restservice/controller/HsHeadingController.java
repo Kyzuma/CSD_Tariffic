@@ -3,7 +3,6 @@ package com.restservice.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,8 +33,7 @@ public class HsHeadingController {
     @GetMapping("/public")
     @Operation(summary = "List HS headings")
     public ResponseEntity<List<HsHeadingDTO>> getAllHsHeadings() {
-        return ResponseEntity
-                .ok(hsHeadingService.getAll().stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
+        return ResponseEntity.ok(hsHeadingService.getAll().stream().map(HsHeadingDTO::toDTO).toList());
     }
 
     @GetMapping("/public/{hscat}")
@@ -45,7 +43,7 @@ public class HsHeadingController {
         if (hsHeadings == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(hsHeadings.stream().map(HsHeadingDTO::toDTO).collect(Collectors.toList()));
+        return ResponseEntity.ok(hsHeadings.stream().map(HsHeadingDTO::toDTO).toList());
     }
 
     @GetMapping("/public/{hscat}/{hshead}")

@@ -1,20 +1,12 @@
 package com.restservice.controller;
 
-import com.restservice.model.Country;
-import com.restservice.model.DestinationCharge;
-import com.restservice.model.HsCode;
-import com.restservice.repository.CountryRepository;
-import com.restservice.repository.DestinationChargeTypeRepository;
-import com.restservice.repository.HsCodeRepository;
-import com.restservice.service.DestinationChargeService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,6 +18,17 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.restservice.model.Country;
+import com.restservice.model.DestinationCharge;
+import com.restservice.model.HsCode;
+import com.restservice.repository.CountryRepository;
+import com.restservice.repository.DestinationChargeTypeRepository;
+import com.restservice.repository.HsCodeRepository;
+import com.restservice.service.DestinationChargeService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/destinationCharges")
@@ -56,7 +59,7 @@ public class DestinationChargeController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create a destination charge definition")
-    public ResponseEntity<?> create(@RequestBody DestinationChargeRequest request) {
+    public ResponseEntity<Object> create(@RequestBody DestinationChargeRequest request) {
         try {
             DestinationCharge charge = buildCharge(request);
             hydrateHsCodes(charge);
@@ -90,7 +93,7 @@ public class DestinationChargeController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update an existing destination charge")
-    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody DestinationChargeRequest request) {
+    public ResponseEntity<Object> update(@PathVariable Long id, @RequestBody DestinationChargeRequest request) {
         try {
             DestinationCharge charge = buildCharge(request);
             hydrateHsCodes(charge);
