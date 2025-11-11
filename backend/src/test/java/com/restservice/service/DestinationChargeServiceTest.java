@@ -215,4 +215,246 @@ class DestinationChargeServiceTest {
         assertTrue(ex.getMessage().contains("Cannot mix 'applies to all HS codes' with HS-specific entries."));
     }
 
+    @Test
+    @DisplayName("Should update existing destination charge correctly")
+    void shouldUpdateExistingDestinationCharge() {
+        HsCode newHs = new HsCode();
+        newHs.setHsCode("222222");
+
+        DestinationCharge updatedCharge = new DestinationCharge();
+        updatedCharge.setCountry(countryA);
+        updatedCharge.setTaxType("typeUpdated");
+        updatedCharge.setRate(BigDecimal.valueOf(12));
+        updatedCharge.setAppliesToAllHsCodes(false);
+        updatedCharge.setHsCodes(new HashSet<>(Set.of(newHs)));
+
+        when(repo.findById(10L)).thenReturn(java.util.Optional.of(charge1));
+        when(repo.save(any(DestinationCharge.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        DestinationCharge result = service.update(10L, updatedCharge);
+
+        assertNotNull(result);
+        assertEquals("typeUpdated", result.getTaxType());
+        assertEquals(BigDecimal.valueOf(12), result.getRate());
+        assertEquals(countryA, result.getCountry());
+        assertFalse(result.isAppliesToAllHsCodes());
+        assertTrue(result.getHsCodes().stream().anyMatch(h -> h.getHsCode().equals("222222")));
+        assertEquals(1, result.getHsCodes().size());
+        verify(repo).findById(10L);
+        verify(repo).save(any(DestinationCharge.class));
+    }
+
+    @Test
+    @DisplayName("Should clear HS codes when updated to apply to all HS codes")
+    void shouldClearHsCodesWhenUpdatedToAllHsCodes() {
+        DestinationCharge updatedCharge = new DestinationCharge();
+        updatedCharge.setCountry(countryA);
+        updatedCharge.setTaxType("typeB");
+        updatedCharge.setRate(BigDecimal.valueOf(8));
+        updatedCharge.setAppliesToAllHsCodes(true);
+        updatedCharge.setHsCodes(charge1.getHsCodes());
+
+        when(repo.findById(10L)).thenReturn(java.util.Optional.of(charge1));
+        when(repo.save(any(DestinationCharge.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        DestinationCharge result = service.update(10L, updatedCharge);
+
+        assertNotNull(result);
+        assertTrue(result.isAppliesToAllHsCodes());
+        assertTrue(result.getHsCodes().isEmpty());
+        verify(repo).findById(10L);
+        verify(repo).save(any(DestinationCharge.class));
+    }
+
+    @Test
+    @DisplayName("Should return null when updating charge that does not exist")
+    void shouldReturnNullWhenUpdatingNonExistentCharge() {
+        when(repo.findById(999L)).thenReturn(java.util.Optional.empty());
+
+        DestinationCharge result = service.update(999L, charge1);
+
+        assertNull(result);
+        verify(repo).findById(999L);
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should return early if charge = null in normaliseHsCodes")
+    void shouldHandleNullChargeInUpdateGracefully() {
+        DestinationCharge result = service.update(10L, null);
+        assertNull(result);
+    }
+
+    @Test
+    @DisplayName("Should return early if charge = null in validateUniqueness")
+    void shouldHandleNullChargeInValidateUniqueness() {
+        DestinationCharge result = service.update(10L, null);
+
+        assertNull(result);
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should return early if taxType = null validateUniqueness")
+    void shouldHandleNullTaxTypeGracefully() {
+        DestinationCharge updatedCharge = new DestinationCharge();
+        updatedCharge.setCountry(countryA);
+        updatedCharge.setTaxType(null);
+        updatedCharge.setRate(BigDecimal.TEN);
+        updatedCharge.setAppliesToAllHsCodes(true);
+        updatedCharge.setHsCodes(new HashSet<>());
+
+        when(repo.findById(10L)).thenReturn(java.util.Optional.of(charge1));
+        when(repo.save(any(DestinationCharge.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        DestinationCharge result = service.update(10L, updatedCharge);
+
+        assertNotNull(result);
+        verify(repo).findById(10L);
+        verify(repo).save(any());
+    }
+
+    @Test
+    @DisplayName("Should handle blank taxType gracefully in validateUniqueness")
+    void shouldHandleBlankTaxTypeGracefully() {
+        DestinationCharge updatedCharge = new DestinationCharge();
+        updatedCharge.setCountry(countryA);
+        updatedCharge.setTaxType("   "); // triggers taxType.isBlank()
+        updatedCharge.setRate(BigDecimal.ONE);
+        updatedCharge.setAppliesToAllHsCodes(true);
+        updatedCharge.setHsCodes(new HashSet<>());
+
+        when(repo.findById(10L)).thenReturn(java.util.Optional.of(charge1));
+        when(repo.save(any(DestinationCharge.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        DestinationCharge result = service.update(10L, updatedCharge);
+
+        assertNotNull(result);
+        verify(repo).findById(10L);
+        verify(repo).save(any());
+    }
+
+    @Test
+    @DisplayName("Should throw when updating to appliesToAllHsCodes but conflict has specific HS codes (final branch)")
+    void shouldThrowWhenUpdatingToAllHsCodesWhileConflictHasSpecificHsCodes() {
+        when(repo.findById(10L)).thenReturn(java.util.Optional.of(charge1));
+
+        DestinationCharge updatedCharge = new DestinationCharge();
+        updatedCharge.setCountry(countryA);
+        updatedCharge.setTaxType("typeA");
+        updatedCharge.setRate(BigDecimal.valueOf(15));
+        updatedCharge.setAppliesToAllHsCodes(true);
+        updatedCharge.setHsCodes(new HashSet<>());
+
+        DestinationCharge conflicting = new DestinationCharge();
+        conflicting.setId(99L);
+        conflicting.setCountry(countryA);
+        conflicting.setTaxType("typeA");
+        conflicting.setAppliesToAllHsCodes(false);
+
+        when(repo.findByTaxTypeAndCountry("typeA", 1L)).thenReturn(List.of(conflicting));
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
+                () -> service.update(10L, updatedCharge));
+
+        assertTrue(ex.getMessage().contains("Cannot mix 'applies to all HS codes' with HS-specific entries."));
+        verify(repo).findById(10L);
+        verify(repo).findByTaxTypeAndCountry("typeA", 1L);
+    }
+
+    @Test
+    @DisplayName("normaliseHsCodes: initializes empty set when hsCodes is null and appliesToAllHsCodes is true (no throw)")
+    void shouldInitializeEmptyHsCodesWhenNullAndAppliesToAllTrue() {
+        // Arrange
+        charge1.setHsCodes(null);
+        charge1.setAppliesToAllHsCodes(true);
+
+        assertDoesNotThrow(() -> service.normaliseHsCodes(charge1));
+        assertNotNull(charge1.getHsCodes());
+        assertTrue(charge1.getHsCodes().isEmpty());
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("normaliseHsCodes: should return early when charge is null")
+    void shouldReturnEarlyWhenChargeIsNull() {
+        assertDoesNotThrow(() -> service.normaliseHsCodes(null));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("normaliseHsCodes: clears hsCodes when appliesToAllHsCodes is true")
+    void shouldClearHsCodesWhenAppliesToAllTrue() {
+        charge2.setAppliesToAllHsCodes(true);
+        assertFalse(charge2.getHsCodes().isEmpty());
+
+        service.normaliseHsCodes(charge2);
+
+        assertTrue(charge2.getHsCodes().isEmpty());
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("normaliseHsCodes: throws when hsCodes empty and appliesToAllHsCodes false")
+    void shouldThrowWhenHsCodesEmptyAndNotAppliesToAll() {
+        charge1.setHsCodes(new HashSet<>());
+        charge1.setAppliesToAllHsCodes(false);
+
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> service.normaliseHsCodes(charge1));
+
+        assertTrue(ex.getMessage().contains("At least one HS code is required"));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("initialiseRelations: should handle null charge gracefully")
+    void shouldHandleNullChargeInInitialiseRelations() throws Exception {
+        var method = DestinationChargeService.class.getDeclaredMethod("initialiseRelations", DestinationCharge.class);
+        method.setAccessible(true);
+        assertDoesNotThrow(() -> method.invoke(service, (Object) null));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("initialiseRelations: should traverse nested fields without errors")
+    void shouldTraverseNestedFieldsSafely() throws Exception {
+        var method = DestinationChargeService.class.getDeclaredMethod("initialiseRelations", DestinationCharge.class);
+        method.setAccessible(true);
+        assertDoesNotThrow(() -> method.invoke(service, charge1));
+        verifyNoInteractions(repo);
+    }
+
+    @Test
+    @DisplayName("buildConflictMessage: should handle null taxType gracefully")
+    void shouldHandleNullTaxTypeInBuildConflictMessage() throws Exception {
+        DestinationCharge charge = new DestinationCharge();
+        charge.setTaxType(null);
+        charge.setCountry(countryA);
+
+        var method = DestinationChargeService.class.getDeclaredMethod("buildConflictMessage", DestinationCharge.class,
+                String.class);
+        method.setAccessible(true);
+
+        String result = (String) method.invoke(service, charge, "Missing tax type");
+
+        assertTrue(result.contains("for countryA (CA1): Missing tax type"));
+        assertFalse(result.contains("null"));
+    }
+
+    @Test
+    @DisplayName("buildConflictMessage: should handle null country gracefully")
+    void shouldHandleNullCountryInBuildConflictMessage() throws Exception {
+        DestinationCharge charge = new DestinationCharge();
+        charge.setTaxType("typeA");
+        charge.setCountry(null);
+
+        var method = DestinationChargeService.class.getDeclaredMethod("buildConflictMessage", DestinationCharge.class,
+                String.class);
+        method.setAccessible(true);
+
+        String result = (String) method.invoke(service, charge, "No country provided");
+
+        assertTrue(result.contains("typeA for all countries: No country provided"));
+    }
+
 }
