@@ -7,14 +7,28 @@
           Manage destination charge rules such as VAT, GST, and local fees.
         </p>
       </div>
-      <button
-        class="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600 disabled:opacity-50"
-        type="button"
-        :disabled="loading"
-        @click="goToCreate"
-      >
-        + New Destination Charge
-      </button>
+      <div>
+        <button
+          v-if="isAdmin"
+          class="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow hover:bg-brand-600 disabled:opacity-50"
+          type="button"
+          :disabled="loading"
+          @click="goToCreate"
+        >
+          + New Destination Charge
+        </button>
+
+        <button
+          v-else
+          class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400 shadow md:w-auto cursor-not-allowed"
+          type="button"
+          aria-disabled="true"
+          disabled
+          title="Admins only"
+        >
+          + New Destination Charge
+        </button>
+      </div>
     </div>
 
     <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -72,9 +86,20 @@
         >
           <span>No destination charges found.</span>
           <button
+            v-if="isAdmin"
             class="text-sm font-medium text-brand-600 hover:underline"
             type="button"
             @click="goToCreate"
+          >
+            Add your first destination charge
+          </button>
+          <button
+            v-else
+            class="text-sm font-medium text-slate-400 cursor-not-allowed"
+            type="button"
+            aria-disabled="true"
+            disabled
+            title="Admins only"
           >
             Add your first destination charge
           </button>
@@ -125,6 +150,7 @@
               <td class="px-4 py-3 text-right">
                 <div class="flex justify-end gap-2">
                   <button
+                    v-if="isAdmin"
                     class="inline-flex items-center justify-center rounded-lg border border-slate-300 p-2 transition-colors hover:border-brand-400 hover:bg-slate-50"
                     type="button"
                     :aria-label="`View or edit ${charge.taxType || 'destination charge'}`"
@@ -133,6 +159,29 @@
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       class="h-4 w-4 text-slate-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    v-else
+                    class="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-300 bg-slate-50 cursor-not-allowed"
+                    type="button"
+                    aria-disabled="true"
+                    disabled
+                    title="Admins only"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      class="h-4 w-4 text-slate-300"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -160,9 +209,29 @@ import { computed, inject, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { http, parseHttpError } from "@/lib/http";
 import { API_CONFIG } from "@/config/api";
+import { useAuthStore } from "@/stores/auth";
 
 const router = useRouter();
 const showMessage = inject("showMessage", () => {});
+
+const authStore = useAuthStore();
+
+// Flexible admin detection to support different identity shapes
+const isAdmin = computed(() => {
+  const me = authStore.me || {};
+  if (!me) return false;
+  if (me.isAdmin === true || me.admin === true) return true;
+  if (typeof me.role === "string" && me.role.toLowerCase() === "admin") return true;
+  const roles = me.roles || me.role || "";
+  if (Array.isArray(roles)) {
+    if (roles.some((r) => String(r).toLowerCase() === "admin" || String(r).toLowerCase() === "administrator")) return true;
+  } else if (typeof roles === "string") {
+    const parts = roles.split(/[ ,;|]/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (parts.includes("admin") || parts.includes("administrator")) return true;
+  }
+  if (Array.isArray(me.groups) && me.groups.some((g) => String(g).toLowerCase().includes("admin"))) return true;
+  return false;
+});
 
 const charges = ref([]);
 const loading = ref(false);
