@@ -580,13 +580,24 @@ const isAdmin = computed(() => {
   // Common flags
   if (me.isAdmin === true || me.admin === true) return true;
   // role as string
-  if (typeof me.role === "string" && me.role.toLowerCase() === "admin") return true;
+  if (typeof me.role === "string" && me.role.toLowerCase() === "admin")
+    return true;
   // roles as array or comma-separated string
   const roles = me.roles || me.role || "";
   if (Array.isArray(roles)) {
-    if (roles.some((r) => String(r).toLowerCase() === "admin" || String(r).toLowerCase() === "administrator")) return true;
+    if (
+      roles.some(
+        (r) =>
+          String(r).toLowerCase() === "admin" ||
+          String(r).toLowerCase() === "administrator",
+      )
+    )
+      return true;
   } else if (typeof roles === "string") {
-    const parts = roles.split(/[ ,;|]/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+    const parts = roles
+      .split(/[ ,;|]/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
     if (parts.includes("admin") || parts.includes("administrator")) return true;
   }
   // group membership
