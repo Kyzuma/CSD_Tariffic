@@ -1,16 +1,22 @@
 package com.restservice.controller;
 
-import static io.restassured.RestAssured.*;
-import static org.hamcrest.Matchers.*;
-
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.startsWith;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 
 @DisplayName("HsCode Controller Integration Tests")
-public class HsCodeControllerIntegrationTest extends BaseIntegrationTest {
+class HsCodeControllerIntegrationTest extends BaseIntegrationTest {
 
     @Test
     @DisplayName("Should return all HS codes when requesting public endpoint")

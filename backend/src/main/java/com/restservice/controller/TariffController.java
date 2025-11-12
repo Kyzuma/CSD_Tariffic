@@ -75,8 +75,7 @@ public class TariffController {
     public record TariffPageResponse(List<TariffDTO> items, Integer nextCursor, boolean hasMore) {
     }
 
-    // Helper method to convert TariffDTO to Tariff entity
-    private Tariff fromDTO(TariffDTO dto) {
+    private Tariff mapBasicFields(TariffDTO dto) {
         Tariff tariff = new Tariff();
         tariff.setRate(dto.rate() != null ? java.math.BigDecimal.valueOf(dto.rate()) : null);
         tariff.setDescription(dto.description());
@@ -84,33 +83,35 @@ public class TariffController {
         tariff.setEndDate(dto.endDate());
         tariff.setType(dto.type());
         tariff.setAppliesToAllHsCodes(Boolean.TRUE.equals(dto.appliesToAllHsCodes()));
+        return tariff;
+    }
 
+    private Set<HsCode> resolveHsCodes(TariffDTO dto) {
         Set<HsCode> resolvedHsCodes = new LinkedHashSet<>();
+
         if (dto.hsCodes() != null && !dto.hsCodes().isEmpty()) {
-            for (HSCodeDTO codeDTO : dto.hsCodes()) {
-                if (codeDTO == null || codeDTO.hscode() == null || codeDTO.hscode().isBlank()) {
-                    continue;
-                }
-                HsCode hs = hsCodeRepository.findByHsCode(codeDTO.hscode())
-                        .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + codeDTO.hscode()));
-                resolvedHsCodes.add(hs);
-            }
+            dto.hsCodes().stream()
+                    .filter(codeDTO -> codeDTO != null && codeDTO.hscode() != null && !codeDTO.hscode().isBlank())
+                    .map(codeDTO -> hsCodeRepository.findByHsCode(codeDTO.hscode())
+                            .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + codeDTO.hscode())))
+                    .forEach(resolvedHsCodes::add);
         } else if (dto.hsCode() != null && dto.hsCode().hscode() != null && !dto.hsCode().hscode().isBlank()) {
             HsCode hs = hsCodeRepository.findByHsCode(dto.hsCode().hscode())
                     .orElseThrow(() -> new IllegalArgumentException("Invalid HS Code: " + dto.hsCode().hscode()));
             resolvedHsCodes.add(hs);
         }
 
-        if (tariff.isAppliesToAllHsCodes()) {
-            tariff.getHsCodes().clear();
-        } else {
-            if (resolvedHsCodes.isEmpty()) {
-                throw new IllegalArgumentException(
-                        "At least one HS code must be provided when appliesToAllHsCodes is false.");
-            }
-            tariff.setHsCodes(resolvedHsCodes);
-        }
+        return resolvedHsCodes;
+    }
 
+    private void validateHsCodes(Set<HsCode> resolvedHsCodes) {
+        if (resolvedHsCodes.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "At least one HS code must be provided when appliesToAllHsCodes is false.");
+        }
+    }
+
+    private void setCountryFields(TariffDTO dto, Tariff tariff) {
         if (dto.originCountry() != null) {
             Country origin = countryRepository.findByIsocode(dto.originCountry().getIsocode())
                     .orElseThrow(() -> new IllegalArgumentException("Invalid origin country: " + dto.originCountry()));
@@ -122,7 +123,21 @@ public class TariffController {
                     () -> new IllegalArgumentException("Invalid destination country: " + dto.destinationCountry()));
             tariff.setDestinationCountry(dest);
         }
+    }
 
+    // Helper method to convert TariffDTO to Tariff entity
+    private Tariff fromDTO(TariffDTO dto) {
+        Tariff tariff = mapBasicFields(dto);
+        Set<HsCode> resolvedHsCodes = resolveHsCodes(dto);
+
+        if (tariff.isAppliesToAllHsCodes()) {
+            tariff.getHsCodes().clear();
+        } else {
+            validateHsCodes(resolvedHsCodes);
+            tariff.setHsCodes(resolvedHsCodes);
+        }
+
+        setCountryFields(dto, tariff);
         return tariff;
     }
 
