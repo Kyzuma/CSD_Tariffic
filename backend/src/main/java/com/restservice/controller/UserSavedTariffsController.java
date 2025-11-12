@@ -31,7 +31,7 @@ import jakarta.validation.Valid;
 @Tag(name = "User Saved Tariffs", description = "Manage saved tariffs for users")
 public class UserSavedTariffsController {
 
-    private static final Logger log = LoggerFactory.getLogger(UserSavedTariffsController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(UserSavedTariffsController.class);
 
     private final UserSavedTariffsService service;
 
@@ -62,7 +62,7 @@ public class UserSavedTariffsController {
     @PostMapping
     @Operation(summary = "Create a saved custom tariff for a user")
     public ResponseEntity<UserSavedTariffs> create(@Valid @RequestBody UserSavedTariffs body) {
-        log.info("Received UserSavedTariffs: {}", body);
+        LOG.info("Received UserSavedTariffs: {}", body);
         UserSavedTariffs created = service.create(body);
         return ResponseEntity.status(201).body(created);
     }

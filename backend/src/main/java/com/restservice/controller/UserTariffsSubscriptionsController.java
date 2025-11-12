@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "User Tariff Subscriptions", description = "Manage user subscriptions to tariffs")
 public class UserTariffsSubscriptionsController {
 
-    private static final Logger log = LoggerFactory.getLogger(UserTariffsSubscriptionsController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(UserTariffsSubscriptionsController.class);
 
     private final UserTariffsSubscriptionsService userTariffsSubscriptionsService;
 
@@ -58,9 +58,9 @@ public class UserTariffsSubscriptionsController {
     public ResponseEntity<List<UserTariffsSubscriptions>> getUserSubscriptions(
             @RequestBody Map<String, String> request) {
         String userId = request.get("userId");
-        log.info("Getting user subscriptions for user: {}", userId);
+        LOG.info("Getting user subscriptions for user: {}", userId);
         List<UserTariffsSubscriptions> subscriptions = userTariffsSubscriptionsService.getUserSubscriptions(userId);
-        log.info("User subscriptions: {}", subscriptions);
+        LOG.info("User subscriptions: {}", subscriptions);
         return ResponseEntity.ok(subscriptions);
     }
 }

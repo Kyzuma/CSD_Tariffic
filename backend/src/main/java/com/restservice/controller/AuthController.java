@@ -310,27 +310,29 @@ public class AuthController {
             @CookieValue(name = COOKIE_ACCESS, required = false) String accessToken) {
         try {
             if (accessToken != null && !accessToken.isBlank()) {
-                try {
-                    cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
-                } catch (Exception e) {
-                    e.printStackTrace(); // keep going
-                }
+                safeGlobalSignOut(accessToken);
             }
+        } finally {
+            clearAllCookies(res); // always clear cookies
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    private void safeGlobalSignOut(String accessToken) {
+        try {
+            cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void clearAllCookies(HttpServletResponse res) {
+        try {
             clearCookie(res, COOKIE_ACCESS);
             clearCookie(res, COOKIE_REFRESH);
             clearCookie(res, COOKIE_ID);
             clearCookie(res, COOKIE_USERNAME);
-            return ResponseEntity.noContent().build();
-        } catch (Exception e) {
-            e.printStackTrace();
-            try {
-                clearCookie(res, COOKIE_ACCESS);
-                clearCookie(res, COOKIE_REFRESH);
-                clearCookie(res, COOKIE_ID);
-                clearCookie(res, COOKIE_USERNAME);
-            } catch (Exception ignored) {
-            }
-            return ResponseEntity.noContent().build();
+        } catch (Exception ignored) {
         }
     }
 
@@ -546,14 +548,11 @@ public class AuthController {
 
             cognito.confirmForgotPassword(req.build());
             return ResponseEntity.ok(new SimpleMessage("Password has been reset."));
-        } catch (ExpiredCodeException | CodeMismatchException e) {
+        } catch (ExpiredCodeException | CodeMismatchException | UserNotFoundException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Invalid or expired code."));
         } catch (InvalidPasswordException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new SimpleMessage("Password does not meet policy: " + e.awsErrorDetails().errorMessage()));
-        } catch (UserNotFoundException e) {
-            // Avoid enumerating users: reply with same generic error.
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Invalid or expired code."));
         } catch (CognitoIdentityProviderException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new SimpleMessage("Confirm reset failed: " + e.awsErrorDetails().errorMessage()));
