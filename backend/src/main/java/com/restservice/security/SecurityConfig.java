@@ -32,7 +32,8 @@ public class SecurityConfig {
             var cfg = new CorsConfiguration();
             // TODO: set your frontend origin(s)
             cfg.setAllowedOrigins(
-                    List.of("http://localhost:5173", "http://localhost:3000", "https://tariff.kainoaho.com"));
+                    List.of("http://localhost:5173", "http://localhost:3000", "https://tariff.kainoaho.com",
+                            "https://trade-term-hub.kainoaho.com", "http://trade-term-hub.kainoaho.com"));
             cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
             cfg.setAllowedHeaders(List.of("*"));
             cfg.setAllowCredentials(true); // needed if you send cookies cross-site
