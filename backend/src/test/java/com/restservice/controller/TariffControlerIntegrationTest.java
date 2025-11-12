@@ -1,16 +1,22 @@
 package com.restservice.controller;
 
-import static io.restassured.RestAssured.*;
-import static org.hamcrest.Matchers.*;
-
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
+import static org.hamcrest.Matchers.notNullValue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 
 @DisplayName("Tariff Controller Integration Tests")
-public class TariffControlerIntegrationTest extends BaseIntegrationTest {
+class TariffControlerIntegrationTest extends BaseIntegrationTest {
 
     @Test
     @DisplayName("Should return all tariffs with pagination when requesting public endpoint")

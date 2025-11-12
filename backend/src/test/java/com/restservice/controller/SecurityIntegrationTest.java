@@ -1,11 +1,10 @@
 package com.restservice.controller;
 
-import static io.restassured.RestAssured.*;
-import static org.hamcrest.Matchers.*;
-
+import static org.hamcrest.Matchers.notNullValue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static io.restassured.RestAssured.given;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 
@@ -30,7 +29,7 @@ import io.restassured.response.Response;
  * performed
  */
 @DisplayName("Security Integration Tests")
-public class SecurityIntegrationTest extends BaseSecurityIntegrationTest {
+class SecurityIntegrationTest extends BaseSecurityIntegrationTest {
 
     // ========== Testing Public Endpoints ==========
 

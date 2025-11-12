@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminAddUserToGroupRequest;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminCreateUserRequest;
@@ -106,7 +106,7 @@ public class AdminUserController {
 
     /* ===== List users ===== */
     @GetMapping
-    public ResponseEntity<?> listUsers(@RequestParam(required = false) String filter,
+    public ResponseEntity<Object> listUsers(@RequestParam(required = false) String filter,
             @RequestParam(required = false, defaultValue = "50") Integer limit,
             @RequestParam(required = false) String paginationToken,
             @RequestParam(required = false, defaultValue = "true") boolean includeGroups) {
@@ -135,7 +135,7 @@ public class AdminUserController {
 
     /* ===== Get user ===== */
     @GetMapping("/{username}")
-    public ResponseEntity<?> getUser(@PathVariable String username,
+    public ResponseEntity<Object> getUser(@PathVariable String username,
             @RequestParam(required = false, defaultValue = "true") boolean includeGroups) {
         try {
             AdminGetUserResponse resp = cognito
@@ -178,7 +178,8 @@ public class AdminUserController {
 
     /* ===== Update attributes ===== */
     @PutMapping("/{username}/attributes")
-    public ResponseEntity<?> updateAttributes(@PathVariable String username, @RequestBody UpdateAttrsRequest req) {
+    public ResponseEntity<SimpleMessage> updateAttributes(@PathVariable String username,
+            @RequestBody UpdateAttrsRequest req) {
         if (req == null || req.attributes() == null || req.attributes().isEmpty()) {
             return ResponseEntity.badRequest().body(new SimpleMessage("No attributes provided"));
         }
@@ -199,7 +200,7 @@ public class AdminUserController {
 
     /* ===== Enable / Disable ===== */
     @PostMapping("/{username}/enable")
-    public ResponseEntity<?> enable(@PathVariable String username) {
+    public ResponseEntity<SimpleMessage> enable(@PathVariable String username) {
         try {
             cognito.adminEnableUser(AdminEnableUserRequest.builder().userPoolId(userPoolId).username(username).build());
             return ResponseEntity.ok(new SimpleMessage("User enabled"));
@@ -210,7 +211,7 @@ public class AdminUserController {
     }
 
     @PostMapping("/{username}/disable")
-    public ResponseEntity<?> disable(@PathVariable String username) {
+    public ResponseEntity<SimpleMessage> disable(@PathVariable String username) {
         try {
             cognito.adminDisableUser(
                     AdminDisableUserRequest.builder().userPoolId(userPoolId).username(username).build());
@@ -223,7 +224,7 @@ public class AdminUserController {
 
     /* ===== Admin-triggered reset: send code ===== */
     @PostMapping("/{username}/reset-password")
-    public ResponseEntity<?> sendResetPasswordMessage(@PathVariable String username) {
+    public ResponseEntity<SimpleMessage> sendResetPasswordMessage(@PathVariable String username) {
         try {
             cognito.adminResetUserPassword(
                     AdminResetUserPasswordRequest.builder().userPoolId(userPoolId).username(username).build());
@@ -234,77 +235,106 @@ public class AdminUserController {
         }
     }
 
+    private ResponseEntity<Object> validateCreateUserRequest(CreateUserRequest req) {
+        if (req == null || req.username() == null || req.username().isBlank()) {
+            return ResponseEntity.badRequest().body(new SimpleMessage("username is required"));
+        }
+        if (req.email() == null || req.email().isBlank()) {
+            return ResponseEntity.badRequest().body(new SimpleMessage("email is required"));
+        }
+        return null;
+    }
+
+    private List<AttributeType> buildUserAttributes(CreateUserRequest req) {
+        List<AttributeType> attrs = new ArrayList<>();
+        attrs.add(AttributeType.builder().name("email").value(req.email()).build());
+        attrs.add(AttributeType.builder().name("email_verified").value("true").build());
+
+        if (req.phoneNumber() != null && !req.phoneNumber().isBlank()) {
+            attrs.add(AttributeType.builder().name("phone_number").value(req.phoneNumber()).build());
+        }
+
+        if (req.attributes() != null) {
+            req.attributes().forEach((k, v) -> {
+                if (v != null && !v.isBlank()) {
+                    attrs.add(AttributeType.builder().name(k).value(v).build());
+                }
+            });
+        }
+
+        return attrs;
+    }
+
+    private AdminCreateUserResponse createCognitoUser(CreateUserRequest req, List<AttributeType> attrs) {
+        AdminCreateUserRequest request = AdminCreateUserRequest.builder().userPoolId(userPoolId)
+                .username(req.username()).userAttributes(attrs).desiredDeliveryMediums(DeliveryMediumType.EMAIL)
+                .build();
+
+        return cognito.adminCreateUser(request);
+    }
+
+    private void assignUserRoleIfNeeded(CreateUserRequest req) {
+        String role = Optional.ofNullable(req.role()).orElse("").trim();
+        if (!role.isEmpty() && !"user".equalsIgnoreCase(role)) {
+            cognito.adminAddUserToGroup(AdminAddUserToGroupRequest.builder().userPoolId(userPoolId)
+                    .username(req.username()).groupName(role).build());
+        }
+    }
+
+    private Map<String, Object> buildUserSummary(CreateUserRequest req, AdminCreateUserResponse created) {
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("username", created.user().username());
+        summary.put("enabled", Boolean.TRUE.equals(created.user().enabled()));
+        summary.put("status", created.user().userStatusAsString());
+
+        Map<String, String> attributes = Optional.ofNullable(created.user().attributes()).orElseGet(List::of).stream()
+                .collect(Collectors.toMap(AttributeType::name, AttributeType::value, (a, b) -> a, LinkedHashMap::new));
+        summary.put("attributes", attributes);
+
+        appendGroupInfo(req, summary);
+
+        summary.put("emailVerified", true);
+        summary.put("invitationSuppressed", false);
+        summary.put("deliveryMedium", "EMAIL");
+        summary.put("passwordDeliveredBy", "EMAIL");
+        summary.put("passwordSet", false);
+
+        return summary;
+    }
+
+    private void appendGroupInfo(CreateUserRequest req, Map<String, Object> summary) {
+        String role = Optional.ofNullable(req.role()).orElse("user").trim();
+
+        try {
+            AdminListGroupsForUserResponse groupsResponse = cognito.adminListGroupsForUser(AdminListGroupsForUserRequest
+                    .builder().userPoolId(userPoolId).username(req.username()).limit(60).build());
+
+            List<String> groups = Optional.ofNullable(groupsResponse.groups()).orElseGet(List::of).stream()
+                    .map(GroupType::groupName).toList();
+
+            summary.put("groups", groups);
+            summary.put("role", groups.stream().findFirst().orElse("user").toLowerCase());
+
+        } catch (CognitoIdentityProviderException ignored) {
+            summary.put("groups", List.of(role.isEmpty() ? "user" : role));
+            summary.put("role", role.isEmpty() ? "user" : role.toLowerCase());
+        }
+    }
+
     /* ===== Create user (Cognito emails temp password) ===== */
     @PostMapping
-    public ResponseEntity<?> createUser(@RequestBody CreateUserRequest req) {
+    public ResponseEntity<Object> createUser(@RequestBody CreateUserRequest req) {
         try {
-            if (req == null || req.username() == null || req.username().isBlank()) {
-                return ResponseEntity.badRequest().body(new SimpleMessage("username is required"));
-            }
-            if (req.email() == null || req.email().isBlank()) {
-                return ResponseEntity.badRequest().body(new SimpleMessage("email is required"));
+            ResponseEntity<Object> validationError = validateCreateUserRequest(req);
+            if (validationError != null) {
+                return validationError;
             }
 
-            List<AttributeType> attrs = new ArrayList<>();
-            attrs.add(AttributeType.builder().name("email").value(req.email()).build());
-            attrs.add(AttributeType.builder().name("email_verified").value("true").build());
+            List<AttributeType> attrs = buildUserAttributes(req);
+            AdminCreateUserResponse created = createCognitoUser(req, attrs);
+            assignUserRoleIfNeeded(req);
 
-            if (req.phoneNumber() != null && !req.phoneNumber().isBlank()) {
-                attrs.add(AttributeType.builder().name("phone_number").value(req.phoneNumber()).build());
-            }
-            if (req.attributes() != null) {
-                req.attributes().forEach((k, v) -> {
-                    if (v != null && !v.isBlank()) {
-                        attrs.add(AttributeType.builder().name(k).value(v).build());
-                    }
-                });
-            }
-
-            AdminCreateUserRequest.Builder create = AdminCreateUserRequest.builder().userPoolId(userPoolId)
-                    .username(req.username()).userAttributes(attrs).desiredDeliveryMediums(DeliveryMediumType.EMAIL);
-
-            AdminCreateUserResponse created = cognito.adminCreateUser(create.build());
-
-            // Add to group only if role is provided and not "user"
-            String role = Optional.ofNullable(req.role()).orElse("").trim();
-            if (!role.isEmpty() && !"user".equalsIgnoreCase(role)) {
-                cognito.adminAddUserToGroup(AdminAddUserToGroupRequest.builder().userPoolId(userPoolId)
-                        .username(req.username()).groupName(role).build());
-            }
-
-            Map<String, Object> summary = new LinkedHashMap<>();
-            summary.put("username", created.user().username());
-            summary.put("enabled", Boolean.TRUE.equals(created.user().enabled()));
-            summary.put("status", created.user().userStatusAsString());
-
-            Map<String, String> outAttrs = Optional.ofNullable(created.user().attributes()).orElseGet(List::of).stream()
-                    .collect(Collectors.toMap(AttributeType::name, AttributeType::value, (a, b) -> a,
-                            LinkedHashMap::new));
-            summary.put("attributes", outAttrs);
-
-            try {
-                AdminListGroupsForUserResponse gr = cognito.adminListGroupsForUser(AdminListGroupsForUserRequest
-                        .builder().userPoolId(userPoolId).username(req.username()).limit(60).build());
-                List<String> groups = Optional.ofNullable(gr.groups()).orElseGet(List::of).stream()
-                        .map(GroupType::groupName).toList();
-                summary.put("groups", groups);
-                summary.put("role", groups.stream().findFirst().orElse("user").toLowerCase());
-            } catch (CognitoIdentityProviderException ignored) {
-                if (!role.isEmpty() && !"user".equalsIgnoreCase(role)) {
-                    summary.put("groups", List.of(role));
-                    summary.put("role", role.toLowerCase());
-                } else {
-                    summary.put("groups", List.of());
-                    summary.put("role", "user");
-                }
-            }
-
-            summary.put("emailVerified", true);
-            summary.put("invitationSuppressed", false);
-            summary.put("deliveryMedium", "EMAIL");
-            summary.put("passwordDeliveredBy", "EMAIL");
-            summary.put("passwordSet", false);
-
+            Map<String, Object> summary = buildUserSummary(req, created);
             return ResponseEntity.status(HttpStatus.CREATED).body(summary);
 
         } catch (UsernameExistsException e) {

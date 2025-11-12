@@ -1,29 +1,5 @@
 package com.restservice.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtException;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PutMapping;
-
-import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.*;
-
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
@@ -33,6 +9,52 @@ import java.util.stream.Collectors;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AuthFlowType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AuthenticationResultType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ChallengeNameType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.CodeMismatchException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.CognitoIdentityProviderException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmForgotPasswordRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ConfirmSignUpRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ExpiredCodeException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ForgotPasswordRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.GlobalSignOutRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.InitiateAuthResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.InvalidParameterException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.InvalidPasswordException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.LimitExceededException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.NotAuthorizedException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.PasswordResetRequiredException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.RespondToAuthChallengeResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.SignUpResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UpdateUserAttributesRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UserNotFoundException;
 
 @RestController
 @RequestMapping("/auth")
@@ -142,7 +164,8 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Authenticate a user with Cognito user/password")
-    public ResponseEntity<?> login(@RequestBody LoginRequest reqBody, HttpServletRequest req, HttpServletResponse res) {
+    public ResponseEntity<Object> login(@RequestBody LoginRequest reqBody, HttpServletRequest req,
+            HttpServletResponse res) {
         try {
             Map<String, String> authParams = new HashMap<>();
             authParams.put("USERNAME", reqBody.username());
@@ -168,7 +191,7 @@ public class AuthController {
             setCookie(req, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
 
             String rtLogin = ar.refreshToken();
-            if (rtLogin != null && rtLogin.length() > 0) {
+            if (rtLogin != null && !rtLogin.isEmpty()) {
                 setCookie(req, res, COOKIE_REFRESH, rtLogin, (int) Duration.ofDays(14).toSeconds(), true);
             }
 
@@ -189,7 +212,7 @@ public class AuthController {
 
     @PostMapping("/challenge/mfa")
     @Operation(summary = "Complete the MFA challenge for pending logins")
-    public ResponseEntity<?> mfa(@RequestBody ChallengeRequest reqBody, HttpServletRequest req,
+    public ResponseEntity<Object> mfa(@RequestBody ChallengeRequest reqBody, HttpServletRequest req,
             HttpServletResponse res) {
         try {
             Map<String, String> challengeResponses = new HashMap<>();
@@ -208,7 +231,7 @@ public class AuthController {
             setCookie(req, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
 
             String rtMfa = ar.refreshToken();
-            if (rtMfa != null && rtMfa.length() > 0) {
+            if (rtMfa != null && !rtMfa.isEmpty()) {
                 setCookie(req, res, COOKIE_REFRESH, rtMfa, (int) Duration.ofDays(14).toSeconds(), true);
             }
 
@@ -228,14 +251,15 @@ public class AuthController {
 
     @PostMapping("/refresh")
     @Operation(summary = "Refresh an access token using a refresh token")
-    public ResponseEntity<?> refresh(@CookieValue(name = COOKIE_REFRESH, required = false) String refreshFromCookie,
+    public ResponseEntity<Object> refresh(
+            @CookieValue(name = COOKIE_REFRESH, required = false) String refreshFromCookie,
             @CookieValue(name = COOKIE_USERNAME, required = false) String usernameFromCookie,
             @RequestBody(required = false) RefreshRequest body, HttpServletRequest req, HttpServletResponse res) {
         String refreshToken = refreshFromCookie != null
                 ? refreshFromCookie
                 : (body != null ? body.refreshToken() : null);
 
-        if (refreshToken == null || refreshToken.trim().length() == 0) {
+        if (refreshToken == null || refreshToken.trim().isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Missing refresh token"));
         }
 
@@ -264,7 +288,7 @@ public class AuthController {
             setCookie(req, res, COOKIE_ACCESS, ar.accessToken(), ar.expiresIn(), true);
 
             String rtRef = ar.refreshToken();
-            if (rtRef != null && rtRef.length() > 0) {
+            if (rtRef != null && !rtRef.isEmpty()) {
                 setCookie(req, res, COOKIE_REFRESH, rtRef, (int) Duration.ofDays(14).toSeconds(), true);
             }
 
@@ -286,33 +310,35 @@ public class AuthController {
             @CookieValue(name = COOKIE_ACCESS, required = false) String accessToken) {
         try {
             if (accessToken != null && !accessToken.isBlank()) {
-                try {
-                    cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
-                } catch (Exception e) {
-                    e.printStackTrace(); // keep going
-                }
+                safeGlobalSignOut(accessToken);
             }
+        } finally {
+            clearAllCookies(res); // always clear cookies
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    private void safeGlobalSignOut(String accessToken) {
+        try {
+            cognito.globalSignOut(GlobalSignOutRequest.builder().accessToken(accessToken).build());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void clearAllCookies(HttpServletResponse res) {
+        try {
             clearCookie(res, COOKIE_ACCESS);
             clearCookie(res, COOKIE_REFRESH);
             clearCookie(res, COOKIE_ID);
             clearCookie(res, COOKIE_USERNAME);
-            return ResponseEntity.noContent().build();
-        } catch (Exception e) {
-            e.printStackTrace();
-            try {
-                clearCookie(res, COOKIE_ACCESS);
-                clearCookie(res, COOKIE_REFRESH);
-                clearCookie(res, COOKIE_ID);
-                clearCookie(res, COOKIE_USERNAME);
-            } catch (Exception ignored) {
-            }
-            return ResponseEntity.noContent().build();
+        } catch (Exception ignored) {
         }
     }
 
     @GetMapping("/me")
     @Operation(summary = "Return decoded details for the current user")
-    public ResponseEntity<?> me(HttpServletRequest request) {
+    public ResponseEntity<Object> me(HttpServletRequest request) {
         // Manually extract ID token from cookie
         String idToken = extractIdTokenFromCookie(request);
 
@@ -351,7 +377,7 @@ public class AuthController {
     // Handle the NEW_PASSWORD_REQUIRED challenge
     @PostMapping("/challenge/new-password")
     @Operation(summary = "Complete the new password required challenge")
-    public ResponseEntity<?> newPassword(@RequestBody NewPasswordRequest req, HttpServletRequest httpReq,
+    public ResponseEntity<Object> newPassword(@RequestBody NewPasswordRequest req, HttpServletRequest httpReq,
             HttpServletResponse res) {
         try {
             Map<String, String> responses = new HashMap<>();
@@ -395,7 +421,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Register a new Cognito user")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest req) {
+    public ResponseEntity<Object> register(@RequestBody RegisterRequest req) {
         try {
             // Build user attributes
             java.util.List<AttributeType> attrs = new java.util.ArrayList<>();
@@ -451,7 +477,7 @@ public class AuthController {
 
     @PostMapping("/confirm")
     @Operation(summary = "Confirm a user's registration with a verification code")
-    public ResponseEntity<?> confirm(@RequestBody ConfirmRequest req) {
+    public ResponseEntity<SimpleMessage> confirm(@RequestBody ConfirmRequest req) {
         try {
             ConfirmSignUpRequest.Builder b = ConfirmSignUpRequest.builder().clientId(clientId).username(req.username())
                     .confirmationCode(req.code());
@@ -475,7 +501,7 @@ public class AuthController {
     // === NEW: Forgot password (send code) ===
     @PostMapping("/forgot")
     @Operation(summary = "Initiate the forgot password flow")
-    public ResponseEntity<?> forgot(@RequestBody ForgotRequest body) {
+    public ResponseEntity<SimpleMessage> forgot(@RequestBody ForgotRequest body) {
         if (body == null || body.username() == null || body.username().isBlank()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("username is required"));
         }
@@ -505,7 +531,7 @@ public class AuthController {
     // === NEW: Forgot password confirm (submit code + new password) ===
     @PostMapping("/forgot/confirm")
     @Operation(summary = "Confirm a password reset with the verification code")
-    public ResponseEntity<?> confirmForgot(@RequestBody ConfirmForgotRequest body) {
+    public ResponseEntity<SimpleMessage> confirmForgot(@RequestBody ConfirmForgotRequest body) {
         if (body == null || body.username() == null || body.username().isBlank() || body.code() == null
                 || body.code().isBlank() || body.newPassword() == null || body.newPassword().isBlank()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -522,14 +548,11 @@ public class AuthController {
 
             cognito.confirmForgotPassword(req.build());
             return ResponseEntity.ok(new SimpleMessage("Password has been reset."));
-        } catch (ExpiredCodeException | CodeMismatchException e) {
+        } catch (ExpiredCodeException | CodeMismatchException | UserNotFoundException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Invalid or expired code."));
         } catch (InvalidPasswordException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new SimpleMessage("Password does not meet policy: " + e.awsErrorDetails().errorMessage()));
-        } catch (UserNotFoundException e) {
-            // Avoid enumerating users: reply with same generic error.
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new SimpleMessage("Invalid or expired code."));
         } catch (CognitoIdentityProviderException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new SimpleMessage("Confirm reset failed: " + e.awsErrorDetails().errorMessage()));
@@ -538,7 +561,7 @@ public class AuthController {
 
     @PutMapping("/profile")
     @Operation(summary = "Update the current user's profile attributes")
-    public ResponseEntity<?> updateProfile(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
+    public ResponseEntity<Object> updateProfile(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
             @RequestBody ProfileUpdateRequest req) {
         if (accessToken == null || accessToken.isBlank()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new SimpleMessage("Missing access token"));
@@ -582,7 +605,8 @@ public class AuthController {
 
     @PutMapping("/password")
     @Operation(summary = "Change the current user's password")
-    public ResponseEntity<?> changePassword(@CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
+    public ResponseEntity<SimpleMessage> changePassword(
+            @CookieValue(name = COOKIE_ACCESS, required = false) String accessToken,
             @RequestBody ChangePasswordBody body) {
 
         if (accessToken == null || accessToken.isBlank()) {

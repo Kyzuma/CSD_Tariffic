@@ -2,11 +2,12 @@ package com.restservice.service;
 
 import java.util.List;
 
-import com.restservice.model.HsCodeFlat;
-import com.restservice.repository.HsCodeFlatRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.restservice.model.HsCodeFlat;
+import com.restservice.repository.HsCodeFlatRepository;
 
 @Service
 @Transactional(readOnly = true)
@@ -23,7 +24,7 @@ public class HsCodeCursorService {
      * return first window.
      */
     public List<HsCodeFlat> getWindow(String after, int size) {
-        int limit = Math.min(Math.max(size, 1), 200);
+        int limit = Math.clamp(size, 1, 200);
         var pageable = PageRequest.of(0, limit);
 
         if (after == null || after.isBlank()) {

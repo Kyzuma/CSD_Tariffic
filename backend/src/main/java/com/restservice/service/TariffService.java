@@ -42,7 +42,7 @@ public class TariffService {
 
     @Transactional
     public CursorPage<Tariff> getPublicPage(Integer cursor, int limit) {
-        int pageSize = Math.max(1, Math.min(limit, 200));
+        int pageSize = Math.clamp(limit, 1, 200);
         Pageable pageable = PageRequest.of(0, pageSize + 1, Sort.by(Sort.Direction.ASC, "tariffId"));
         List<Tariff> fetched = repo.findPageAfter(cursor, pageable);
 
@@ -117,9 +117,9 @@ public class TariffService {
         return null;
     }
 
-    // Delete selected tarrif by tarrif_id
-    public void delete(Integer tarrif_id) {
-        repo.deleteById(tarrif_id);
+    // Delete selected tarrif by tariffId
+    public void delete(Integer tariffId) {
+        repo.deleteById(tariffId);
     }
 
     public List<Tariff> findByHsCodeString(String hsCode) {
@@ -199,48 +199,65 @@ public class TariffService {
         return doCreateWithRules(newTariff, confirm);
     }
 
-    public Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
+    private void validateTariffBasics(Tariff newTariff) {
         if (newTariff == null || newTariff.getDestinationCountry() == null) {
             throw new IllegalArgumentException("Destination country is required for a trade term.");
         }
+    }
 
-        if (!newTariff.isAppliesToAllHsCodes()
-                && (newTariff.getHsCodes() == null || newTariff.getHsCodes().isEmpty())) {
-            throw new IllegalStateException("At least one HS code is required when appliesToAllHsCodes is false.");
-        }
-
-        if (newTariff.isAppliesToAllHsCodes() && newTariff.getHsCodes() != null) {
+    private void validateHsCodes(Tariff newTariff) {
+        if (!newTariff.isAppliesToAllHsCodes()) {
+            if (newTariff.getHsCodes() == null || newTariff.getHsCodes().isEmpty()) {
+                throw new IllegalStateException("At least one HS code is required when appliesToAllHsCodes is false.");
+            }
+        } else if (newTariff.getHsCodes() != null) {
             newTariff.getHsCodes().clear();
         }
+    }
 
+    private void normalizeTradeType(Tariff newTariff) {
         String normalizedType = tradeTermTypeService.requireExisting(newTariff.getType());
         newTariff.setType(normalizedType);
+    }
 
+    private void validateDates(Tariff newTariff) {
         if (newTariff.getEndDate() != null && !newTariff.getEndDate().isAfter(newTariff.getStartDate())) {
             throw new IllegalStateException("End date must be after start date for the new tariff.");
         }
+    }
 
-        List<Tariff> existing = Collections.emptyList();
+    private List<Tariff> findExistingTariffs(Tariff newTariff) {
         if (newTariff.getOriginCountry() != null && newTariff.getOriginCountry().getIsocode() != null) {
-            existing = repo.findByOriginIsoAndDestinationIso(newTariff.getOriginCountry().getIsocode(),
+            return repo.findByOriginIsoAndDestinationIso(newTariff.getOriginCountry().getIsocode(),
                     newTariff.getDestinationCountry().getIsocode());
-        } else if (newTariff.getDestinationCountry().getId() != null) {
-            existing = repo.findByDestinationCountryId(newTariff.getDestinationCountry().getId());
         }
+        if (newTariff.getDestinationCountry() != null && newTariff.getDestinationCountry().getId() != null) {
+            return repo.findByDestinationCountryId(newTariff.getDestinationCountry().getId());
+        }
+        return Collections.emptyList();
+    }
 
+    private void checkConflicts(List<Tariff> existing, Tariff newTariff, boolean confirm) {
         for (Tariff old : existing) {
             if (!overlapsOnHsCodes(old, newTariff)) {
                 continue;
             }
-            if (old.getEndDate() == null) {
-                if (!confirm) {
-                    throw new IllegalStateException(
-                            "Conflict detected: active tariff exists. Confirm to proceed with creation.");
-                }
+            if (old.getEndDate() == null && !confirm) {
+                throw new IllegalStateException(
+                        "Conflict detected: active tariff exists. Confirm to proceed with creation.");
             }
-            // Historical tariffs with end dates are allowed to overlap; keep for reference
-            // only.
         }
+    }
+
+    public Tariff doCreateWithRules(Tariff newTariff, boolean confirm) {
+        validateTariffBasics(newTariff);
+        validateHsCodes(newTariff);
+        normalizeTradeType(newTariff);
+        validateDates(newTariff);
+
+        List<Tariff> existing = findExistingTariffs(newTariff);
+        checkConflicts(existing, newTariff, confirm);
+
         return repo.save(newTariff);
     }
 
