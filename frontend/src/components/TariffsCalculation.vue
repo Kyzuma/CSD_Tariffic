@@ -436,81 +436,110 @@
                   >From location → To location</label
                 >
                 <div class="flex flex-col gap-2 sm:flex-row">
-                  <div class="relative flex-1">
-                    <select
-                      v-model="form.from"
+                  <div class="relative flex-1" ref="sourceRef" @click.stop>
+                    <input
+                      v-model="sourceQuery"
+                      type="text"
+                      :placeholder="(!sourceLocations || sourceLocations.length === 0) ? '⚠️ No bilateral trade terms found for selected HS code' : (form.from ? form.from.display : 'Select origin country')"
+                      :disabled="!sourceLocations || sourceLocations.length === 0"
                       class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
                       :class="[
                         !sourceLocations || sourceLocations.length === 0
                           ? 'border-amber-300 bg-amber-50 text-amber-600 cursor-not-allowed'
                           : 'border-slate-300',
                       ]"
-                      :disabled="
-                        !sourceLocations || sourceLocations.length === 0
-                      "
-                      @focus="setActiveStep('route')"
+                      @focus="() => { sourceOpen = true; setActiveStep('route'); }"
+                      @input="() => { sourceOpen = true; activeSourceIndex = -1 }"
+                      @keydown.down.prevent="moveSource(1)"
+                      @keydown.up.prevent="moveSource(-1)"
+                      @keydown.enter.prevent="chooseSource(activeSourceIndex)"
+                      @keydown.esc="sourceOpen = false"
+                      @blur="sourceOpen = false"
+                    />
+                    <button
+                      v-if="form.from || sourceQuery"
+                      class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
+                      type="button"
+                      aria-label="Clear origin"
+                      @mousedown.prevent
+                      @click="clearSource"
                     >
-                      <option
-                        value=""
-                        disabled
-                        selected
-                        v-if="!sourceLocations || sourceLocations.length === 0"
-                      >
-                        ⚠️ No bilateral trade terms found for selected HS code
-                      </option>
-                      <option value="" disabled selected v-else>
-                        Select origin country
-                      </option>
-                      <option
-                        v-for="loc in sourceLocations"
-                        :key="loc.id"
-                        :value="loc"
-                        :style="getOriginOptionStyle(loc.isocode)"
-                      >
-                        {{ loc.display }}
-                      </option>
-                    </select>
+                      &times;
+                    </button>
+
+                    <div
+                      v-if="sourceOpen"
+                      class="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow"
+                      @mousedown.prevent
+                    >
+                      <div v-if="!filteredSourceLocations.length" class="px-3 py-2 text-xs text-slate-500">No matches found</div>
+                      <ul v-else>
+                        <li
+                          v-for="(loc, index) in filteredSourceLocations"
+                          :key="loc.id"
+                          class="cursor-pointer px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                          :class="index === activeSourceIndex ? 'bg-slate-50' : ''"
+                          @mouseenter="activeSourceIndex = index"
+                          @click="selectSource(loc)"
+                        >
+                          {{ loc.display }}
+                          <span class="text-slate-400">({{ loc.isocode }})</span>
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                   <div class="grid place-items-center text-slate-500">→</div>
-                  <div class="relative flex-1">
-                    <select
-                      v-model="form.to"
+                  <div class="relative flex-1" ref="destinationRef" @click.stop>
+                    <input
+                      v-model="destQuery"
+                      type="text"
+                      :placeholder="(!destinationLocations || destinationLocations.length === 0) ? '⚠️ No bilateral trade terms found for selected HS code' : (form.to ? form.to.display : 'Select destination country')"
+                      :disabled="!destinationLocations || destinationLocations.length === 0"
                       class="w-full rounded-xl border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-400"
                       :class="[
-                        !destinationLocations ||
-                        destinationLocations.length === 0
+                        !destinationLocations || destinationLocations.length === 0
                           ? 'border-amber-300 bg-amber-50 text-amber-600 cursor-not-allowed'
                           : 'border-slate-300',
                       ]"
-                      :disabled="
-                        !destinationLocations ||
-                        destinationLocations.length === 0
-                      "
-                      @focus="setActiveStep('route')"
+                      @focus="() => { destOpen = true; setActiveStep('route'); }"
+                      @input="() => { destOpen = true; activeDestIndex = -1 }"
+                      @keydown.down.prevent="moveDest(1)"
+                      @keydown.up.prevent="moveDest(-1)"
+                      @keydown.enter.prevent="chooseDest(activeDestIndex)"
+                      @keydown.esc="destOpen = false"
+                      @blur="destOpen = false"
+                    />
+                    <button
+                      v-if="form.to || destQuery"
+                      class="absolute inset-y-0 right-2 flex items-center text-lg text-slate-400 hover:text-slate-600"
+                      type="button"
+                      aria-label="Clear destination"
+                      @mousedown.prevent
+                      @click="clearDest"
                     >
-                      <option
-                        value=""
-                        disabled
-                        selected
-                        v-if="
-                          !destinationLocations ||
-                          destinationLocations.length === 0
-                        "
-                      >
-                        ⚠️ No bilateral trade terms found for selected HS code
-                      </option>
-                      <option value="" disabled selected v-else>
-                        Select destination country
-                      </option>
-                      <option
-                        v-for="loc in destinationLocations"
-                        :key="loc.id"
-                        :value="loc"
-                        :style="getDestinationOptionStyle(loc.isocode)"
-                      >
-                        {{ loc.display }}
-                      </option>
-                    </select>
+                      &times;
+                    </button>
+
+                    <div
+                      v-if="destOpen"
+                      class="absolute z-30 mt-1 max-h-56 w-full overflow-auto rounded-xl border border-slate-200 bg-white shadow"
+                      @mousedown.prevent
+                    >
+                      <div v-if="!filteredDestinationLocations.length" class="px-3 py-2 text-xs text-slate-500">No matches found</div>
+                      <ul v-else>
+                        <li
+                          v-for="(loc, index) in filteredDestinationLocations"
+                          :key="loc.id"
+                          class="cursor-pointer px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                          :class="index === activeDestIndex ? 'bg-slate-50' : ''"
+                          @mouseenter="activeDestIndex = index"
+                          @click="selectDest(loc)"
+                        >
+                          {{ loc.display }}
+                          <span class="text-slate-400">({{ loc.isocode }})</span>
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                 </div>
                 <p
@@ -532,13 +561,7 @@
                   No active bilateral trade terms found for this HS code
                   combination. Please select a different HS code.
                 </p>
-                <button
-                  v-if="form.from || form.to"
-                  class="mt-2 text-xs text-slate-400 hover:text-slate-600"
-                  @click="clearCountries"
-                >
-                  Clear selections
-                </button>
+                <!-- "Clear selections" removed: clearing handled by save and explicit clear buttons in inputs -->
               </div>
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-600"
@@ -1163,11 +1186,22 @@ const applySourceLocationOrder = () => {
     sourceLocations.value = [];
     return;
   }
+  // Only show source locations that have bilateral charges.
+  // Use activeSourceHighlights (filtered by selected destination) when present,
+  // otherwise fall back to the base set collected from available tariffs.
   const priority = activeSourceHighlights.value ?? baseSourceHighlights.value;
-  sourceLocations.value = prioritizeLocationsByIso(
-    allLocations.value,
-    priority,
+  if (!priority || !(priority instanceof Set) || priority.size === 0) {
+    // No bilateral-charge sources available -> empty dropdown.
+    sourceLocations.value = [];
+    return;
+  }
+
+  // Filter all locations down to only those with bilateral charge isocodes,
+  // then prioritise the resulting list so highlighted isocodes come first.
+  const filtered = allLocations.value.filter((loc) =>
+    Boolean(loc?.isocode) && priority.has(loc.isocode),
   );
+  sourceLocations.value = prioritizeLocationsByIso(filtered, priority);
 };
 
 const applyDestinationLocationOrder = () => {
@@ -1175,12 +1209,124 @@ const applyDestinationLocationOrder = () => {
     destinationLocations.value = [];
     return;
   }
+  // Only show destination locations that have bilateral charges.
   const priority =
     activeDestinationHighlights.value ?? baseDestinationHighlights.value;
-  destinationLocations.value = prioritizeLocationsByIso(
-    allLocations.value,
-    priority,
+  if (!priority || !(priority instanceof Set) || priority.size === 0) {
+    // No bilateral-charge destinations available -> empty dropdown.
+    destinationLocations.value = [];
+    return;
+  }
+
+  const filtered = allLocations.value.filter((loc) =>
+    Boolean(loc?.isocode) && priority.has(loc.isocode),
   );
+  destinationLocations.value = prioritizeLocationsByIso(filtered, priority);
+};
+
+// Searchable dropdown state for origin/destination (autocomplete behavior)
+const sourceRef = ref(null);
+const destinationRef = ref(null);
+const sourceQuery = ref("");
+const sourceOpen = ref(false);
+const activeSourceIndex = ref(-1);
+
+const destQuery = ref("");
+const destOpen = ref(false);
+const activeDestIndex = ref(-1);
+
+const filteredSourceLocations = computed(() => {
+  const q = String(sourceQuery.value || "").trim().toLowerCase();
+  const list = Array.isArray(sourceLocations.value) ? sourceLocations.value : [];
+  if (!q) return list;
+  return list.filter(
+    (l) =>
+      (l.display || "").toLowerCase().includes(q) ||
+      (l.name || "").toLowerCase().includes(q) ||
+      (l.isocode || "").toLowerCase().includes(q),
+  );
+});
+
+const filteredDestinationLocations = computed(() => {
+  const q = String(destQuery.value || "").trim().toLowerCase();
+  const list = Array.isArray(destinationLocations.value) ? destinationLocations.value : [];
+  if (!q) return list;
+  return list.filter(
+    (l) =>
+      (l.display || "").toLowerCase().includes(q) ||
+      (l.name || "").toLowerCase().includes(q) ||
+      (l.isocode || "").toLowerCase().includes(q),
+  );
+});
+
+const moveSource = (step) => {
+  const list = filteredSourceLocations.value;
+  if (!list.length) return;
+  activeSourceIndex.value = (
+    (activeSourceIndex.value + step + list.length) % list.length
+  );
+};
+
+const chooseSource = (index) => {
+  if (index < 0 || index >= filteredSourceLocations.value.length) return;
+  selectSource(filteredSourceLocations.value[index]);
+};
+
+const selectSource = (loc) => {
+  if (!loc) return;
+  form.from = loc;
+  sourceQuery.value = loc.display || `${loc.isocode} ${loc.name}`;
+  sourceOpen.value = false;
+  activeSourceIndex.value = -1;
+  // Update dependent lists/rates immediately
+  try {
+    filterDestinationsBySource(getIso(loc));
+    updateTariffRate(getIso(loc), getIso(form.to));
+  } catch (e) {
+    // ignore
+  }
+};
+
+const clearSource = () => {
+  form.from = "";
+  sourceQuery.value = "";
+  sourceOpen.value = false;
+  activeSourceIndex.value = -1;
+};
+
+const moveDest = (step) => {
+  const list = filteredDestinationLocations.value;
+  if (!list.length) return;
+  activeDestIndex.value = (
+    (activeDestIndex.value + step + list.length) % list.length
+  );
+};
+
+const chooseDest = (index) => {
+  if (index < 0 || index >= filteredDestinationLocations.value.length) return;
+  selectDest(filteredDestinationLocations.value[index]);
+};
+
+const selectDest = (loc) => {
+  if (!loc) return;
+  form.to = loc;
+  destQuery.value = loc.display || `${loc.isocode} ${loc.name}`;
+  destOpen.value = false;
+  activeDestIndex.value = -1;
+  try {
+    filterSourcesByDestination(getIso(loc));
+    updateTariffRate(getIso(form.from), getIso(loc));
+    fetchVatRateByDestination(getIso(loc));
+  } catch (e) {
+    // ignore
+  }
+};
+
+const clearDest = () => {
+  form.to = "";
+  destQuery.value = "";
+  destOpen.value = false;
+  activeDestIndex.value = -1;
 };
 
 const hasOriginCharges = (iso) => {
@@ -2129,6 +2275,8 @@ const onDocClick = (e) => {
   if (!chapterRef.value?.contains(t)) open.chapter = false;
   if (!headingRef.value?.contains(t)) open.heading = false;
   if (!subheadingRef.value?.contains(t)) open.subheading = false;
+  if (!sourceRef.value?.contains(t)) sourceOpen.value = false;
+  if (!destinationRef.value?.contains(t)) destOpen.value = false;
 };
 // #endregion
 
