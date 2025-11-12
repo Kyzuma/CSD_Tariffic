@@ -3,8 +3,6 @@ package com.restservice.controller;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,8 +20,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/usertariffssubscriptions")
 @Tag(name = "User Tariff Subscriptions", description = "Manage user subscriptions to tariffs")
 public class UserTariffsSubscriptionsController {
-
-    private static final Logger LOG = LoggerFactory.getLogger(UserTariffsSubscriptionsController.class);
 
     private final UserTariffsSubscriptionsService userTariffsSubscriptionsService;
 
@@ -58,9 +54,7 @@ public class UserTariffsSubscriptionsController {
     public ResponseEntity<List<UserTariffsSubscriptions>> getUserSubscriptions(
             @RequestBody Map<String, String> request) {
         String userId = request.get("userId");
-        LOG.info("Getting user subscriptions for user: {}", userId);
         List<UserTariffsSubscriptions> subscriptions = userTariffsSubscriptionsService.getUserSubscriptions(userId);
-        LOG.info("User subscriptions: {}", subscriptions);
         return ResponseEntity.ok(subscriptions);
     }
 }

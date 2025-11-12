@@ -273,7 +273,7 @@ public class AdminUserController {
         return cognito.adminCreateUser(request);
     }
 
-    private void assignUserRoleIfNeeded(CreateUserRequest req, AdminCreateUserResponse created) {
+    private void assignUserRoleIfNeeded(CreateUserRequest req) {
         String role = Optional.ofNullable(req.role()).orElse("").trim();
         if (!role.isEmpty() && !"user".equalsIgnoreCase(role)) {
             cognito.adminAddUserToGroup(AdminAddUserToGroupRequest.builder().userPoolId(userPoolId)
@@ -332,7 +332,7 @@ public class AdminUserController {
 
             List<AttributeType> attrs = buildUserAttributes(req);
             AdminCreateUserResponse created = createCognitoUser(req, attrs);
-            assignUserRoleIfNeeded(req, created);
+            assignUserRoleIfNeeded(req);
 
             Map<String, Object> summary = buildUserSummary(req, created);
             return ResponseEntity.status(HttpStatus.CREATED).body(summary);
