@@ -2256,8 +2256,9 @@ const clearSubheading = () => {
 };
 
 const clearCountries = () => {
-  form.from = "";
-  form.to = "";
+  // Clear selection objects and autocomplete UI state
+  clearSource();
+  clearDest();
   selectedTariff.value = null;
   vatRate.value = 0;
   resetChargeBreakdown();
@@ -2390,6 +2391,9 @@ const clearForm = () => {
 
   // Clear location data
   vatRate.value = 0;
+  // Clear autocomplete queries / UI
+  clearSource();
+  clearDest();
   resetRouteOptions();
   resetChargeBreakdown();
   chargeLoading.value = false;
