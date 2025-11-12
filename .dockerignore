@@ -1,0 +1,39 @@
+# Git files
+.git
+.gitignore
+.gitattributes
+
+# IDE files
+.idea
+.vscode
+*.swp
+*.swo
+*.swn
+
+# Build artifacts (will be copied explicitly when needed)
+*/target
+*/__pycache__
+*.pyc
+
+# Environment files (will be used via env_file in docker-compose)
+.env*
+!example.env
+
+# Documentation
+*.md
+README.md
+
+# CI/CD
+.github
+hooks
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp
+temp

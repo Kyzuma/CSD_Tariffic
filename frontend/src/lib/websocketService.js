@@ -12,7 +12,7 @@ export function connectWebSocket(userId) {
     }
 
     // Create SockJS connection
-    const socket = new SockJS("http://localhost:8081/ws");
+    const socket = new SockJS(import.meta.env.VITE_NOTIFICATION_WS_URL);
 
     // Create STOMP client
     stompClient = new Client({

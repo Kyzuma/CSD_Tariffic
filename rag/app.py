@@ -15,32 +15,41 @@ app = Flask(__name__)
 # Enable CORS for all routes
 CORS(
     app,
-    resources={r"/*": {"origins": ["http://localhost:5173"]}},  # restrict to your frontend origin
-    supports_credentials=True,                                  # ensure Access-Control-Allow-Credentials: true
+    resources={
+        r"/*": {
+            "origins": [
+                "http://localhost:5173",
+                "https://tariff.kainoaho.com",
+                "https://trade-term-hub.kainoaho.com",
+                "http://trade-term-hub.kainoaho.com",
+            ]
+        }
+    },  # restrict to your frontend origin
+    supports_credentials=True,  # ensure Access-Control-Allow-Credentials: true
     allow_headers=["*"],
-    methods=["GET", "POST", "OPTIONS"]
+    methods=["GET", "POST", "OPTIONS"],
 )
 
 # Initialize Swagger
-swagger = Swagger(app, template={
-    "swagger": "2.0",
-    "info": {
-        "title": "HS Code RAG API",
-        "description": "API for HS Code prediction using Retrieval-Augmented Generation (RAG) with Google Gemini and Pinecone",
-    },
-    "basePath": "/",
-    "schemes": ["http", "https"],
-    "tags": [
-        {
-            "name": "Health Check",
-            "description": "API healthcheck endpoint"
+swagger = Swagger(
+    app,
+    template={
+        "swagger": "2.0",
+        "info": {
+            "title": "HS Code RAG API",
+            "description": "API for HS Code prediction using Retrieval-Augmented Generation (RAG) with Google Gemini and Pinecone",
         },
-        {
-            "name": "HS Code Prediction",
-            "description": "HS Code prediction using RAG"
-        }
-    ]
-})
+        "basePath": "/",
+        "schemes": ["http", "https"],
+        "tags": [
+            {"name": "Health Check", "description": "API healthcheck endpoint"},
+            {
+                "name": "HS Code Prediction",
+                "description": "HS Code prediction using RAG",
+            },
+        ],
+    },
+)
 
 # Use Google Gemini instead of HuggingFace
 # You'll need to set GOOGLE_API_KEY in your .env file
@@ -50,12 +59,13 @@ llm = ChatGoogleGenerativeAI(
     temperature=0.8,
 )
 
-# Pinecone 
+# Pinecone
 pc = Pinecone(api_key=os.environ.get("PINECONE_API_KEY"))
 index = pc.Index("hs-code-index")
 
+
 # Routes
-@app.route('/health')
+@app.route("/health")
 def home():
     """
     Health Check Endpoint
@@ -76,11 +86,14 @@ def home():
           application/json:
             message: "WORKING!"
     """
-    return jsonify({
-        "message": "WORKING!",
-    })
+    return jsonify(
+        {
+            "message": "WORKING!",
+        }
+    )
 
-@app.route('/predict', methods=['POST'])
+
+@app.route("/predict", methods=["POST"])
 def health_check():
     """
     Predict HS Code using RAG
@@ -166,19 +179,19 @@ def health_check():
             hscode: ""
             message: "Detailed error description"
     """
-    
+
     try:
         # Get the body of the request
         body = request.get_json()
-        
+
         # Check if request body exists and has the 'request' field
         if not body:
             return jsonify({"error": "No JSON body provided"}), 400
-        
-        if 'request' not in body:
+
+        if "request" not in body:
             return jsonify({"error": "Missing 'request' field in body"}), 400
-        
-        query = body['request']
+
+        query = body["request"]
 
         # Call the RAG function with the initialized vectorstore and llm
         hscode = hscodeRAG(query, index, llm)
@@ -188,18 +201,20 @@ def health_check():
             "query": query,
             "hscode": hscode,
         }
-        
-        return jsonify(response)
-        
-    except Exception as e:
-        return jsonify({
-            "error": "Internal server error",
-            "query": query,
-            "hscode": "",
-            "message": str(e)
-        }), 500
-    
 
-if __name__ == '__main__':
+        return jsonify(response)
+
+    except Exception as e:
+        return jsonify(
+            {
+                "error": "Internal server error",
+                "query": query,
+                "hscode": "",
+                "message": str(e),
+            }
+        ), 500
+
+
+if __name__ == "__main__":
     # Run the app
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)

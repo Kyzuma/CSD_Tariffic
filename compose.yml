@@ -1,0 +1,173 @@
+services:
+  # PostgreSQL Database for backend service
+  postgres:
+    image: postgres:16-alpine
+    container_name: tariffic-postgres
+    environment:
+      POSTGRES_DB: CSD
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - tariffic-network
+
+  # Redis for notification service
+  redis:
+    image: redis:7-alpine
+    container_name: tariffic-redis
+    volumes:
+      - redis-data:/data
+    networks:
+      - tariffic-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  traefik:
+    image: traefik:v2.11
+    # v3.1 requires Docker 24.0+, using stable v2.11 for compatibility
+    restart: unless-stopped
+    container_name: traefik
+    environment:
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+      - CF_API_EMAIL=${CF_API_EMAIL}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yaml:/etc/traefik/traefik.yaml:ro # static traefik configuration
+      - traefik-certs:/certs
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.rule=Host(`traefik-csd.kainoaho.com`)"
+      - "traefik.http.routers.traefik.service=api@internal"
+      - "traefik.http.routers.traefik.entrypoints=traefik-dash"
+      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+    networks:
+      - traefik
+    ports:
+      - "80:80"
+      - "443:443"
+
+  caddy:
+    container_name: caddy
+    image: caddy:2.8.4
+    restart: always
+    cap_add:
+      - NET_ADMIN
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.caddy.rule=Host(`trade-term-hub.kainoaho.com`)"
+      - "traefik.http.routers.caddy.entrypoints=web-secure"
+      - "traefik.http.routers.caddy.tls=true"
+      - "traefik.http.routers.caddy.tls.certresolver=tlschallenge"
+      - "traefik.http.services.caddy.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ./caddy/www:/var/www/
+    networks:
+      traefik:
+
+  # Backend Spring Boot Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tariffic-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      # Override database connection to use Docker service names
+      DB_URL: jdbc:postgresql://postgres:5432/CSD
+      DB_USER: postgres
+      DB_PASS: postgres
+      # Set Spring profile to prod (uses system env vars instead of spring-dotenv)
+      SPRING_PROFILES_ACTIVE: prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.csdback.rule=Host(`trade-api.kainoaho.com`)"
+      - "traefik.http.routers.csdback.entrypoints=web-secure"
+      - "traefik.http.routers.csdback.tls=true"
+      - "traefik.http.routers.csdback.tls.certresolver=tlschallenge"
+      - "traefik.http.services.csdback.loadbalancer.server.port=8080"
+    networks:
+      - traefik
+      - tariffic-network
+
+  # Notification Service
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: tariffic-notification-service
+    env_file:
+      - ./notification-service/.env
+    environment:
+      # Override Redis connection to use Docker service name
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.csdws.rule=Host(`trade-ws.kainoaho.com`)"
+      - "traefik.http.routers.csdws.entrypoints=web-secure"
+      - "traefik.http.routers.csdws.tls=true"
+      - "traefik.http.routers.csdws.tls.certresolver=tlschallenge"
+      - "traefik.http.services.csdws.loadbalancer.server.port=8081"
+    networks:
+      - traefik
+      - tariffic-network
+
+  # RAG Python Service
+  rag:
+    build:
+      context: ./rag
+      dockerfile: Dockerfile
+    container_name: tariffic-rag
+    env_file:
+      - ./rag/.env
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.csdrag.rule=Host(`trade-rag.kainoaho.com`)"
+      - "traefik.http.routers.csdrag.entrypoints=web-secure"
+      - "traefik.http.routers.csdrag.tls=true"
+      - "traefik.http.routers.csdrag.tls.certresolver=tlschallenge"
+      - "traefik.http.services.csdrag.loadbalancer.server.port=5000"
+    networks:
+      - traefik
+      - tariffic-network
+
+# Named volumes for data persistence
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+  traefik-certs:
+    driver: local
+
+# Custom network for service communication
+networks:
+  tariffic-network:
+    driver: bridge
+  traefik:
+    name: traefik
+    external: true
