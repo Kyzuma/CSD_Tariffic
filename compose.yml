@@ -31,6 +31,50 @@ services:
       timeout: 5s
       retries: 5
 
+  traefik:
+    image: traefik:v2.11
+    # v3.1 requires Docker 24.0+, using stable v2.11 for compatibility
+    restart: unless-stopped
+    container_name: traefik
+    environment:
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+      - CF_API_EMAIL=${CF_API_EMAIL}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yaml:/etc/traefik/traefik.yaml:ro # static traefik configuration
+      - traefik-certs:/certs
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik.rule=Host(`traefik-csd.kainoaho.com`)"
+      - "traefik.http.routers.traefik.service=api@internal"
+      - "traefik.http.routers.traefik.entrypoints=traefik-dash"
+      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+    networks:
+      - traefik
+    ports:
+      - "80:80"
+      - "443:443"
+
+  caddy:
+    container_name: caddy
+    image: caddy:2.8.4
+    restart: always
+    cap_add:
+      - NET_ADMIN
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.caddy.rule=Host(`trade-term-hub.kainoaho.com`)"
+      - "traefik.http.routers.caddy.entrypoints=web-secure"
+      - "traefik.http.routers.caddy.tls=true"
+      - "traefik.http.routers.caddy.tls.certresolver=tlschallenge"
+      - "traefik.http.services.caddy.loadbalancer.server.port=80"
+      - "traefik.docker.network=traefik"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ./caddy/www:/var/www/
+    networks:
+      traefik:
+
   # Backend Spring Boot Service
   backend:
     build:
@@ -51,8 +95,9 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.csdback.rule=Host(`api.kainoaho.com`)"
+      - "traefik.http.routers.csdback.rule=Host(`trade-api.kainoaho.com`)"
       - "traefik.http.routers.csdback.entrypoints=web-secure"
+      - "traefik.http.routers.csdback.tls=true"
       - "traefik.http.routers.csdback.tls.certresolver=tlschallenge"
       - "traefik.http.services.csdback.loadbalancer.server.port=8080"
     networks:
@@ -76,8 +121,9 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.csdws.rule=Host(`ws.kainoaho.com`)"
+      - "traefik.http.routers.csdws.rule=Host(`trade-ws.kainoaho.com`)"
       - "traefik.http.routers.csdws.entrypoints=web-secure"
+      - "traefik.http.routers.csdws.tls=true"
       - "traefik.http.routers.csdws.tls.certresolver=tlschallenge"
       - "traefik.http.services.csdws.loadbalancer.server.port=8081"
     networks:
@@ -100,8 +146,9 @@ services:
       start_period: 30s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.csdrag.rule=Host(`rag.kainoaho.com`)"
+      - "traefik.http.routers.csdrag.rule=Host(`trade-rag.kainoaho.com`)"
       - "traefik.http.routers.csdrag.entrypoints=web-secure"
+      - "traefik.http.routers.csdrag.tls=true"
       - "traefik.http.routers.csdrag.tls.certresolver=tlschallenge"
       - "traefik.http.services.csdrag.loadbalancer.server.port=5000"
     networks:
@@ -113,6 +160,8 @@ volumes:
   postgres-data:
     driver: local
   redis-data:
+    driver: local
+  traefik-certs:
     driver: local
 
 # Custom network for service communication
