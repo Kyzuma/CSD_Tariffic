@@ -1,13 +1,13 @@
 package com.restservice.controller;
 
-import com.restservice.model.UserSavedTariffs;
-import com.restservice.service.UserSavedTariffsService;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,17 +18,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
+import com.restservice.model.UserSavedTariffs;
+import com.restservice.service.UserSavedTariffsService;
 
-import org.springframework.util.StringUtils;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping(path = "/usersavedtariffs")
 @Validated
 @Tag(name = "User Saved Tariffs", description = "Manage saved tariffs for users")
 public class UserSavedTariffsController {
+
+    private static final Logger log = LoggerFactory.getLogger(UserSavedTariffsController.class);
 
     private final UserSavedTariffsService service;
 
@@ -59,7 +62,7 @@ public class UserSavedTariffsController {
     @PostMapping
     @Operation(summary = "Create a saved custom tariff for a user")
     public ResponseEntity<UserSavedTariffs> create(@Valid @RequestBody UserSavedTariffs body) {
-        System.out.println("Received UserSavedTariffs: " + body);
+        log.info("Received UserSavedTariffs: {}", body);
         UserSavedTariffs created = service.create(body);
         return ResponseEntity.status(201).body(created);
     }

@@ -42,7 +42,7 @@ public class TariffService {
 
     @Transactional
     public CursorPage<Tariff> getPublicPage(Integer cursor, int limit) {
-        int pageSize = Math.max(1, Math.min(limit, 200));
+        int pageSize = Math.clamp(limit, 1, 200);
         Pageable pageable = PageRequest.of(0, pageSize + 1, Sort.by(Sort.Direction.ASC, "tariffId"));
         List<Tariff> fetched = repo.findPageAfter(cursor, pageable);
 
@@ -117,9 +117,9 @@ public class TariffService {
         return null;
     }
 
-    // Delete selected tarrif by tarrif_id
-    public void delete(Integer tarrif_id) {
-        repo.deleteById(tarrif_id);
+    // Delete selected tarrif by tariffId
+    public void delete(Integer tariffId) {
+        repo.deleteById(tariffId);
     }
 
     public List<Tariff> findByHsCodeString(String hsCode) {
@@ -232,11 +232,9 @@ public class TariffService {
             if (!overlapsOnHsCodes(old, newTariff)) {
                 continue;
             }
-            if (old.getEndDate() == null) {
-                if (!confirm) {
-                    throw new IllegalStateException(
-                            "Conflict detected: active tariff exists. Confirm to proceed with creation.");
-                }
+            if (old.getEndDate() == null && !confirm) {
+                throw new IllegalStateException(
+                        "Conflict detected: active tariff exists. Confirm to proceed with creation.");
             }
             // Historical tariffs with end dates are allowed to overlap; keep for reference
             // only.
