@@ -1,21 +1,53 @@
 package com.restservice.controller;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.*;
-
-import java.time.Instant;
-import java.util.*;
-import java.util.stream.Collectors;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminAddUserToGroupRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminCreateUserRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminCreateUserResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminDisableUserRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminEnableUserRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminGetUserRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminGetUserResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminListGroupsForUserRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminListGroupsForUserResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminResetUserPasswordRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AdminUpdateUserAttributesRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.CognitoIdentityProviderException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.DeliveryMediumType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.GroupType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ListUsersRequest;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.ListUsersResponse;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UserNotFoundException;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UserType;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.UsernameExistsException;
 
 @RestController
 @RequestMapping("/admin/users")
 @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+@Tag(name = "Admin Users", description = "Administrative Cognito user management")
 public class AdminUserController {
 
     private final CognitoIdentityProviderClient cognito;
@@ -30,14 +62,17 @@ public class AdminUserController {
     /* DTOs */
     public record SimpleMessage(String message) {
     }
+
     public record UpdateAttrsRequest(Map<String, String> attributes) {
     }
+
     public record CreateUserRequest(String username, String email, String phoneNumber, String role, // "admin" | "user"
                                                                                                     // | "" — if "", no
                                                                                                     // group
             Map<String, String> attributes // given_name, family_name, etc.
     ) {
     }
+
     public record ForceChangeRequest(String tempPassword) {
     }
 
@@ -57,7 +92,7 @@ public class AdminUserController {
                 AdminListGroupsForUserResponse gr = cognito.adminListGroupsForUser(AdminListGroupsForUserRequest
                         .builder().userPoolId(userPoolId).username(u.username()).limit(60).build());
                 List<String> groups = Optional.ofNullable(gr.groups()).orElseGet(List::of).stream()
-                        .map(GroupType::groupName).collect(Collectors.toList());
+                        .map(GroupType::groupName).toList();
 
                 m.put("groups", groups);
                 m.put("role", groups.stream().findFirst().orElse("user").toLowerCase());
@@ -85,8 +120,7 @@ public class AdminUserController {
                 req.paginationToken(paginationToken);
 
             ListUsersResponse resp = cognito.listUsers(req.build());
-            List<Map<String, Object>> users = resp.users().stream().map(u -> toUserSummary(u, includeGroups))
-                    .collect(Collectors.toList());
+            List<Map<String, Object>> users = resp.users().stream().map(u -> toUserSummary(u, includeGroups)).toList();
 
             Map<String, Object> out = new LinkedHashMap<>();
             out.put("users", users);
@@ -124,7 +158,7 @@ public class AdminUserController {
                     AdminListGroupsForUserResponse gr = cognito.adminListGroupsForUser(AdminListGroupsForUserRequest
                             .builder().userPoolId(userPoolId).username(username).limit(60).build());
                     List<String> groups = Optional.ofNullable(gr.groups()).orElseGet(List::of).stream()
-                            .map(GroupType::groupName).collect(Collectors.toList());
+                            .map(GroupType::groupName).toList();
                     details.put("groups", groups);
                     details.put("role", groups.stream().findFirst().orElse("user").toLowerCase());
                 } catch (CognitoIdentityProviderException ex) {
@@ -151,8 +185,7 @@ public class AdminUserController {
 
         try {
             List<AttributeType> attrs = req.attributes().entrySet().stream()
-                    .map(e -> AttributeType.builder().name(e.getKey()).value(e.getValue()).build())
-                    .collect(Collectors.toList());
+                    .map(e -> AttributeType.builder().name(e.getKey()).value(e.getValue()).build()).toList();
 
             cognito.adminUpdateUserAttributes(AdminUpdateUserAttributesRequest.builder().userPoolId(userPoolId)
                     .username(username).userAttributes(attrs).build());
@@ -253,7 +286,7 @@ public class AdminUserController {
                 AdminListGroupsForUserResponse gr = cognito.adminListGroupsForUser(AdminListGroupsForUserRequest
                         .builder().userPoolId(userPoolId).username(req.username()).limit(60).build());
                 List<String> groups = Optional.ofNullable(gr.groups()).orElseGet(List::of).stream()
-                        .map(GroupType::groupName).collect(Collectors.toList());
+                        .map(GroupType::groupName).toList();
                 summary.put("groups", groups);
                 summary.put("role", groups.stream().findFirst().orElse("user").toLowerCase());
             } catch (CognitoIdentityProviderException ignored) {

@@ -2,13 +2,13 @@
   <div class="page">
     <section class="intro">
       <div class="intro__content">
-        <span class="badge">About Trade Term Studio</span>
+        <span class="badge">About Trade Term Hub</span>
         <h1>A governance cockpit for international duties</h1>
         <p>
-          Trade Term Studio unifies regulatory research, operational workflows,
-          and documentation into a single decision layer. Teams use it to
-          understand exposure, simulate changes, and coordinate actions when
-          policies shift.
+          Trade Term Hub unifies regulatory research, operational workflows, and
+          documentation into a single decision layer. Teams use it to understand
+          exposure, simulate changes, and coordinate actions when policies
+          shift.
         </p>
       </div>
       <div class="intro__illustration" aria-hidden="true">
@@ -113,7 +113,7 @@
 
     <section class="cta">
       <div>
-        <h2>See how Trade Term Studio supports your mandate</h2>
+        <h2>See how Trade Term Hub supports your mandate</h2>
         <p>
           Take a guided tour or jump directly into a live trade term assessment.
         </p>

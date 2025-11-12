@@ -1,5 +1,7 @@
 package com.restservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +20,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/setting")
 @PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Settings", description = "Manage system settings")
 public class SettingController {
 
     private final SettingService settingService;
@@ -29,11 +32,13 @@ public class SettingController {
     }
 
     @GetMapping("/schedulerinterval")
+    @Operation(summary = "Get the notification scheduler interval")
     public ResponseEntity<String> getInterval() {
         return ResponseEntity.ok(settingService.getByKey("notification_days_in_advance").getSettingValue());
     }
 
     @PutMapping("/schedulerinterval")
+    @Operation(summary = "Update the notification scheduler interval")
     public ResponseEntity<String> updateInterval(@RequestBody Map<String, String> request) {
         String days = request.get("days");
         if (days == null) {
