@@ -15,7 +15,7 @@
     "axios": "^1.12.2",
     "d3": "^7.9.0",
     "html2canvas": "^1.4.1",
-    "jspdf": "^3.0.3",
+    "jspdf": "^4.1.0",
     "pinia": "^3.0.3",
     "sockjs-client": "^1.6.1",
     "tailwindcss": "^4.1.12",
